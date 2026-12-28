@@ -658,9 +658,18 @@ html, body {
 
 .mode-row {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
   gap: 8px;
   margin-bottom: 14px;
+}
+.mode-card.mixed-special {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: linear-gradient(145deg, rgba(159, 18, 57, 0.24), rgba(15, 23, 42, 0.85));
+}
+.mode-card.mixed-special.selected {
+  border-color: #fbbf24;
+  background: linear-gradient(145deg, rgba(225, 29, 72, 0.34), rgba(217, 119, 6, 0.24));
+  box-shadow: 0 0 20px rgba(244, 63, 94, 0.35);
 }
 .mode-card {
   padding: 10px 12px;
@@ -2284,11 +2293,26 @@ window.DELTA_AUDIO = (function () {
       mastery: {},
       wrongIds: [],
       selectedUnit: 1,
-      selectedMode: 'normal',
+      selectedMode: 'cn_to_en',
       raidsCompleted: 0,
       centerpieceRelic: null,
       teacherUnlockAll: false
     };
+  }
+
+  const LEGACY_MODES = { normal: 'cn_to_en', blind: 'listen_to_cn', spell: 'cn_to_spell' };
+  const MODE_META = {
+    cn_to_en: { coinMult: 1.0, redBonus: 0, africaMult: 1.0, label: '🎯 看汉打英' },
+    listen_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '🎧 听英选汉' },
+    en_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '📖 看英辨义' },
+    cn_to_spell: { coinMult: 1.6, redBonus: 0.06, africaMult: 1.6, label: '🔤 看汉拼写' },
+    mixed: { coinMult: 2.0, redBonus: 0.1, africaMult: 2.5, label: '🔥 绝密混合考' }
+  };
+  const MIXED_SUBTYPES = ['cn_to_en', 'listen_to_cn', 'listen_to_en', 'en_to_cn', 'cn_to_spell', 'listen_to_spell'];
+
+  function normalizeMode(m) {
+    if (LEGACY_MODES[m]) return LEGACY_MODES[m];
+    return MODE_META[m] ? m : 'cn_to_en';
   }
 
   function loadSave() {
@@ -2419,7 +2443,8 @@ window.DELTA_AUDIO = (function () {
   const game = {
     phase: 'lobby', // lobby | combat | safe | safe_modal | extract | ended
     unitKey: save.selectedUnit,
-    mode: save.selectedMode, // normal | blind | spell
+    mode: normalizeMode(save.selectedMode),
+    waveSubType: 'cn_to_en', // cn_to_en | listen_to_cn | listen_to_en | en_to_cn | cn_to_spell | listen_to_spell
     waveTotal: 6,
     waveIndex: 0,
     raidWords: [],
@@ -2520,31 +2545,48 @@ window.DELTA_AUDIO = (function () {
     if (game.phase === 'combat' && game.currentWord) {
       const w = game.currentWord;
       const op = getOperator();
-      if (game.mode === 'blind' && !game.blindRevealed) {
+      const st = game.waveSubType;
+      const revPrefix = w._review ? `🔁 复习(U${w.unit}) · ` : '';
+
+      if (st === 'listen_to_cn') {
         tagEl.className = 'mission-tag blind';
-        tagEl.textContent = '🎧 盲听特工 (+50%币)';
-        txtEl.innerHTML = `<span>🔊 听英文发音，击爆对应词牌怪！</span>`;
+        tagEl.textContent = revPrefix + '🎧 听英打汉（音→义）';
+        txtEl.innerHTML = game.blindRevealed
+          ? `<span>🔊</span><span style="color:#7dd3fc;">${w.en}</span><span style="font-size:14px;color:#94a3b8;">（击爆对应中文怪）</span>`
+          : `<span>🔊 听英文发音，击爆对应的【中文意思】怪！</span>`;
+      } else if (st === 'listen_to_en') {
+        tagEl.className = 'mission-tag blind';
+        tagEl.textContent = revPrefix + '👂 听英打英（盲听）';
+        txtEl.innerHTML = game.blindRevealed
+          ? `<span>${w.emoji} ${w.shortCn}</span>`
+          : `<span>🔊 盲听发音，击爆对应的【英文单词】怪！</span>`;
+      } else if (st === 'en_to_cn') {
+        tagEl.className = 'mission-tag';
+        tagEl.textContent = revPrefix + '📖 看英辨义（形→义）';
+        txtEl.innerHTML = `<span style="color:#7dd3fc;letter-spacing:0.5px;">${w.en}</span><span style="font-size:13px;color:#94a3b8;font-weight:600;">${w.ipa} · 击爆对应中文怪</span>`;
+      } else if (st === 'cn_to_spell' || st === 'listen_to_spell') {
+        tagEl.className = 'mission-tag safe';
+        tagEl.textContent = revPrefix + (st === 'listen_to_spell' ? '🎙️ 听音拼写' : '🔤 看汉拼写（义→拼）');
+        txtEl.innerHTML = st === 'listen_to_spell'
+          ? `<span>🔊 听英文发音，拼出正确单词！</span>`
+          : `<span>${w.emoji}</span><span>${w.shortCn}</span><span style="font-size:13px;color:#94a3b8;">(${w.pos}) · 拼出英文</span>`;
+      } else {
+        tagEl.className = w._review ? 'mission-tag blind' : 'mission-tag';
+        tagEl.textContent = revPrefix + '🎯 看汉打英（义→形）';
+        txtEl.innerHTML = `<span>${w.emoji}</span><span>${w.shortCn}</span><span style="font-size:13px;color:#94a3b8;font-weight:600;">(${w.pos}) · 击爆英文怪</span>`;
+      }
+
+      if ((st === 'listen_to_cn' || st === 'listen_to_en') && !game.blindRevealed) {
         const hintBtn = document.createElement('button');
         hintBtn.className = 'target-hint-pill';
-        hintBtn.textContent = '💡 看中文提示';
-        hintBtn.onclick = () => {
-          AUDIO.tap();
-          game.blindRevealed = true;
-          updateCombatHUD();
-        };
+        hintBtn.textContent = st === 'listen_to_cn' ? '💡 看英文拼写' : '💡 看中文提示';
+        hintBtn.onclick = () => { AUDIO.tap(); game.blindRevealed = true; updateCombatHUD(); };
         hintWrap.appendChild(hintBtn);
-      } else {
-        tagEl.className = game.currentWord._review ? 'mission-tag blind' : 'mission-tag';
-        tagEl.textContent = game.currentWord._review
-          ? `🔁 复习抽查 · Unit ${game.currentWord.unit}`
-          : (game.mode === 'spell' ? '🔤 拼写拆弹 (+80%币)' : '🎯 锁定目标 · 直接点击击爆');
-        txtEl.innerHTML = `<span>${w.emoji}</span><span>${w.shortCn}</span><span style="font-size:13px;color:#94a3b8;font-weight:600;">(${w.pos})</span>`;
       }
-      if (op.stats.letterHint) {
-        const firstCh = w.en[0].toUpperCase();
+      if (op.stats.letterHint && (st === 'cn_to_en' || st === 'listen_to_en')) {
         const badge = document.createElement('span');
         badge.className = 'target-hint-pill';
-        badge.textContent = `👁️ 骇爪侦察: ${firstCh}___`;
+        badge.textContent = `👁️ 骇爪侦察: ${w.en[0].toUpperCase()}___`;
         hintWrap.appendChild(badge);
       }
     } else if (game.phase === 'safe' || game.phase === 'safe_modal') {
@@ -2652,10 +2694,14 @@ window.DELTA_AUDIO = (function () {
     const shieldLv = save.upgrades.shield || 0;
     if (!isUnitUnlocked(save.selectedUnit)) save.selectedUnit = 1;
     game.unitKey = save.selectedUnit;
+    save.selectedMode = normalizeMode(save.selectedMode);
     game.mode = save.selectedMode;
     const numUnit = Number(game.unitKey);
     const hasReview = !isNaN(numUnit) && numUnit >= 2;
-    game.waveTotal = game.mode === 'spell' ? 5 : (hasReview ? 7 : 6);
+    game.waveTotal = game.mode === 'cn_to_spell' ? 5 : (hasReview ? 7 : 6);
+    game.mixedPlan = game.mode === 'mixed'
+      ? shuffle(MIXED_SUBTYPES).concat(shuffle(MIXED_SUBTYPES))
+      : [];
     game.waveIndex = 0;
     game.raidValue = 0;
     game.securedValue = 0;
@@ -2723,7 +2769,7 @@ window.DELTA_AUDIO = (function () {
       const bw = (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2.2;
       return aw - bw;
     });
-    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (game.mode === 'spell' ? 1 : 2) : 0;
+    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (game.mode === 'cn_to_spell' ? 1 : 2) : 0;
     const mainCount = game.waveTotal - reviewCount;
     const mainList = weighted.slice(0, Math.min(mainCount, weighted.length)).map(w => ({ ...w, _review: false }));
     while (mainList.length < mainCount) mainList.push({ ...pool[randInt(0, pool.length - 1)], _review: false });
@@ -2761,34 +2807,40 @@ window.DELTA_AUDIO = (function () {
 
     const target = game.raidWords[game.waveIndex];
     game.currentWord = target;
+    game.waveSubType = game.mode === 'mixed'
+      ? (game.mixedPlan[game.waveIndex] || MIXED_SUBTYPES[randInt(0, MIXED_SUBTYPES.length - 1)])
+      : game.mode;
+    const st = game.waveSubType;
     game.blindRevealed = false;
-    game.graceTimer = 1.45; // 正式服快节奏：1.45秒后人机立刻齐射！
+    game.graceTimer = 1.45;
     game.enemyBullets = [];
 
-    // Speak target word clearly (immediate on Wave 1 inside user tap, slight pause on later waves so explosion doesn't mask it)
-    if (game.waveIndex === 0) {
-      AUDIO.speak(target.en);
-    } else {
-      setTimeout(() => {
-        if (game.phase === 'combat' && game.currentWord === target) {
-          AUDIO.speak(target.en);
-        }
-      }, 240);
+    // 听力类题型自动播报发音；看词/看义类先不剧透，让学生真正读形辨义（打中时立刻读音强化！）
+    const shouldAutoSpeak = (st === 'listen_to_cn' || st === 'listen_to_en' || st === 'listen_to_spell');
+    if (shouldAutoSpeak) {
+      if (game.waveIndex === 0) {
+        AUDIO.speak(target.en);
+      } else {
+        setTimeout(() => {
+          if (game.phase === 'combat' && game.currentWord === target) AUDIO.speak(target.en);
+        }, 240);
+      }
     }
 
-    // If full spelling mode, open tactile spell bomb directly!
-    if (game.mode === 'spell') {
+    // 拼写类波次直接打开触屏拼写拆弹（看汉拼写 / 听音拼写）
+    if (st === 'cn_to_spell' || st === 'listen_to_spell') {
       game.enemies = [];
       updateCombatHUD();
-      openSpellChallenge(target, false);
+      openSpellChallenge(target, false, st);
       return;
     }
 
-    // 生成 5~6 只更密集的人机，初始分布在离玩家 5~6cm 外的弧线上（绝不贴脸刷！）
+    // 生成 5~6 只密集人机（听英打汉 / 看英辨义 时敌方词牌显示中文含义！）
+    const showCnOnBots = (st === 'listen_to_cn' || st === 'en_to_cn');
     const unitNum = Number(game.unitKey);
     const botCount = (!isNaN(unitNum) && unitNum <= 2) ? 5 : 6;
-    const unitPool = getUnitWords(target.unit).filter(w => w.id !== target.id);
-    const allPool = DATA.words.filter(w => w.id !== target.id);
+    const unitPool = getUnitWords(target.unit).filter(w => w.id !== target.id && (!showCnOnBots || w.shortCn !== target.shortCn));
+    const allPool = DATA.words.filter(w => w.id !== target.id && (!showCnOnBots || w.shortCn !== target.shortCn));
     const source = unitPool.length >= botCount - 1 ? unitPool : allPool;
     const distractors = shuffle(source).slice(0, botCount - 1);
     const waveCandidates = shuffle([target, ...distractors]);
@@ -2798,7 +2850,10 @@ window.DELTA_AUDIO = (function () {
     const baseAng = rand(0, Math.PI * 2);
 
     game.enemies = waveCandidates.map((w, idx) => {
-      const padX = Math.max(82, Math.min(118, w.en.length * 6.0 + 28));
+      const labelTxt = showCnOnBots ? w.shortCn : w.en;
+      const padX = showCnOnBots
+        ? Math.max(82, Math.min(120, labelTxt.length * 10.5 + 26))
+        : Math.max(82, Math.min(118, labelTxt.length * 6.0 + 28));
       const ang = baseAng + (idx / botCount) * Math.PI * 2 + rand(-0.22, 0.22);
       let ex = clamp(game.player.x + Math.cos(ang) * ringRadius, padX, W - padX);
       let ey = clamp(game.player.y + Math.sin(ang) * ringRadius, 78, H - 56);
@@ -2808,15 +2863,17 @@ window.DELTA_AUDIO = (function () {
       }
       return {
         word: w,
+        labelText: labelTxt,
+        showCn: showCnOnBots,
         isTarget: w.id === target.id,
         x: ex, y: ey,
         vx: rand(-55, 55), vy: rand(-55, 55),
         wanderAngle: rand(0, Math.PI * 2),
         wanderTimer: rand(0.6, 1.5),
-        isHeavy: idx === 0 || (botCount >= 6 && idx === 3), // 精英高伤重炮人机(-2盾)
+        isHeavy: idx === 0 || (botCount >= 6 && idx === 3),
         r: 23,
         padX,
-        fireCooldown: rand(0.6, 2.2) + idx * 0.32, // 错峰高射速，每人都会朝你开枪！
+        fireCooldown: rand(0.6, 2.2) + idx * 0.32,
         telegraph: 0,
         wrongFlash: 0,
         revealCnTimer: 0,
@@ -2916,14 +2973,15 @@ window.DELTA_AUDIO = (function () {
     game.shakePower = 11 + gunLv * 2;
     game.enemyBullets = [];
 
-    // 正式服真实爆率：绿48% / 蓝30% / 紫16% / 金6%（不再把把出金！）
-    const roll = Math.random() + scannerLv * 0.03 + (game.combo >= rank.feverNeed ? 0.05 : 0);
+    // 正式服真实爆率 + 难度模式爆率加成（绝密混合考出金/紫概率更高！）
+    const modeInfo = MODE_META[game.mode] || MODE_META.cn_to_en;
+    const roll = Math.random() + scannerLv * 0.03 + (game.combo >= rank.feverNeed ? 0.05 : 0) + (game.mode === 'mixed' ? 0.09 : 0);
     let tierObj = DATA.lootTiers[0];
     if (roll > 0.94) tierObj = DATA.lootTiers[3];
     else if (roll > 0.78) tierObj = DATA.lootTiers[2];
     else if (roll > 0.48) tierObj = DATA.lootTiers[1];
 
-    const modeMult = game.mode === 'blind' ? 1.45 : (game.mode === 'spell' ? 1.7 : 1.0);
+    const modeMult = modeInfo.coinMult;
     const comboMult = game.combo >= rank.feverNeed ? 1.85 : (game.combo >= 2 ? 1.35 : 1.0);
     const scannerMult = 1 + scannerLv * 0.16;
     const magnetBonus = magnetLv >= 4 ? (magnetLv === 5 ? 1.3 : 1.15) : 1.0;
@@ -2932,13 +2990,15 @@ window.DELTA_AUDIO = (function () {
     const lootVal = Math.round(rand(tierObj.minVal, tierObj.maxVal) * totalMult / 500) * 500;
     const lootName = tierObj.items[randInt(0, tierObj.items.length - 1)];
     game.lootBag.push({ name: lootName, tier: tierObj.tier, value: lootVal, secured: false });
+    // 击中后立刻跟读一次，把「音、形、义」三位一体烙进记忆！
+    AUDIO.speak(w.en);
 
     // Explosion particles & shockwave
     game.shockwaves.push({ x: enemy.x, y: enemy.y, r: 12, maxR: 130 + gunLv * 24, color: tierObj.color, life: 0.38, maxLife: 0.38 });
     spawnParticles(enemy.x, enemy.y, tierObj.color, 28, 290);
     spawnParticles(enemy.x, enemy.y, '#ffffff', 10, 210);
 
-    addFloatText(enemy.x, enemy.y - 24, `💥 ${w.en} · ${tierObj.label}!`, tierObj.color, 20);
+    addFloatText(enemy.x, enemy.y - 24, `💥 ${w.en} = ${w.shortCn}`, tierObj.color, 19);
     addFloatText(enemy.x, enemy.y + 4, `${lootName} +${fmtNum(lootVal)}`, '#fde68a', 17);
 
     // Spawn magnet-flying Hafu Coins!
@@ -2978,7 +3038,8 @@ window.DELTA_AUDIO = (function () {
     enemy.wrongFlash = 0.55;
     enemy.revealCnTimer = 2.2; // Show what this wrong word actually means!
     spawnParticles(enemy.x, enemy.y, '#f43f5e', 14, 170);
-    addFloatText(enemy.x, enemy.y - 76, `❌ ${enemy.word.en} = ${enemy.word.shortCn}`, '#fda4af', 16);
+    const wrongMsg = enemy.showCn ? `❌ ${enemy.word.shortCn} = ${enemy.word.en}` : `❌ ${enemy.word.en} = ${enemy.word.shortCn}`;
+    addFloatText(enemy.x, enemy.y - 76, wrongMsg, '#fda4af', 16);
 
     // Record target word as missed for错题本
     if (game.currentWord) {
@@ -3039,7 +3100,7 @@ window.DELTA_AUDIO = (function () {
   }
 
   // Build tactile touch-tile puzzle (handles single words AND multi-word phrases cleanly!)
-  function openSpellChallenge(word, isRedSafe) {
+  function openSpellChallenge(word, isRedSafe, spellMode = 'cn_to_spell') {
     const overlay = $('overlaySafe');
     const titleEl = $('safeModalTitle');
     const bodyEl = $('safeModalBody');
@@ -3049,9 +3110,13 @@ window.DELTA_AUDIO = (function () {
     overlay.classList.add('show');
     footEl.style.display = 'none';
     hintBtn.style.display = 'inline-flex';
+    const isListenSpell = !isRedSafe && spellMode === 'listen_to_spell';
+    let showCnHint = !isListenSpell;
     titleEl.textContent = isRedSafe
-      ? '🔐 绝密保险箱 · 拼词破译摸大红！'
-      : `🔤 拼写拆弹 (${game.waveIndex + 1}/${game.waveTotal})`;
+      ? '🔐 绝密保险箱 · 拼词破译冲击大红！'
+      : (isListenSpell
+        ? `🎙️ 听音拼写拆弹 (${game.waveIndex + 1}/${game.waveTotal})`
+        : `🔤 看汉拼写拆弹 (${game.waveIndex + 1}/${game.waveTotal})`);
 
     const isPhrase = word.en.includes(' ');
     let tokens = [];
@@ -3092,17 +3157,18 @@ window.DELTA_AUDIO = (function () {
         tilesHtml += `<button class="letter-tile ${used ? 'used' : ''}" data-tile="${idx}" ${used ? 'disabled' : ''}>${item.text}</button>`;
       });
 
+      const clueMain = showCnHint
+        ? `<div class="safe-cn">${word.emoji} ${word.shortCn}</div><div style="font-size:13px;color:#38bdf8;">${isRedSafe ? word.ipa + ' · ' : ''}${word.pos}</div>`
+        : `<div class="safe-cn">🎧 听发音，拼出英文！</div><button class="target-hint-pill" id="btnSpellPeekCn" style="margin-top:4px;">💡 看中文提示</button>`;
+
       bodyEl.innerHTML = `
         <div class="safe-panel">
           <div style="font-size:13px;color:#fda4af;font-weight:800;margin-bottom:6px;">
-            ${isRedSafe ? '输入正确英文密码解锁传奇大红，立即锁入 3×3 安全箱！' : '按顺序点击下方方块，拼出正确英文词引爆目标！'}
+            ${isRedSafe ? '输入正确英文密码解锁保险箱高价值物资与传奇大红！' : (isListenSpell ? '根据英文读音，按顺序点击字母块拼出单词！' : '看到中文意思，立刻拼出对应英文单词！')}
           </div>
           <div class="safe-clue">
             <button class="speak-big-btn" id="btnSafeSpeak" style="width:48px;height:48px;font-size:20px;">🔊</button>
-            <div style="text-align:left;">
-              <div class="safe-cn">${word.emoji} ${word.shortCn}</div>
-              <div style="font-size:13px;color:#38bdf8;">${word.ipa} · ${word.pos}</div>
-            </div>
+            <div style="text-align:left;">${clueMain}</div>
           </div>
           <div class="safe-slots">${slotsHtml}</div>
           <div class="tile-bank">${tilesHtml}</div>
@@ -3114,6 +3180,9 @@ window.DELTA_AUDIO = (function () {
       `;
 
       $('btnSafeSpeak').onclick = () => { AUDIO.unlock(); AUDIO.speak(word.en); };
+      if ($('btnSpellPeekCn')) {
+        $('btnSpellPeekCn').onclick = () => { AUDIO.tap(); showCnHint = true; renderPuzzle(); };
+      }
       $('btnSafeBack').onclick = () => {
         if (picked.length > 0) { AUDIO.tap(); picked.pop(); renderPuzzle(); }
       };
@@ -3192,7 +3261,6 @@ window.DELTA_AUDIO = (function () {
       if (isRedSafe) {
         runRedRelicReveal();
       } else {
-        // Spelling-mode wave victory!
         AUDIO.hitCorrect(game.combo + 2);
         game.combo++;
         if (game.combo > game.maxCombo) game.maxCombo = game.combo;
@@ -3202,17 +3270,20 @@ window.DELTA_AUDIO = (function () {
 
         const scannerLv = save.upgrades.scanner || 0;
         const op = getOperator();
-        const val = Math.round(rand(42000, 68000) * (1 + scannerLv * 0.25) * op.stats.coinMult * (game.combo >= 3 ? 1.5 : 1) / 500) * 500;
+        const rank = getPlayerRank();
+        const modeInfo = MODE_META[game.mode] || MODE_META.cn_to_spell;
+        const val = Math.round(rand(18000, 29000) * modeInfo.coinMult * (1 + scannerLv * 0.16) * op.stats.coinMult * rank.coinMult * (game.combo >= rank.feverNeed ? 1.5 : 1) / 500) * 500;
         game.raidValue += val;
-        game.lootBag.push({ name: `🔤 ${word.en}`, tier: 'gold', value: val, secured: false });
+        game.lootBag.push({ name: `🔤 ${word.en}`, tier: game.mode === 'mixed' ? 'gold' : 'purple', value: val, secured: false });
 
         overlay.classList.remove('show');
         game.shakePower = 12;
         game.shockwaves.push({ x: W * 0.5, y: H * 0.45, r: 16, maxR: 220, color: '#fbbf24', life: 0.45, maxLife: 0.45 });
         spawnParticles(W * 0.5, H * 0.45, '#fbbf24', 36, 300);
-        addFloatText(W * 0.5, H * 0.42, `💥 拆弹成功 ${word.en} +${fmtNum(val)}`, '#fde68a', 22);
+        addFloatText(W * 0.5, H * 0.40, `💥 ${word.en} = ${word.shortCn} +${fmtNum(val)}`, '#fde68a', 21);
         game.waveIndex++;
         persist();
+        updateTopHUD();
         updateCombatHUD();
         setTimeout(() => {
           if (game.phase === 'combat') spawnWave();
@@ -3220,16 +3291,18 @@ window.DELTA_AUDIO = (function () {
       }
     }
 
-    AUDIO.speak(word.en);
+    if (isRedSafe || isListenSpell) AUDIO.speak(word.en);
     renderPuzzle();
   }
 
   function pickWeightedRedRelic() {
-    const totalW = DATA.redRelics.reduce((s, r) => s + (r.weight || 10), 0);
+    const modeInfo = MODE_META[game.mode] || MODE_META.cn_to_en;
+    const weights = DATA.redRelics.map(r => (r.weight || 10) * (r.id === 'africa_heart' ? modeInfo.africaMult : 1));
+    const totalW = weights.reduce((s, w) => s + w, 0);
     let roll = Math.random() * totalW;
-    for (const r of DATA.redRelics) {
-      roll -= (r.weight || 10);
-      if (roll <= 0) return r;
+    for (let i = 0; i < DATA.redRelics.length; i++) {
+      roll -= weights[i];
+      if (roll <= 0) return DATA.redRelics[i];
     }
     return DATA.redRelics[DATA.redRelics.length - 1];
   }
@@ -3257,8 +3330,9 @@ window.DELTA_AUDIO = (function () {
       const unitNum = Number(game.unitKey) || 2;
       const noMiss = game.wordResults.every(r => !r.missed);
 
-      // 真实低大红爆率：基础 13.5% + 鉴定仪/军衔/无失误微幅加成（满配上限 ~30%，告别私服！）
-      const redChance = Math.min(0.32, 0.135 + scannerLv * 0.022 + op.stats.redBonus + rank.redBonus + (noMiss ? 0.025 : 0) + (unitNum >= 5 ? 0.02 : 0));
+      // 真实低大红爆率 + 难度模式爆率加成（绝密混合考大红率 +10%、非洲之心权重 2.5×！）
+      const modeInfo = MODE_META[game.mode] || MODE_META.cn_to_en;
+      const redChance = Math.min(0.42, 0.135 + modeInfo.redBonus + scannerLv * 0.022 + op.stats.redBonus + rank.redBonus + (noMiss ? 0.025 : 0) + (unitNum >= 5 ? 0.02 : 0));
       const isRed = Math.random() < redChance;
 
       if (isRed) {
@@ -4191,12 +4265,14 @@ window.DELTA_AUDIO = (function () {
     ctx.textBaseline = 'middle';
     ctx.fillText('🤖', x, y + 1);
 
-    // Big crisp high-contrast English word plate above bot
-    const text = e.word.en;
-    const fontSize = text.length > 14 ? 15 : (text.length > 10 ? 17 : 19);
-    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif`;
+    // Big crisp high-contrast word plate above bot (supports both English & Chinese modes!)
+    const text = e.labelText || e.word.en;
+    const fontSize = e.showCn
+      ? (text.length > 7 ? 15 : 17)
+      : (text.length > 14 ? 15 : (text.length > 10 ? 17 : 19));
+    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "PingFang SC", "SF Pro Display", system-ui, sans-serif`;
     const tw = ctx.measureText(text).width;
-    const pw = Math.max(94, tw + 26);
+    const pw = Math.max(92, tw + 26);
     const ph = 34;
     const px = x - pw / 2;
     const py = y - 54;
@@ -4213,11 +4289,11 @@ window.DELTA_AUDIO = (function () {
     ctx.textBaseline = 'middle';
     ctx.fillText(text, x, py + ph / 2 + 0.5);
 
-    // If mistakenly hit, briefly show its real Chinese meaning underneath so student learns!
+    // If mistakenly hit, briefly show its paired English/Chinese translation underneath!
     if (e.revealCnTimer > 0) {
       ctx.fillStyle = '#fde68a';
       ctx.font = 'bold 12px sans-serif';
-      ctx.fillText(e.word.shortCn, x, y + 36);
+      ctx.fillText(e.showCn ? e.word.en : e.word.shortCn, x, y + 36);
     }
 
     ctx.restore();
@@ -4326,14 +4402,17 @@ window.DELTA_AUDIO = (function () {
   }
 
   function renderLobby() {
+    save.selectedMode = normalizeMode(save.selectedMode);
     const modes = [
-      { id: 'normal', title: '🎯 听音辨义（推荐）', desc: '看中文 + 听英文发音，直点目标词牌怪连发爆破！', bonus: '标准收益 ×1.0' },
-      { id: 'blind', title: '🎧 盲听特工', desc: '隐藏中文考听力，听音锁敌！（随时可点提示）', bonus: '哈夫币 +50%' },
-      { id: 'spell', title: '🔤 拼写拆弹', desc: '触屏字母块拼出单词，专攻默写与拼读！', bonus: '哈夫币 +80%' }
+      { id: 'cn_to_en', title: '🎯 看汉打英', desc: '义→形：看中文不剧透发音，直击对应英文怪', bonus: '标准收益 ×1.0' },
+      { id: 'listen_to_cn', title: '🎧 听英选汉', desc: '音→义：听英语读音，马上击爆正确中文意思！', bonus: '币×1.25 · 大红+3%' },
+      { id: 'en_to_cn', title: '📖 看英辨义', desc: '形→义：看英文单词，秒选对应中文含义！', bonus: '币×1.25 · 大红+3%' },
+      { id: 'cn_to_spell', title: '🔤 看汉拼写', desc: '义→拼：看中文（如“种子”）直接拼出 seed！', bonus: '币×1.6 · 大红+6%' },
+      { id: 'mixed', title: '🔥 绝密混合考', desc: '音形义6题型全随机（听英选汉/看英辨义/看汉拼写/听音拼写）', bonus: '币×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
     ];
 
     $('lobbyModeRow').innerHTML = modes.map(m => `
-      <button class="mode-card ${save.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
+      <button class="mode-card ${m.special ? 'mixed-special' : ''} ${save.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
         <div class="mode-card-title">${m.title}</div>
         <div class="mode-card-desc">${m.desc}</div>
         <span class="mode-bonus">${m.bonus}</span>
