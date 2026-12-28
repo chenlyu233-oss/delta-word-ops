@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>词洲行动 2.0 · 搜打撤摸大红（沪教版四年级上）</title>
+  <title>词洲行动 3.0 · 正式服硬核版（沪教版四年级上）</title>
   <style>
 :root {
   --bg-deep: #060b14;
@@ -933,17 +933,71 @@ html, body {
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 10px;
 }
+.unit-card.locked {
+  opacity: 0.56;
+  border-style: dashed;
+  border-color: rgba(244, 63, 94, 0.45);
+  background: rgba(15, 23, 42, 0.5);
+}
+.rank-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 13px;
+  margin-bottom: 12px;
+  border-radius: 13px;
+  background: linear-gradient(90deg, rgba(251,191,36,0.14), rgba(56,189,248,0.12));
+  border: 1px solid rgba(251,191,36,0.38);
+  font-size: 13px;
+}
+
+/* Trophy Room Centerpiece Pedestal & Glass Cabinets */
+.trophy-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 18px;
+  background: radial-gradient(circle at 22% 50%, rgba(244,63,94,0.34), rgba(15,23,42,0.92) 70%);
+  border: 1.5px solid rgba(251,113,133,0.65);
+  box-shadow: inset 0 0 32px rgba(251,191,36,0.14), 0 10px 30px rgba(0,0,0,0.45);
+  margin-bottom: 12px;
+}
+.trophy-glass-dome {
+  width: 86px;
+  height: 86px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(255,255,255,0.16), rgba(244,63,94,0.12));
+  border: 1.5px solid rgba(254,205,211,0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48px;
+  flex-shrink: 0;
+  box-shadow: 0 0 24px rgba(244,63,94,0.4);
+}
 .museum-card {
-  padding: 12px 10px;
+  position: relative;
+  padding: 13px 10px;
   border-radius: 15px;
   text-align: center;
-  border: 1.5px solid rgba(148, 163, 184, 0.16);
-  background: rgba(15, 23, 42, 0.65);
+  border: 1.5px solid rgba(148, 163, 184, 0.18);
+  background: linear-gradient(180deg, rgba(20,30,48,0.85), rgba(9,14,24,0.92));
+  cursor: pointer;
+  transition: transform 0.12s, border-color 0.15s;
 }
 .museum-card.unlocked {
   border-color: rgba(251, 113, 133, 0.65);
-  background: linear-gradient(160deg, rgba(159, 18, 57, 0.25), rgba(15, 23, 42, 0.88));
+  background: linear-gradient(160deg, rgba(159, 18, 57, 0.28), rgba(15, 23, 42, 0.92));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18);
 }
+.museum-card.centerpiece {
+  border-color: #fbbf24;
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.45);
+}
+.museum-card:active { transform: scale(0.96); }
 .museum-icon { font-size: 38px; line-height: 1.2; }
 .museum-card:not(.unlocked) .museum-icon { filter: brightness(0.15) grayscale(1); }
 
@@ -1049,8 +1103,8 @@ html, body {
         <button class="op-avatar-btn" id="btnOpenArmoryOp" title="切换特勤干员">
           <span class="op-emoji" id="hudOpIcon">🐺</span>
           <div class="op-meta">
-            <div class="op-title"><span id="hudOpName">红狼</span> · 词洲行动 2.0</div>
-            <div class="op-sub" id="hudGunName">Lv.1 脉冲手枪</div>
+            <div class="op-title"><span id="hudOpName">红狼</span> · <span id="hudRankBadge" style="color:#fbbf24;">🥉新兵列兵</span></div>
+            <div class="op-sub" id="hudGunName">Lv.1 脉冲手枪 · 已背0词</div>
           </div>
         </button>
         <button class="zone-chip" id="btnOpenLobby" title="切换战区与单元">
@@ -1067,7 +1121,7 @@ html, body {
           🛒 <span class="btn-label-hide">军械库</span>
           <span class="badge-dot" id="armoryDot" style="display:none;"></span>
         </button>
-        <button class="icon-btn" id="btnMuseum">🏆 <span class="btn-label-hide">大红馆</span></button>
+        <button class="icon-btn" id="btnMuseum">🏛️ <span class="btn-label-hide">收藏室</span></button>
         <button class="icon-btn" id="btnWordbook">📖 <span class="btn-label-hide">词库</span></button>
         <button class="icon-btn" id="btnSlowSpeech" title="慢速清晰发音">🐢</button>
         <button class="icon-btn active" id="btnMute" title="音效开关">🔊</button>
@@ -1111,7 +1165,7 @@ html, body {
       <div class="overlay show" id="overlayLobby">
         <div class="modal-card wide">
           <div class="modal-head">
-            <div class="modal-title">🚁 词洲行动 2.0 · 选择战区空降</div>
+            <div class="modal-title">🚁 词洲行动 3.0 · 正式服战区空降</div>
             <button class="btn-ghost" id="btnLobbyWordbook">📖 战前看词卡</button>
           </div>
           <div class="modal-body">
@@ -1174,15 +1228,16 @@ html, body {
         </div>
       </div>
 
-      <!-- MODAL 5: RED RELICS MUSEUM -->
+      <!-- MODAL 5: TACTICAL TROPHY ROOM -->
       <div class="overlay" id="overlayMuseum">
-        <div class="modal-card wide">
+        <div class="modal-card wide red-glow">
           <div class="modal-head">
-            <div class="modal-title">🏆 大红藏品馆 · <span id="museumCount" style="color:#fda4af;">0 / 12</span></div>
+            <div class="modal-title">🏛️ 特勤大红收藏室 · <span id="museumCount" style="color:#fda4af;">0 / 12</span></div>
             <button class="close-btn" data-close="overlayMuseum">✕</button>
           </div>
           <div class="modal-body">
-            <div style="margin-bottom:12px;font-size:13px;color:#cbd5e1;" id="museumTotalVal"></div>
+            <div id="trophyPedestal"></div>
+            <div style="margin:10px 0;font-size:13px;color:#cbd5e1;" id="museumTotalVal"></div>
             <div class="museum-grid" id="museumGrid"></div>
           </div>
         </div>
@@ -1492,78 +1547,353 @@ window.DELTA_DATA = {
     { id: 'u8_14', unit: 8, en: 'watch', ipa: '/wɑːtʃ/', pos: 'v.', cn: '观看；注视', shortCn: '观看', emoji: '👀' }
   ],
 
-  // 12 件三角洲风传奇大红藏品
+  // 12 件三角洲传奇大红藏品（含稀有权重，非洲之心为极品隐藏大红！）
   redRelics: [
-    { id: 'africa_heart', name: '非洲之心', icon: '💎', value: 1314000, tag: '极品大红', desc: '传说中的绝世钻戒，无数特工梦寐以求！' },
-    { id: 'ocean_tear', name: '海洋之泪', icon: '💧', value: 888000, tag: '绝密大红', desc: '深蓝宝石吊坠，闪耀着零号大坝的星光。' },
-    { id: 'mandel_brick', name: '曼德尔砖', icon: '🧱', value: 520000, tag: '高危大红', desc: '全图特工争夺的加密量子核心模块！' },
-    { id: 'gold_bar_case', name: '高纯金条箱', icon: '🪙', value: 460000, tag: '传奇大红', desc: '沉甸甸的特勤储备金条，塞进安全箱超安心。' },
-    { id: 'ifv_model', name: '步战车模型', icon: '🚜', value: 420000, tag: '绝密大红', desc: '航天基地限量合金收藏模型。' },
-    { id: 'ventilator', name: '复苏呼吸机', icon: '🫁', value: 390000, tag: '稀有大红', desc: '蜂医最爱的顶级医疗物资！' },
-    { id: 'gold_watch', name: '名贵金怀表', icon: '⌚', value: 350000, tag: '稀有大红', desc: '巴克什老钟表匠珍藏的纯金怀表。' },
-    { id: 'quantum_disk', name: '绝密黑匣子', icon: '💾', value: 320000, tag: '机密大红', desc: '记录着全区密码的数据黑匣子。' },
-    { id: 'royal_crown', name: '翡翠黄金冠', icon: '👑', value: 666000, tag: '极品大红', desc: '博物馆失落的传世金冠，璀璨夺目！' },
-    { id: 'antique_vase', name: '青花御瓷瓶', icon: '🏺', value: 290000, tag: '稀有大红', desc: '小心轻放，安全撤离就能大赚一笔！' },
-    { id: 'drone_core', name: '暗影侦察核', icon: '🛸', value: 310000, tag: '机密大红', desc: '骇爪改装的高精度战术侦察核心。' },
-    { id: 'delta_medal', name: '词洲荣誉勋章', icon: '🎖️', value: 580000, tag: '传奇大红', desc: '颁给四年级顶尖词汇王牌特工的最高荣耀！' }
+    { id: 'africa_heart', name: '非洲之心', icon: '💎', value: 1314000, tag: 'UR·极品隐藏', weight: 1, desc: '传说中的绝世钻戒，全服万中无一的终极梦想！' },
+    { id: 'ocean_tear', name: '海洋之泪', icon: '💧', value: 888000, tag: 'SSR·绝密大红', weight: 3, desc: '深蓝宝石吊坠，闪耀着零号大坝的星光。' },
+    { id: 'royal_crown', name: '翡翠黄金冠', icon: '👑', value: 666000, tag: 'SSR·极品大红', weight: 4, desc: '博物馆失落的传世金冠，璀璨夺目！' },
+    { id: 'delta_medal', name: '词洲荣誉勋章', icon: '🎖️', value: 580000, tag: 'SSR·传奇大红', weight: 5, desc: '颁给四年级顶尖词汇王牌特工的最高荣耀！' },
+    { id: 'mandel_brick', name: '曼德尔砖', icon: '🧱', value: 520000, tag: 'SR·高危大红', weight: 7, desc: '全图特工争夺的加密量子核心模块！' },
+    { id: 'gold_bar_case', name: '高纯金条箱', icon: '🪙', value: 460000, tag: 'SR·传奇大红', weight: 8, desc: '沉甸甸的特勤储备金条，塞进安全箱超安心。' },
+    { id: 'ifv_model', name: '步战车模型', icon: '🚜', value: 420000, tag: 'SR·绝密大红', weight: 9, desc: '航天基地限量合金收藏模型。' },
+    { id: 'ventilator', name: '复苏呼吸机', icon: '🫁', value: 390000, tag: 'SR·稀有大红', weight: 10, desc: '蜂医最爱的顶级医疗物资！' },
+    { id: 'gold_watch', name: '名贵金怀表', icon: '⌚', value: 350000, tag: 'SR·稀有大红', weight: 12, desc: '巴克什老钟表匠珍藏的纯金怀表。' },
+    { id: 'quantum_disk', name: '绝密黑匣子', icon: '💾', value: 320000, tag: 'SR·机密大红', weight: 13, desc: '记录着全区密码的数据黑匣子。' },
+    { id: 'drone_core', name: '暗影侦察核', icon: '🛸', value: 310000, tag: 'SR·机密大红', weight: 14, desc: '骇爪改装的高精度战术侦察核心。' },
+    { id: 'antique_vase', name: '青花御瓷瓶', icon: '🏺', value: 290000, tag: 'SR·稀有大红', weight: 14, desc: '小心轻放，安全撤离就能大赚一笔！' }
   ],
 
-  // 战利品稀有度（击爆普通敌人掉落，绝不提前泄露在血条颜色上，杜绝看色蒙题！）
+  // 保险箱非大红掉落（真实三角洲体验：蓝/紫/金居多，出大红才真正尖叫！）
+  safeRegularLoot: [
+    { tier: 'blue', tag: '精良保险箱物资', name: '加密战术硬盘', icon: '💽', value: 26000, desc: '记录了外围巡逻路线的数据盘。' },
+    { tier: 'blue', tag: '精良保险箱物资', name: '全息战术瞄具', icon: '🔭', value: 32000, desc: '成色不错的高倍战术配件。' },
+    { tier: 'purple', tag: '紫金高价值物资', name: '军用加密终端', icon: '💻', value: 58000, desc: '巴克什指挥部遗落的加密终端！' },
+    { tier: 'purple', tag: '紫金高价值物资', name: '航空侦察微单', icon: '📷', value: 72000, desc: '高像素侦察镜头，黑市很抢手！' },
+    { tier: 'gold', tag: '✨ 出金啦！', name: '纯金打火机', icon: '🥇', value: 128000, desc: '沉甸甸的纯金好货，这局血赚！' },
+    { tier: 'gold', tag: '✨ 出金啦！', name: '绝密卫星电话', icon: '📱', value: 165000, desc: '直连指挥部的稀有金色军用卫星机！' },
+    { tier: 'gold', tag: '✨ 出金啦！', name: '百年珍藏香槟', icon: '🍾', value: 198000, desc: '零号大坝贵宾室珍藏的高价金品！' }
+  ],
+
+  // 击爆普通敌人掉落（告别私服超高爆率，绿蓝为主、偶出紫金）
   lootTiers: [
-    { tier: 'green', label: '战术物资', color: '#4ade80', minVal: 8000, maxVal: 14000, items: ['🔋 高能电池', '🥫 军用罐头', '🔌 铜线圈', '🩹 战术绷带'] },
-    { tier: 'blue', label: '精良战备', color: '#38bdf8', minVal: 18000, maxVal: 28000, items: ['📟 战术对讲机', '🔭 全息瞄具', '💽 加密芯片', '🧰 精密工具箱'] },
-    { tier: 'purple', label: '紫金好货', color: '#c084fc', minVal: 35000, maxVal: 55000, items: ['📷 高清微单', '🎖️ 银质怀表', '🔋 军用燃料罐', '💻 战术平板'] },
-    { tier: 'gold', label: '出金啦！', color: '#fbbf24', minVal: 75000, maxVal: 120000, items: ['🥇 纯金打火机', '📱 卫星加密机', '🍾 珍藏香槟', '💍 黄金戒指'] }
+    { tier: 'green', label: '战术物资', color: '#4ade80', minVal: 4500, maxVal: 8000, items: ['🔋 高能电池', '🥫 军用罐头', '🔌 铜线圈', '🩹 战术绷带'] },
+    { tier: 'blue', label: '精良战备', color: '#38bdf8', minVal: 11000, maxVal: 18000, items: ['📟 战术对讲机', '🔭 全息瞄具', '💽 加密芯片', '🧰 精密工具箱'] },
+    { tier: 'purple', label: '紫金好货', color: '#c084fc', minVal: 24000, maxVal: 38000, items: ['📷 高清微单', '🎖️ 银质怀表', '🔋 军用燃料罐', '💻 战术平板'] },
+    { tier: 'gold', label: '出金啦！', color: '#fbbf24', minVal: 55000, maxVal: 92000, items: ['🥇 纯金打火机', '📱 卫星加密机', '🍾 珍藏香槟', '💍 黄金戒指'] }
   ],
 
-  // 4位三角洲特勤干员
+  // 8大词力军衔（玩家实力与已背单词数强绑定！）
+  ranks: [
+    { minWords: 0, title: '新兵列兵', icon: '🥉', color: '#94a3b8', shieldBonus: 0, speedMult: 1.0, coinMult: 1.0, feverNeed: 3, redBonus: 0, desc: '掌握10词晋升下士' },
+    { minWords: 10, title: '下士尖兵', icon: '🎖️', color: '#4ade80', shieldBonus: 0, speedMult: 1.06, coinMult: 1.08, feverNeed: 3, redBonus: 0.01, desc: '移速+6% · 收益+8%' },
+    { minWords: 25, title: '中士突击手', icon: '⚔️', color: '#38bdf8', shieldBonus: 1, speedMult: 1.12, coinMult: 1.15, feverNeed: 3, redBonus: 0.02, desc: '护盾+1 · 移速+12% · 收益+15%' },
+    { minWords: 45, title: '少尉战术官', icon: '🛡️', color: '#818cf8', shieldBonus: 1, speedMult: 1.16, coinMult: 1.22, feverNeed: 2, redBonus: 0.03, desc: '仅需2连击触发超载！收益+22%' },
+    { minWords: 65, title: '中尉猎鹰', icon: '⚡', color: '#c084fc', shieldBonus: 1, speedMult: 1.2, coinMult: 1.3, feverNeed: 2, redBonus: 0.04, desc: '强力激光 · 收益+30% · 大红概率+4%' },
+    { minWords: 85, title: '上校战神', icon: '🔥', color: '#f97316', shieldBonus: 2, speedMult: 1.25, coinMult: 1.4, feverNeed: 2, redBonus: 0.05, desc: '护盾+2 · 收益+40% · 大红概率+5%' },
+    { minWords: 105, title: '词洲大将', icon: '👑', color: '#fbbf24', shieldBonus: 2, speedMult: 1.3, coinMult: 1.5, feverNeed: 2, redBonus: 0.07, desc: '每3连击自动回1盾 · 收益+50%' },
+    { minWords: 120, title: '三角洲词王', icon: '💎', color: '#fb7185', shieldBonus: 3, speedMult: 1.35, coinMult: 1.65, feverNeed: 2, redBonus: 0.09, desc: '全图词王终极光环 · 护盾+3 · 收益+65%' }
+  ],
+
+  // 4位三角洲特勤干员（高物价 + 背词数量门槛）
   operators: [
-    { id: 'wolf', name: '红狼', title: '动力外骨骼突击', icon: '🐺', color: '#38bdf8', cost: 0, perk: '连击极速开火，移速 +15%', stats: { shieldBonus: 0, coinMult: 1.0, redBonus: 0, healOnCombo: false, letterHint: false } },
-    { id: 'bee', name: '蜂医', title: '战术激素支援', icon: '🩺', color: '#34d399', cost: 60000, perk: '开局护盾 +1，每3连击回复1格护盾', stats: { shieldBonus: 1, coinMult: 1.05, redBonus: 0.03, healOnCombo: true, letterHint: false } },
-    { id: 'dragon', name: '威龙', title: '动能喷气爆破', icon: '🚀', color: '#f97316', cost: 120000, perk: '爆破溅射清弹幕，哈夫币收益 +30%', stats: { shieldBonus: 0, coinMult: 1.3, redBonus: 0.05, healOnCombo: false, letterHint: false } },
-    { id: 'claw', name: '骇爪', title: '信号破译侦察', icon: '👁️', color: '#c084fc', cost: 180000, perk: '首字母雷达提示 + 出大红概率大涨', stats: { shieldBonus: 0, coinMult: 1.15, redBonus: 0.12, healOnCombo: false, letterHint: true } }
+    { id: 'wolf', name: '红狼', title: '动力外骨骼突击', icon: '🐺', color: '#38bdf8', cost: 0, reqWords: 0, perk: '机动突击，移速 +12%', stats: { shieldBonus: 0, coinMult: 1.0, redBonus: 0, healOnCombo: false, letterHint: false } },
+    { id: 'bee', name: '蜂医', title: '战术激素支援', icon: '🩺', color: '#34d399', cost: 280000, reqWords: 15, perk: '开局护盾 +1，每3连击回1盾（需掌握15词）', stats: { shieldBonus: 1, coinMult: 1.05, redBonus: 0.01, healOnCombo: true, letterHint: false } },
+    { id: 'dragon', name: '威龙', title: '动能喷气爆破', icon: '🚀', color: '#f97316', cost: 680000, reqWords: 35, perk: '爆破清弹幕，收益 +25%（需掌握35词）', stats: { shieldBonus: 0, coinMult: 1.25, redBonus: 0.02, healOnCombo: false, letterHint: false } },
+    { id: 'claw', name: '骇爪', title: '信号破译侦察', icon: '👁️', color: '#c084fc', cost: 1380000, reqWords: 60, perk: '首字母侦察 + 大红率+5%（需掌握60词）', stats: { shieldBonus: 0, coinMult: 1.15, redBonus: 0.05, healOnCombo: false, letterHint: true } }
   ],
 
-  // 4大军械库升级（Lv.0 -> Lv.5，首级亲民，打完1局立刻能买！）
+  // 4大军械库升级（正式服高物价 + 掌握单词数强挂钩！）
   upgrades: [
     {
       id: 'gun',
       name: '主战武器进化',
       icon: '⚡',
       maxLevel: 5,
-      costs: [45000, 95000, 180000, 320000, 550000],
+      costs: [180000, 420000, 950000, 2100000, 4600000],
+      reqWords: [0, 10, 25, 45, 75],
       names: ['Lv.1 脉冲手枪', 'Lv.2 双联冲锋枪', 'Lv.3 三连发步枪', 'Lv.4 激光磁轨炮', 'Lv.5 等离子风暴', 'MAX 轨道星辰炮'],
-      desc: '升级连发弹道、光束特效与爆破冲击波范围'
+      desc: '升级多连发光束与清弹冲击波（高阶需背词解锁）'
     },
     {
       id: 'shield',
       name: '泰坦防弹甲',
       icon: '🛡️',
       maxLevel: 5,
-      costs: [40000, 85000, 160000, 290000, 480000],
-      names: ['Lv.1 基础护甲 (4盾)', 'Lv.2 强化凯夫拉 (5盾)', 'Lv.3 复合钛合金 (6盾)', 'Lv.4 能量偏转甲 (7盾)', 'Lv.5 霸主重甲 (8盾)', 'MAX 蜂医纳米甲 (9盾)'],
-      desc: '永久提升每局初始护盾上限，容错率拉满'
+      costs: [150000, 360000, 820000, 1850000, 4000000],
+      reqWords: [0, 8, 20, 40, 70],
+      names: ['Lv.1 轻型防弹衣 (3盾)', 'Lv.2 强化凯夫拉 (4盾)', 'Lv.3 复合钛合金 (5盾)', 'Lv.4 能量偏转甲 (6盾)', 'Lv.5 霸主重甲 (7盾)', 'MAX 蜂医纳米甲 (8盾)'],
+      desc: '抗住高射速人机猛烈火力，永久提升护盾上限'
     },
     {
       id: 'magnet',
       name: '全图吸金磁铁',
       icon: '🧲',
       maxLevel: 5,
-      costs: [35000, 75000, 140000, 260000, 420000],
-      names: ['Lv.1 手动拾取', 'Lv.2 中距磁吸', 'Lv.3 高速涡流磁吸', 'Lv.4 全图瞬吸', 'Lv.5 暴富磁场+20%', 'MAX 黑洞吸金+40%'],
-      desc: '自动把全图金币与战利品高速吸入背包，满级加金币'
+      costs: [120000, 300000, 680000, 1500000, 3400000],
+      reqWords: [0, 6, 18, 35, 65],
+      names: ['Lv.1 基础拾取', 'Lv.2 中距磁吸', 'Lv.3 高速涡流磁吸', 'Lv.4 全图瞬吸', 'Lv.5 暴富磁场+15%', 'MAX 黑洞吸金+30%'],
+      desc: '高速吸入全图掉落哈夫币，满级额外提升收益'
     },
     {
       id: 'scanner',
       name: '大红鉴定仪',
       icon: '💎',
       maxLevel: 5,
-      costs: [50000, 110000, 210000, 360000, 600000],
-      names: ['Lv.1 普通探测', 'Lv.2 出金加成+25%', 'Lv.3 货值暴涨+50%', 'Lv.4 绝密探测+80%', 'Lv.5 大红雷达+110%', 'MAX 非洲之心猎手+150%'],
-      desc: '大幅提升单局战利品货值与极品大红爆率'
+      costs: [220000, 520000, 1180000, 2600000, 5800000],
+      reqWords: [5, 15, 30, 55, 85],
+      names: ['Lv.1 常规探测', 'Lv.2 货值+15%·微提大红', 'Lv.3 货值+30%·大红+3%', 'Lv.4 货值+50%·大红+5%', 'Lv.5 货值+75%·大红+8%', 'MAX 非洲之心雷达+12%'],
+      desc: '小幅提升高品阶出金/出大红概率与藏品估值'
     }
   ]
 };
+
+</script>
+<script>
+// 10 大差异化三角洲战区地图渲染引擎（每个单元拥有完全不同的地形、建筑与动态环境）
+window.DELTA_MAPS = (function () {
+  function rr(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function drawUnit1Dam(ctx, W, H, t) {
+    // 零号大坝：混凝土坝体 + 动态泄洪水渠 + 警示斑马线 + 混凝土掩体
+    ctx.fillStyle = '#182230';
+    ctx.fillRect(0, 0, W, H);
+    // 顶部和底部泄洪水渠（流动水波）
+    const waterH = Math.max(46, H * 0.13);
+    ctx.fillStyle = '#0c354f';
+    ctx.fillRect(0, H - waterH, W, waterH);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < 8; i++) {
+      const wx = ((i * 170 + t * 55) % (W + 140)) - 70;
+      const wy = H - waterH + 14 + (i % 3) * 11;
+      ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 65, wy); ctx.stroke();
+    }
+    // 混凝土接缝
+    ctx.strokeStyle = 'rgba(148,163,184,0.12)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < W; x += 96) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H - waterH); ctx.stroke(); }
+    for (let y = 0; y < H - waterH; y += 84) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // 黄色防洪警示线
+    ctx.fillStyle = 'rgba(250, 204, 21, 0.28)';
+    for (let x = 0; x < W; x += 36) ctx.fillRect(x, H - waterH - 8, 20, 8);
+    // 混凝土掩体与楼房轮廓
+    ctx.fillStyle = '#293548';
+    ctx.strokeStyle = '#475569';
+    rr(ctx, W * 0.18, H * 0.25, 76, 44, 6); ctx.fill(); ctx.stroke();
+    rr(ctx, W * 0.56, H * 0.62, 92, 34, 6); ctx.fill(); ctx.stroke();
+  }
+
+  function drawUnit2Forest(ctx, W, H, t) {
+    // 长弓溪谷夜林：深绿草地 + 蜿蜒月光溪流 + 松树林 + 篝火光晕
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, '#092018'); g.addColorStop(1, '#103024');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 蜿蜒溪流
+    ctx.strokeStyle = 'rgba(20, 184, 166, 0.34)';
+    ctx.lineWidth = 42; ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-20, H * 0.62);
+    ctx.bezierCurveTo(W * 0.32, H * 0.42, W * 0.65, H * 0.78, W + 20, H * 0.52);
+    ctx.stroke();
+    // 篝火微光
+    const glow = ctx.createRadialGradient(W * 0.34, H * 0.72, 4, W * 0.34, H * 0.72, 68 + Math.sin(t * 7) * 6);
+    glow.addColorStop(0, 'rgba(251, 146, 60, 0.45)');
+    glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(W * 0.34, H * 0.72, 74, 0, Math.PI * 2); ctx.fill();
+    // 松树冠集群
+    const trees = [[0.14,0.34,26],[0.19,0.28,20],[0.48,0.19,24],[0.54,0.23,19],[0.78,0.74,28],[0.85,0.68,22],[0.12,0.82,25]];
+    for (const [rx, ry, r] of trees) {
+      ctx.fillStyle = '#0f3d2e'; ctx.beginPath(); ctx.arc(W * rx, H * ry, r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#15803d'; ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.arc(W * rx - 4, H * ry - 4, r * 0.65, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function drawUnit3Aerospace(ctx, W, H, t) {
+    // 航天基地密码房：钛合金舱板 + 中央巨型发射井圆环 + 全息雷达扫描
+    ctx.fillStyle = '#0b1128'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.14)'; ctx.lineWidth = 1.5;
+    for (let x = 0; x < W; x += 64) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // 中央发射井巨环
+    const cx = W * 0.5, cy = H * 0.52;
+    [70, 128, 185].forEach((r, idx) => {
+      ctx.strokeStyle = idx === 1 ? 'rgba(248, 113, 113, 0.32)' : 'rgba(99, 102, 241, 0.34)';
+      ctx.lineWidth = idx === 1 ? 4 : 2;
+      ctx.setLineDash(idx === 1 ? [14, 10] : []);
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    // 旋转发射塔光束
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(t * 0.6);
+    ctx.strokeStyle = 'rgba(129, 140, 248, 0.38)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-185, 0); ctx.lineTo(185, 0); ctx.moveTo(0, -185); ctx.lineTo(0, 185); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawUnit4Bazaar(ctx, W, H, t) {
+    // 巴克什超级补给站：沙漠砂岩地砖 + 彩色条纹集市遮阳棚 + 补给货架通道
+    ctx.fillStyle = '#261b11'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.1)'; ctx.lineWidth = 1.5;
+    for (let x = 0; x < W; x += 56) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 56) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // 彩色遮阳棚摊位
+    const stalls = [[0.18,0.32,'#b45309','#fde68a'],[0.48,0.22,'#0f766e','#99f6e4'],[0.64,0.72,'#9f1239','#fecdd3'],[0.24,0.74,'#a16207','#fef08a']];
+    for (const [rx, ry, c1, c2] of stalls) {
+      const sx = W * rx, sy = H * ry;
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? c1 : c2;
+        ctx.globalAlpha = 0.35;
+        ctx.fillRect(sx + i * 14, sy, 14, 34);
+      }
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(251,191,36,0.45)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(sx, sy, 84, 34);
+    }
+  }
+
+  function drawUnit5Arctic(ctx, W, H, t) {
+    // 冰原前哨：冰蓝冰盖 + 冰川裂纹 + 顶部极光波动 + 极地雷达穹顶
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#0a1f36'); g.addColorStop(1, '#163554');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // 顶部极光波纹
+    const aur = ctx.createLinearGradient(0, 0, W, H * 0.25);
+    aur.addColorStop(0, 'rgba(52, 211, 153, 0.14)');
+    aur.addColorStop(0.5, 'rgba(56, 189, 248, 0.2)');
+    aur.addColorStop(1, 'rgba(167, 139, 250, 0.14)');
+    ctx.fillStyle = aur;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W, 0);
+    for (let x = W; x >= 0; x -= 60) ctx.lineTo(x, H * 0.16 + Math.sin(x * 0.012 + t * 1.6) * 16);
+    ctx.closePath(); ctx.fill();
+    // 冰面裂纹
+    ctx.strokeStyle = 'rgba(186, 230, 253, 0.2)'; ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(W * 0.15, H * 0.3); ctx.lineTo(W * 0.32, H * 0.45); ctx.lineTo(W * 0.28, H * 0.68);
+    ctx.moveTo(W * 0.62, H * 0.24); ctx.lineTo(W * 0.74, H * 0.48); ctx.lineTo(W * 0.88, H * 0.56);
+    ctx.stroke();
+    // 极地穹顶站
+    ctx.fillStyle = 'rgba(224, 242, 254, 0.18)'; ctx.strokeStyle = 'rgba(125, 211, 252, 0.45)';
+    ctx.beginPath(); ctx.arc(W * 0.25, H * 0.74, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  function drawUnit6Botanical(ctx, W, H, t) {
+    // 生态实验区向日葵园：温室玻璃网格 + 栽培花圃 + 盛开向日葵花田
+    ctx.fillStyle = '#112114'; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = 'rgba(163, 230, 53, 0.1)'; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 52) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 52) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    // 栽培花圃土壤畦
+    const beds = [[0.14,0.34,130,44],[0.52,0.22,145,42],[0.58,0.72,150,46],[0.18,0.76,120,40]];
+    for (const [rx, ry, bw, bh] of beds) {
+      const bx = W * rx, by = H * ry;
+      ctx.fillStyle = 'rgba(92, 64, 51, 0.55)'; ctx.strokeStyle = 'rgba(132, 204, 22, 0.35)';
+      rr(ctx, bx, by, bw, bh, 10); ctx.fill(); ctx.stroke();
+      for (let fx = bx + 22; fx < bx + bw - 12; fx += 34) {
+        const fy = by + bh * 0.5 + Math.sin(t * 2 + fx) * 1.5;
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.65)';
+        ctx.beginPath(); ctx.arc(fx, fy, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#713f12';
+        ctx.beginPath(); ctx.arc(fx, fy, 4.5, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function drawUnit7CityRoad(ctx, W, H, t) {
+    // 城市撤离点：沥青十字路口 + 斑马线 + 动态切换红绿灯 + 路边小汽车
+    ctx.fillStyle = '#1b1d26'; ctx.fillRect(0, 0, W, H);
+    const rw = Math.min(130, W * 0.2);
+    const rh = Math.min(110, H * 0.24);
+    const cx = W * 0.5, cy = H * 0.52;
+    ctx.fillStyle = '#252834';
+    ctx.fillRect(cx - rw / 2, 0, rw, H);
+    ctx.fillRect(0, cy - rh / 2, W, rh);
+    // 黄色双虚线车道
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.45)'; ctx.lineWidth = 3; ctx.setLineDash([16, 14]);
+    ctx.beginPath();
+    ctx.moveTo(cx, 0); ctx.lineTo(cx, cy - rh / 2 - 14);
+    ctx.moveTo(cx, cy + rh / 2 + 14); ctx.lineTo(cx, H);
+    ctx.moveTo(0, cy); ctx.lineTo(cx - rw / 2 - 14, cy);
+    ctx.moveTo(cx + rw / 2 + 14, cy); ctx.lineTo(W, cy);
+    ctx.stroke(); ctx.setLineDash([]);
+    // 白色斑马线
+    ctx.fillStyle = 'rgba(226, 232, 240, 0.35)';
+    for (let i = -3; i <= 3; i++) {
+      ctx.fillRect(cx + i * 16 - 4, cy - rh / 2 - 22, 9, 18);
+      ctx.fillRect(cx + i * 16 - 4, cy + rh / 2 + 4, 9, 18);
+    }
+    // 路口动态红绿灯（每3秒切换）
+    const isGreen = Math.floor(t / 3) % 2 === 0;
+    const lx = cx + rw / 2 + 16, ly = cy - rh / 2 - 28;
+    ctx.fillStyle = '#0f172a'; rr(ctx, lx - 10, ly - 22, 20, 44, 6); ctx.fill();
+    ctx.fillStyle = isGreen ? '#3f1d24' : '#ef4444';
+    ctx.beginPath(); ctx.arc(lx, ly - 9, 6, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = isGreen ? '#22c55e' : '#143322';
+    ctx.beginPath(); ctx.arc(lx, ly + 9, 6, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function drawUnit8BaseCamp(ctx, W, H, t) {
+    // 特勤基地休整营：操场跑道椭圆线 + 中央草坪训练场 + 营地灯笼微光
+    ctx.fillStyle = '#1b1429'; ctx.fillRect(0, 0, W, H);
+    const cx = W * 0.5, cy = H * 0.52;
+    const rx = W * 0.37, ry = H * 0.34;
+    // 跑道椭圆
+    ctx.strokeStyle = 'rgba(244, 114, 182, 0.25)'; ctx.lineWidth = 26;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - 13, ry - 13, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx + 13, ry + 13, 0, 0, Math.PI * 2); ctx.stroke();
+    // 中央绿茵训练坪
+    ctx.fillStyle = 'rgba(16, 185, 129, 0.16)';
+    ctx.beginPath(); ctx.ellipse(cx, cy, rx - 15, ry - 15, 0, 0, Math.PI * 2); ctx.fill();
+    // 基地温馨灯点
+    [[0.12,0.28],[0.88,0.78],[0.15,0.8]].forEach(([px, py]) => {
+      const gl = ctx.createRadialGradient(W * px, H * py, 2, W * px, H * py, 44 + Math.sin(t * 4) * 5);
+      gl.addColorStop(0, 'rgba(253, 224, 71, 0.3)'); gl.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(W * px, H * py, 48, 0, Math.PI * 2); ctx.fill();
+    });
+  }
+
+  function drawSpecialZone(ctx, isWrong, W, H, t) {
+    const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 30, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    g.addColorStop(0, isWrong ? '#3a111d' : '#16294b');
+    g.addColorStop(1, isWrong ? '#16070c' : '#081122');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = isWrong ? 'rgba(244,63,94,0.16)' : 'rgba(56,189,248,0.12)';
+    ctx.lineWidth = 1.5;
+    for (let x = 0; x < W; x += 52) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 52) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (isWrong) {
+      ctx.fillStyle = `rgba(225, 29, 72, ${0.06 + Math.sin(t * 4) * 0.04})`;
+      ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  return {
+    draw(ctx, unitKey, W, H, t, theme) {
+      const k = String(unitKey);
+      if (k === '1') drawUnit1Dam(ctx, W, H, t);
+      else if (k === '2') drawUnit2Forest(ctx, W, H, t);
+      else if (k === '3') drawUnit3Aerospace(ctx, W, H, t);
+      else if (k === '4') drawUnit4Bazaar(ctx, W, H, t);
+      else if (k === '5') drawUnit5Arctic(ctx, W, H, t);
+      else if (k === '6') drawUnit6Botanical(ctx, W, H, t);
+      else if (k === '7') drawUnit7CityRoad(ctx, W, H, t);
+      else if (k === '8') drawUnit8BaseCamp(ctx, W, H, t);
+      else if (k === 'wrong') drawSpecialZone(ctx, true, W, H, t);
+      else if (k === 'all') drawSpecialZone(ctx, false, W, H, t);
+      else {
+        const g = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+        g.addColorStop(0, theme.bg2); g.addColorStop(1, theme.bg1);
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      }
+    }
+  };
+})();
 
 </script>
 <script>
@@ -1955,7 +2285,9 @@ window.DELTA_AUDIO = (function () {
       wrongIds: [],
       selectedUnit: 1,
       selectedMode: 'normal',
-      raidsCompleted: 0
+      raidsCompleted: 0,
+      centerpieceRelic: null,
+      teacherUnlockAll: false
     };
   }
 
@@ -2028,13 +2360,53 @@ window.DELTA_AUDIO = (function () {
     return DATA.words.filter(w => w.unit === Number(unitKey));
   }
 
+  function getLearnedCount() {
+    return DATA.words.filter(w => (save.mastery[w.id] || 0) >= 1).length;
+  }
+
+  function getTotalStars() {
+    return DATA.words.reduce((sum, w) => sum + (save.mastery[w.id] || 0), 0);
+  }
+
+  function getPlayerRank() {
+    const learned = getLearnedCount();
+    let cur = DATA.ranks[0];
+    let next = null;
+    for (let i = 0; i < DATA.ranks.length; i++) {
+      if (learned >= DATA.ranks[i].minWords) {
+        cur = DATA.ranks[i];
+        next = DATA.ranks[i + 1] || null;
+      }
+    }
+    return { ...cur, learned, next };
+  }
+
+  function getUnitLearnedStats(unitId) {
+    const list = DATA.words.filter(w => w.unit === Number(unitId));
+    const learned = list.filter(w => (save.mastery[w.id] || 0) >= 1).length;
+    const need = Math.ceil(list.length * 0.6);
+    return { learned, total: list.length, need, pct: Math.round((learned / Math.max(1, list.length)) * 100) };
+  }
+
+  function isUnitUnlocked(unitKey) {
+    if (save.teacherUnlockAll) return true;
+    if (unitKey === 'wrong') return true;
+    if (unitKey === 'all') return getLearnedCount() >= 20;
+    const id = Number(unitKey);
+    if (id <= 1) return true;
+    const prev = getUnitLearnedStats(id - 1);
+    return prev.learned >= prev.need;
+  }
+
   function canAffordAnyUpgrade() {
+    const learned = getLearnedCount();
     for (const u of DATA.upgrades) {
       const lv = save.upgrades[u.id] || 0;
-      if (lv < u.maxLevel && save.bank >= u.costs[lv]) return true;
+      const req = (u.reqWords && u.reqWords[lv]) || 0;
+      if (lv < u.maxLevel && save.bank >= u.costs[lv] && learned >= req) return true;
     }
     for (const op of DATA.operators) {
-      if (!save.unlockedOps.includes(op.id) && save.bank >= op.cost) return true;
+      if (!save.unlockedOps.includes(op.id) && save.bank >= op.cost && learned >= (op.reqWords || 0)) return true;
     }
     return false;
   }
@@ -2106,13 +2478,18 @@ window.DELTA_AUDIO = (function () {
   // ========== HUD UPDATES ==========
   function updateTopHUD() {
     const op = getOperator();
+    const rank = getPlayerRank();
     const gunMeta = DATA.upgrades[0];
     const gunLv = save.upgrades.gun || 0;
     const unitMeta = getUnitMeta(save.selectedUnit);
 
     $('hudOpIcon').textContent = op.icon;
     $('hudOpName').textContent = op.name;
-    $('hudGunName').textContent = gunMeta.names[gunLv];
+    if ($('hudRankBadge')) {
+      $('hudRankBadge').textContent = `${rank.icon}${rank.title}`;
+      $('hudRankBadge').style.color = rank.color;
+    }
+    $('hudGunName').textContent = `${gunMeta.names[gunLv]} · 已背${rank.learned}词`;
     $('hudZoneIcon').textContent = unitMeta.icon;
     $('hudZoneName').textContent = unitMeta.shortName + ' ' + unitMeta.zone;
     $('hudBank').textContent = fmtNum(save.bank);
@@ -2120,7 +2497,8 @@ window.DELTA_AUDIO = (function () {
   }
 
   function updateCombatHUD() {
-    const isFever = game.combo >= 3;
+    const rank = getPlayerRank();
+    const isFever = game.combo >= rank.feverNeed;
     $('targetHud').classList.toggle('fever', isFever);
     $('arenaWrap').classList.toggle('fever-glow', isFever);
 
@@ -2156,8 +2534,10 @@ window.DELTA_AUDIO = (function () {
         };
         hintWrap.appendChild(hintBtn);
       } else {
-        tagEl.className = 'mission-tag';
-        tagEl.textContent = game.mode === 'spell' ? '🔤 拼写拆弹 (+80%币)' : '🎯 锁定目标 · 直接点击击爆';
+        tagEl.className = game.currentWord._review ? 'mission-tag blind' : 'mission-tag';
+        tagEl.textContent = game.currentWord._review
+          ? `🔁 复习抽查 · Unit ${game.currentWord.unit}`
+          : (game.mode === 'spell' ? '🔤 拼写拆弹 (+80%币)' : '🎯 锁定目标 · 直接点击击爆');
         txtEl.innerHTML = `<span>${w.emoji}</span><span>${w.shortCn}</span><span style="font-size:13px;color:#94a3b8;font-weight:600;">(${w.pos})</span>`;
       }
       if (op.stats.letterHint) {
@@ -2268,10 +2648,14 @@ window.DELTA_AUDIO = (function () {
     resizeCanvas();
 
     const op = getOperator();
+    const rank = getPlayerRank();
     const shieldLv = save.upgrades.shield || 0;
+    if (!isUnitUnlocked(save.selectedUnit)) save.selectedUnit = 1;
     game.unitKey = save.selectedUnit;
     game.mode = save.selectedMode;
-    game.waveTotal = game.mode === 'spell' ? 5 : 6;
+    const numUnit = Number(game.unitKey);
+    const hasReview = !isNaN(numUnit) && numUnit >= 2;
+    game.waveTotal = game.mode === 'spell' ? 5 : (hasReview ? 7 : 6);
     game.waveIndex = 0;
     game.raidValue = 0;
     game.securedValue = 0;
@@ -2282,7 +2666,8 @@ window.DELTA_AUDIO = (function () {
     game.correctHits = 0;
     game.totalShots = 0;
     game.wordResults = [];
-    game.maxShields = 4 + shieldLv + op.stats.shieldBonus;
+    // 正式服开局基础3盾，靠背词军衔与护甲升级抗住高火力人机！
+    game.maxShields = 3 + shieldLv + op.stats.shieldBonus + rank.shieldBonus;
     game.shields = game.maxShields;
     game.invulnTimer = 0;
     game.hitStopTimer = 0;
@@ -2331,17 +2716,37 @@ window.DELTA_AUDIO = (function () {
       });
     }
 
-    // Pick raid words (prioritize low-mastery & wrong words!)
+    // Pick raid words + 跨单元穿插复习（Unit 2~8 自动穿插 2 道前置单元复习词！）
     const pool = getUnitWords(game.unitKey);
     const weighted = pool.slice().sort((a, b) => {
       const aw = (save.wrongIds.includes(a.id) ? -3 : 0) + (save.mastery[a.id] || 0) + Math.random() * 2.2;
       const bw = (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2.2;
       return aw - bw;
     });
-    game.raidWords = weighted.slice(0, Math.min(game.waveTotal, weighted.length));
-    while (game.raidWords.length < game.waveTotal) {
-      game.raidWords.push(pool[randInt(0, pool.length - 1)]);
+    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (game.mode === 'spell' ? 1 : 2) : 0;
+    const mainCount = game.waveTotal - reviewCount;
+    const mainList = weighted.slice(0, Math.min(mainCount, weighted.length)).map(w => ({ ...w, _review: false }));
+    while (mainList.length < mainCount) mainList.push({ ...pool[randInt(0, pool.length - 1)], _review: false });
+
+    const reviewList = [];
+    if (reviewCount > 0) {
+      const prevPool = DATA.words.filter(w => w.unit < numUnit).sort((a, b) => {
+        const aw = (a.unit === numUnit - 1 ? -1.5 : 0) + (save.wrongIds.includes(a.id) ? -3 : 0) + (save.mastery[a.id] || 0) + Math.random() * 2;
+        const bw = (b.unit === numUnit - 1 ? -1.5 : 0) + (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2;
+        return aw - bw;
+      });
+      for (let i = 0; i < Math.min(reviewCount, prevPool.length); i++) {
+        reviewList.push({ ...prevPool[i], _review: true });
+      }
     }
+    // 把复习词穿插在开头第1波和中间波次，形成「先考前单元再学新单元」节奏！
+    game.raidWords = [];
+    if (reviewList.length > 0) game.raidWords.push(reviewList[0]);
+    for (let i = 0; i < mainList.length; i++) {
+      game.raidWords.push(mainList[i]);
+      if (i === 2 && reviewList[1]) game.raidWords.push(reviewList[1]);
+    }
+    while (game.raidWords.length < game.waveTotal) game.raidWords.push({ ...pool[0], _review: false });
 
     game.phase = 'combat';
     updateTopHUD();
@@ -2357,7 +2762,7 @@ window.DELTA_AUDIO = (function () {
     const target = game.raidWords[game.waveIndex];
     game.currentWord = target;
     game.blindRevealed = false;
-    game.graceTimer = 3.8; // Generous reading/listening grace period for 4th graders!
+    game.graceTimer = 1.45; // 正式服快节奏：1.45秒后人机立刻齐射！
     game.enemyBullets = [];
 
     // Speak target word clearly (immediate on Wave 1 inside user tap, slight pause on later waves so explosion doesn't mask it)
@@ -2379,35 +2784,39 @@ window.DELTA_AUDIO = (function () {
       return;
     }
 
-    // Build 4 distinct enemies (1 target + 3 distractors from same unit first, fallback all)
-    const unitPool = getUnitWords(game.unitKey).filter(w => w.id !== target.id);
+    // 生成 5~6 只更密集的人机，初始分布在离玩家 5~6cm 外的弧线上（绝不贴脸刷！）
+    const unitNum = Number(game.unitKey);
+    const botCount = (!isNaN(unitNum) && unitNum <= 2) ? 5 : 6;
+    const unitPool = getUnitWords(target.unit).filter(w => w.id !== target.id);
     const allPool = DATA.words.filter(w => w.id !== target.id);
-    const source = unitPool.length >= 3 ? unitPool : allPool;
-    const distractors = shuffle(source).slice(0, 3);
+    const source = unitPool.length >= botCount - 1 ? unitPool : allPool;
+    const distractors = shuffle(source).slice(0, botCount - 1);
     const waveCandidates = shuffle([target, ...distractors]);
 
-    // Place in 4 well-separated quadrants away from player
-    const slots = [
-      { x: W * 0.30, y: H * 0.28 },
-      { x: W * 0.72, y: H * 0.27 },
-      { x: W * 0.48, y: H * 0.52 },
-      { x: W * 0.76, y: H * 0.70 }
-    ];
-    const shuffledSlots = shuffle(slots);
+    const keepDist = clamp(Math.min(W, H) * 0.36, 165, 235);
+    const ringRadius = Math.max(keepDist + 45, Math.min(W, H) * 0.42);
+    const baseAng = rand(0, Math.PI * 2);
 
     game.enemies = waveCandidates.map((w, idx) => {
-      const s = shuffledSlots[idx];
-      const padX = Math.max(96, Math.min(130, w.en.length * 6.5 + 34));
+      const padX = Math.max(82, Math.min(118, w.en.length * 6.0 + 28));
+      const ang = baseAng + (idx / botCount) * Math.PI * 2 + rand(-0.22, 0.22);
+      let ex = clamp(game.player.x + Math.cos(ang) * ringRadius, padX, W - padX);
+      let ey = clamp(game.player.y + Math.sin(ang) * ringRadius, 78, H - 56);
+      if (Math.hypot(ex - game.player.x, ey - game.player.y) < keepDist) {
+        ex = clamp(W * (0.25 + ((idx % 3) * 0.25)), padX, W - padX);
+        ey = clamp(H * (idx < 3 ? 0.24 : 0.62), 78, H - 56);
+      }
       return {
         word: w,
         isTarget: w.id === target.id,
-        x: clamp(s.x + rand(-25, 25), padX, W - padX),
-        y: clamp(s.y + rand(-20, 20), 74, H - 74),
-        vx: rand(-34, 34) || 24,
-        vy: rand(-26, 26) || 18,
-        r: 26,
+        x: ex, y: ey,
+        vx: rand(-55, 55), vy: rand(-55, 55),
+        wanderAngle: rand(0, Math.PI * 2),
+        wanderTimer: rand(0.6, 1.5),
+        isHeavy: idx === 0 || (botCount >= 6 && idx === 3), // 精英高伤重炮人机(-2盾)
+        r: 23,
         padX,
-        fireCooldown: rand(3.2, 5.2),
+        fireCooldown: rand(0.6, 2.2) + idx * 0.32, // 错峰高射速，每人都会朝你开枪！
         telegraph: 0,
         wrongFlash: 0,
         revealCnTimer: 0,
@@ -2464,6 +2873,7 @@ window.DELTA_AUDIO = (function () {
   function handleCorrectKill(enemy) {
     const w = enemy.word;
     const op = getOperator();
+    const rank = getPlayerRank();
     const gunLv = save.upgrades.gun || 0;
     const scannerLv = save.upgrades.scanner || 0;
     const magnetLv = save.upgrades.magnet || 0;
@@ -2472,46 +2882,55 @@ window.DELTA_AUDIO = (function () {
     game.combo++;
     if (game.combo > game.maxCombo) game.maxCombo = game.combo;
 
-    // Update mastery & clear from wrongIds
-    save.mastery[w.id] = Math.min(3, (save.mastery[w.id] || 0) + 1);
+    // 单词熟练度升星（每次正确稳步+1★，升星弹出明显提示！）
+    const prevStar = save.mastery[w.id] || 0;
+    const newStar = Math.min(3, prevStar + 1);
+    save.mastery[w.id] = newStar;
     const wIdx = save.wrongIds.indexOf(w.id);
     if (wIdx !== -1) save.wrongIds.splice(wIdx, 1);
     game.wordResults.push({ word: w, missed: false });
 
-    // Bee operator 3-combo heal
-    if (op.stats.healOnCombo && game.combo % 3 === 0 && game.shields < game.maxShields) {
+    if (newStar > prevStar) {
+      addFloatText(enemy.x, enemy.y - 54, `⭐ ${w.en} 升至 ${'★'.repeat(newStar)}`, '#fef08a', 17);
+      const newRank = getPlayerRank();
+      if (newRank.title !== rank.title) {
+        showToast(`🎖️ 词力晋升！恭喜晋级【${newRank.icon} ${newRank.title}】！`, 'green');
+        AUDIO.fever();
+      }
+    }
+
+    // 蜂医或词洲大将以上：每3连击回复1护盾
+    if ((op.stats.healOnCombo || rank.learned >= 105) && game.combo % 3 === 0 && game.shields < game.maxShields) {
       game.shields++;
-      addFloatText(game.player.x, game.player.y - 34, '🩺 蜂医激素 +1护盾', '#34d399', 18);
+      addFloatText(game.player.x, game.player.y - 34, '🩺 战术回盾 +1🛡️', '#34d399', 18);
     }
 
-    // Fever activation fanfare
-    if (game.combo === 3) {
+    // Fever activation fanfare (少尉军衔仅需2连击即可超载!)
+    if (game.combo === rank.feverNeed) {
       AUDIO.fever();
-      showToast('⚡ 3连击超载暴走！双倍激光 + 收益 ×2！', 'green');
+      showToast(`⚡ ${rank.feverNeed}连击超载暴走！双倍激光 + 收益 ×2！`, 'green');
     }
 
-    // Hit-stop, screen shake & shockwave that clears enemy bullets!
     AUDIO.hitCorrect(game.combo);
     game.hitStopTimer = 0.045;
     game.shakePower = 11 + gunLv * 2;
-    game.enemyBullets = []; // Shockwave clears all hostile bullets — ultra satisfying!
+    game.enemyBullets = [];
 
-    // Roll loot drop tier (no color cheating beforehand!)
-    const roll = Math.random() + scannerLv * 0.08 + (game.combo >= 3 ? 0.14 : 0);
+    // 正式服真实爆率：绿48% / 蓝30% / 紫16% / 金6%（不再把把出金！）
+    const roll = Math.random() + scannerLv * 0.03 + (game.combo >= rank.feverNeed ? 0.05 : 0);
     let tierObj = DATA.lootTiers[0];
-    if (roll > 0.92) tierObj = DATA.lootTiers[3]; // Gold!
-    else if (roll > 0.66) tierObj = DATA.lootTiers[2]; // Purple
-    else if (roll > 0.34) tierObj = DATA.lootTiers[1]; // Blue
+    if (roll > 0.94) tierObj = DATA.lootTiers[3];
+    else if (roll > 0.78) tierObj = DATA.lootTiers[2];
+    else if (roll > 0.48) tierObj = DATA.lootTiers[1];
 
-    const modeMult = game.mode === 'blind' ? 1.5 : (game.mode === 'spell' ? 1.8 : 1.0);
-    const comboMult = game.combo >= 3 ? 2.0 : (game.combo >= 2 ? 1.5 : 1.0);
-    const scannerMult = 1 + scannerLv * 0.28;
-    const magnetBonus = magnetLv >= 4 ? (magnetLv === 5 ? 1.4 : 1.2) : 1.0;
-    const totalMult = modeMult * comboMult * scannerMult * magnetBonus * op.stats.coinMult;
+    const modeMult = game.mode === 'blind' ? 1.45 : (game.mode === 'spell' ? 1.7 : 1.0);
+    const comboMult = game.combo >= rank.feverNeed ? 1.85 : (game.combo >= 2 ? 1.35 : 1.0);
+    const scannerMult = 1 + scannerLv * 0.16;
+    const magnetBonus = magnetLv >= 4 ? (magnetLv === 5 ? 1.3 : 1.15) : 1.0;
+    const totalMult = modeMult * comboMult * scannerMult * magnetBonus * op.stats.coinMult * rank.coinMult;
 
     const lootVal = Math.round(rand(tierObj.minVal, tierObj.maxVal) * totalMult / 500) * 500;
     const lootName = tierObj.items[randInt(0, tierObj.items.length - 1)];
-
     game.lootBag.push({ name: lootName, tier: tierObj.tier, value: lootVal, secured: false });
 
     // Explosion particles & shockwave
@@ -2578,13 +2997,13 @@ window.DELTA_AUDIO = (function () {
     updateCombatHUD();
   }
 
-  function damagePlayer(label = '护盾 -1') {
+  function damagePlayer(label = '护盾 -1', dmg = 1) {
     if (game.invulnTimer > 0) return;
-    game.shields = Math.max(0, game.shields - 1);
-    game.invulnTimer = 1.5;
-    game.shakePower = 10;
+    game.shields = Math.max(0, game.shields - dmg);
+    game.invulnTimer = 0.72; // 正式服缩短无敌帧，走位/拦截更刺激！
+    game.shakePower = dmg >= 2 ? 16 : 10;
     AUDIO.hurt();
-    addFloatText(game.player.x, game.player.y - 36, `🛡️ ${label}`, '#fb7185', 18);
+    addFloatText(game.player.x, game.player.y - 36, `💥 ${label}`, dmg >= 2 ? '#f43f5e' : '#fb7185', dmg >= 2 ? 21 : 18);
     updateCombatHUD();
 
     if (game.shields <= 0) {
@@ -2805,66 +3224,99 @@ window.DELTA_AUDIO = (function () {
     renderPuzzle();
   }
 
+  function pickWeightedRedRelic() {
+    const totalW = DATA.redRelics.reduce((s, r) => s + (r.weight || 10), 0);
+    let roll = Math.random() * totalW;
+    for (const r of DATA.redRelics) {
+      roll -= (r.weight || 10);
+      if (roll <= 0) return r;
+    }
+    return DATA.redRelics[DATA.redRelics.length - 1];
+  }
+
   function runRedRelicReveal() {
     const titleEl = $('safeModalTitle');
     const bodyEl = $('safeModalBody');
     const footEl = $('safeModalFoot');
 
-    titleEl.textContent = '🔍 绝密大红鉴定中...';
+    titleEl.textContent = '🔍 绝密保险箱扫描中...';
     bodyEl.innerHTML = `
       <div class="red-reveal-box">
         <div class="scan-spinner"></div>
-        <div style="font-size:20px;font-weight:900;color:#fda4af;">正在扫描保险箱高价值信号...</div>
-        <div style="font-size:13px;color:#94a3b8;margin-top:6px;">超高能大红反应！请准备接收！</div>
+        <div style="font-size:20px;font-weight:900;color:#fda4af;">正在破译高价值物资信号...</div>
+        <div style="font-size:13px;color:#94a3b8;margin-top:6px;">会是紫金好货，还是万中无一的大红「非洲之心」？！</div>
       </div>
     `;
 
     [0, 1, 2, 3].forEach(i => setTimeout(() => AUDIO.scanBeep(i), i * 170));
 
     setTimeout(() => {
-      // Weighted selection: higher scanner/combo unlocks rarer high-value relics (like 非洲之心)!
       const scannerLv = save.upgrades.scanner || 0;
       const op = getOperator();
-      const luck = Math.random() + scannerLv * 0.09 + op.stats.redBonus + (game.maxCombo >= 4 ? 0.12 : 0);
+      const rank = getPlayerRank();
+      const unitNum = Number(game.unitKey) || 2;
+      const noMiss = game.wordResults.every(r => !r.missed);
 
-      let relic;
-      const sorted = DATA.redRelics.slice().sort((a, b) => a.value - b.value);
-      if (luck > 1.08) {
-        relic = DATA.redRelics[0]; // 非洲之心 1,314,000!
-      } else if (luck > 0.85) {
-        const topPool = sorted.slice(-4);
-        relic = topPool[randInt(0, topPool.length - 1)];
+      // 真实低大红爆率：基础 13.5% + 鉴定仪/军衔/无失误微幅加成（满配上限 ~30%，告别私服！）
+      const redChance = Math.min(0.32, 0.135 + scannerLv * 0.022 + op.stats.redBonus + rank.redBonus + (noMiss ? 0.025 : 0) + (unitNum >= 5 ? 0.02 : 0));
+      const isRed = Math.random() < redChance;
+
+      if (isRed) {
+        const relic = pickWeightedRedRelic();
+        const isNew = !save.relics[relic.id];
+        save.relics[relic.id] = (save.relics[relic.id] || 0) + 1;
+        if (!save.centerpieceRelic) save.centerpieceRelic = relic.id;
+        game.pulledRelic = relic;
+        game.raidValue += relic.value;
+        game.securedValue += relic.value;
+        game.lootBag.push({ name: `${relic.icon} ${relic.name}`, tier: 'red', value: relic.value, secured: true });
+        persist();
+
+        AUDIO.redLootFanfare();
+        titleEl.textContent = relic.id === 'africa_heart' ? '💎 惊天逆袭！！极品「非洲之心」出世！！' : '💥 出大红啦！！绝密传奇藏品！';
+        bodyEl.innerHTML = `
+          <div class="red-reveal-box">
+            <div class="relic-showcase">
+              <div class="relic-icon-huge">${relic.icon}</div>
+              <div class="relic-tag">${relic.tag}${isNew ? ' · ✨ 收藏室新解锁！' : ' · 藏品 +1'}</div>
+              <div class="relic-name">${relic.name}</div>
+              <div class="relic-val">+${fmtNum(relic.value)} 哈夫币</div>
+              <div class="relic-desc">${relic.desc}</div>
+            </div>
+            <div style="font-size:13px;color:#86efac;font-weight:700;">🔒 已自动放入「🏛️ 特勤收藏室」并锁入 3×3 安全箱！</div>
+          </div>
+        `;
       } else {
-        // Favor uncollected relics for extra joy!
-        const uncollected = DATA.redRelics.filter(r => !save.relics[r.id]);
-        const pool = uncollected.length > 0 && Math.random() < 0.72 ? uncollected : DATA.redRelics;
-        relic = pool[randInt(0, pool.length - 1)];
+        // 蓝 / 紫 / 金常规保险箱高价物资（仍值钱且有惊喜，但不泛滥出大红！）
+        const r = Math.random() + scannerLv * 0.04;
+        const pool = r > 0.64
+          ? DATA.safeRegularLoot.filter(x => x.tier === 'gold')
+          : (r > 0.28 ? DATA.safeRegularLoot.filter(x => x.tier === 'purple') : DATA.safeRegularLoot.filter(x => x.tier === 'blue'));
+        const item = pool[randInt(0, pool.length - 1)];
+        const val = Math.round(item.value * rank.coinMult / 500) * 500;
+        game.raidValue += val;
+        game.securedValue += val;
+        game.lootBag.push({ name: `${item.icon} ${item.name}`, tier: item.tier, value: val, secured: true });
+        persist();
+
+        if (item.tier === 'gold') AUDIO.fever();
+        else AUDIO.upgradeBuy();
+
+        const borderCol = item.tier === 'gold' ? '#fbbf24' : (item.tier === 'purple' ? '#c084fc' : '#38bdf8');
+        titleEl.textContent = item.tier === 'gold' ? '✨ 保险箱出金啦！' : '📦 保险箱破译成功！';
+        bodyEl.innerHTML = `
+          <div class="red-reveal-box">
+            <div class="relic-showcase" style="border-color:${borderCol};background:radial-gradient(circle, rgba(56,189,248,0.22), rgba(15,23,42,0.92));box-shadow:0 0 36px rgba(56,189,248,0.25);">
+              <div class="relic-icon-huge">${item.icon}</div>
+              <div class="relic-tag" style="background:${borderCol};color:#060b14;">${item.tag}</div>
+              <div class="relic-name">${item.name}</div>
+              <div class="relic-val">+${fmtNum(val)} 哈夫币</div>
+              <div class="relic-desc" style="color:#cbd5e1;">${item.desc}</div>
+            </div>
+            <div style="font-size:12px;color:#94a3b8;">🔒 已锁入 3×3 安全箱 · 本局大红概率 ${Math.round(redChance * 100)}%（提升军衔与鉴定仪可提高爆率）</div>
+          </div>
+        `;
       }
-
-      const isNew = !save.relics[relic.id];
-      save.relics[relic.id] = (save.relics[relic.id] || 0) + 1;
-      game.pulledRelic = relic;
-      game.raidValue += relic.value;
-      game.securedValue += relic.value;
-      game.lootBag.push({ name: `${relic.icon} ${relic.name}`, tier: 'red', value: relic.value, secured: true });
-      persist();
-
-      AUDIO.redLootFanfare();
-      titleEl.textContent = '💥 出大红啦！！绝密传奇藏品！';
-      bodyEl.innerHTML = `
-        <div class="red-reveal-box">
-          <div class="relic-showcase">
-            <div class="relic-icon-huge">${relic.icon}</div>
-            <div class="relic-tag">${relic.tag}${isNew ? ' · ✨ 新图鉴解锁！' : ' · 藏品 +1'}</div>
-            <div class="relic-name">${relic.name}</div>
-            <div class="relic-val">+${fmtNum(relic.value)} 哈夫币</div>
-            <div class="relic-desc">${relic.desc}</div>
-          </div>
-          <div style="font-size:13px;color:#86efac;font-weight:700;">
-            🔒 已自动锁入 3×3 绝密安全箱（100% 永久带出！）
-          </div>
-        </div>
-      `;
 
       footEl.style.display = 'flex';
       footEl.innerHTML = `<button class="btn-red" id="btnLockAndExtract" style="width:100%;">🔒 锁入安全箱 · 呼叫撤离直升机！</button>`;
@@ -3159,9 +3611,10 @@ window.DELTA_AUDIO = (function () {
       if (a.x > W + 10) a.x = -10;
     }
 
-    // Player movement (WASD + Touch waypoint + auto-sprint to safe/heli)
+    // Player movement (移速与干员+词力军衔强挂钩！)
     const op = getOperator();
-    const moveSpeed = (op.id === 'wolf' ? 320 : 280) * (game.player.autoMoveTo ? 1.35 : 1);
+    const rank = getPlayerRank();
+    const moveSpeed = (op.id === 'wolf' ? 320 : 285) * rank.speedMult * (game.player.autoMoveTo ? 1.35 : 1);
     let kx = 0, ky = 0;
     if (keys.KeyW || keys.ArrowUp) ky -= 1;
     if (keys.KeyS || keys.ArrowDown) ky += 1;
@@ -3202,68 +3655,99 @@ window.DELTA_AUDIO = (function () {
       if (game.player.dashTrail[i].life <= 0) game.player.dashTrail.splice(i, 1);
     }
 
-    // Update enemies
+    // Update enemies — 5~6cm 中远距防贴脸 + 无规律战术走位 + 每只人机高频齐射！
     if (game.phase === 'combat') {
+      const keepDist = clamp(Math.min(W, H) * 0.36, 165, 235); // 平板约 5~6cm 安全战术距离
+      const outerDist = Math.min(W, H) * 0.78;
+      const unitNum = Number(game.unitKey) || 2;
+      const firePace = Math.max(0.7, 1.0 - (unitNum - 1) * 0.04);
+
       for (let i = 0; i < game.enemies.length; i++) {
         const e = game.enemies[i];
-        e.bobPhase += dt * 3.2;
+        e.bobPhase += dt * 3.6;
         if (e.wrongFlash > 0) e.wrongFlash -= dt;
         if (e.revealCnTimer > 0) e.revealCnTimer -= dt;
 
-        e.x += e.vx * dt;
-        e.y += e.vy * dt;
+        // 1. 无规律随机转向（不机械来回直线弹墙！）
+        e.wanderTimer -= dt;
+        if (e.wanderTimer <= 0) {
+          e.wanderAngle += rand(-2.2, 2.2);
+          e.wanderTimer = rand(0.75, 1.85);
+        }
+        let desVx = Math.cos(e.wanderAngle) * 76;
+        let desVy = Math.sin(e.wanderAngle) * 76;
 
+        // 2. 与玩家保持 5~6cm 距离：靠近就强力后撤侧滑，绝不贴脸！
+        const pdx = e.x - game.player.x;
+        const pdy = e.y - game.player.y;
+        const pdist = Math.hypot(pdx, pdy) || 1;
+        if (pdist < keepDist) {
+          const push = ((keepDist - pdist) / keepDist) * 260;
+          desVx += (pdx / pdist) * push + (-pdy / pdist) * 45;
+          desVy += (pdy / pdist) * push + (pdx / pdist) * 45;
+        } else if (pdist > outerDist) {
+          desVx -= (pdx / pdist) * 55;
+          desVy -= (pdy / pdist) * 55;
+        }
+
+        // 3. 边缘柔性引导回场内（避免贴边发呆）
         const minX = Math.max(76, e.padX);
         const maxX = W - minX;
-        if (e.x < minX) { e.x = minX; e.vx = Math.abs(e.vx); }
-        if (e.x > maxX) { e.x = maxX; e.vx = -Math.abs(e.vx); }
-        if (e.y < 78) { e.y = 78; e.vy = Math.abs(e.vy); }
-        if (e.y > H - 56) { e.y = H - 56; e.vy = -Math.abs(e.vy); }
+        if (e.x < minX + 24) desVx += 95;
+        if (e.x > maxX - 24) desVx -= 95;
+        if (e.y < 96) desVy += 95;
+        if (e.y > H - 76) desVy -= 95;
 
-        // Keep enemy nameplates cleanly separated so kids can read & tap effortlessly!
+        // 平滑转向插值
+        e.vx += (desVx - e.vx) * Math.min(1, dt * 4.5);
+        e.vy += (desVy - e.vy) * Math.min(1, dt * 4.5);
+        e.x = clamp(e.x + e.vx * dt, minX, maxX);
+        e.y = clamp(e.y + e.vy * dt, 78, H - 56);
+
+        // 4. 人机之间防重叠分离
         for (let j = i + 1; j < game.enemies.length; j++) {
           const o = game.enemies[j];
           const dx = e.x - o.x;
           const dy = e.y - o.y;
-          const sepX = Math.max(135, (e.padX + o.padX) * 0.72);
-          const sepY = 78;
+          const sepX = Math.max(122, (e.padX + o.padX) * 0.68);
+          const sepY = 72;
           if (Math.abs(dx) < sepX && Math.abs(dy) < sepY) {
-            const pushX = dx >= 0 ? 1 : -1;
-            const pushY = dy >= 0 ? 1 : -1;
-            e.x += pushX * 36 * dt;
-            o.x -= pushX * 36 * dt;
-            e.y += pushY * 26 * dt;
-            o.y -= pushY * 26 * dt;
+            const px = dx >= 0 ? 1 : -1;
+            const py = dy >= 0 ? 1 : -1;
+            e.x += px * 46 * dt; o.x -= px * 46 * dt;
+            e.y += py * 34 * dt; o.y -= py * 34 * dt;
           }
         }
 
-        // Gentle telegraphed enemy fire (only after grace period!)
+        // 5. 高射速猛烈火力（每只人机都会瞄准你开火，重炮弹造成 -2 护盾重伤！）
         if (game.graceTimer <= 0) {
           if (e.telegraph > 0) {
             e.telegraph -= dt;
             if (e.telegraph <= 0) {
               const ang = Math.atan2(game.player.y - e.y, game.player.x - e.x);
-              const spd = 96; // Fair, dodgeable & tappable plasma orb for 4th graders
+              const spd = (e.isHeavy ? 235 : 198) + Math.min(40, unitNum * 5);
               game.enemyBullets.push({
                 x: e.x, y: e.y,
                 vx: Math.cos(ang) * spd,
                 vy: Math.sin(ang) * spd,
-                r: 9,
-                life: 6
+                r: e.isHeavy ? 11 : 8,
+                dmg: e.isHeavy ? 2 : 1,
+                heavy: e.isHeavy,
+                life: 4.5
               });
-              e.fireCooldown = rand(4.0, 6.2);
+              e.fireCooldown = rand(1.75, 3.05) * firePace;
             }
           } else {
             e.fireCooldown -= dt;
-            if (e.fireCooldown <= 0 && game.enemyBullets.length < 2) {
-              e.telegraph = 0.8;
+            if (e.fireCooldown <= 0 && game.enemyBullets.length < 6) {
+              e.telegraph = 0.48;
             }
           }
         }
       }
     }
 
-    // Update enemy bullets
+    // Update enemy bullets (区分普通弹 -1盾 与 重炮爆破弹 -2盾!)
     for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
       const b = game.enemyBullets[i];
       b.x += b.vx * dt;
@@ -3275,7 +3759,8 @@ window.DELTA_AUDIO = (function () {
       }
       if (Math.hypot(b.x - game.player.x, b.y - game.player.y) < 26) {
         game.enemyBullets.splice(i, 1);
-        damagePlayer('流弹命中 -1盾');
+        const d = b.dmg || 1;
+        damagePlayer(d >= 2 ? '重炮命中 -2盾!' : '敌弹命中 -1盾', d);
       }
     }
 
@@ -3390,43 +3875,25 @@ window.DELTA_AUDIO = (function () {
       ctx.translate(rand(-game.shakePower, game.shakePower), rand(-game.shakePower, game.shakePower));
     }
 
-    // 1. Tactical zone background gradient
-    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    bgGrad.addColorStop(0, th.bg2);
-    bgGrad.addColorStop(1, th.bg1);
-    ctx.fillStyle = bgGrad;
-    ctx.fillRect(0, 0, W, H);
+    // 1. 差异化 10 战区专属地图环境（零号大坝/溪谷夜林/航天发射井/巴克什集市/极地冰原/向日葵温室/城市红绿灯路口/基地操场）
+    if (window.DELTA_MAPS) {
+      window.DELTA_MAPS.draw(ctx, game.unitKey, W, H, game.time, th);
+    } else {
+      const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      bgGrad.addColorStop(0, th.bg2); bgGrad.addColorStop(1, th.bg1);
+      ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+    }
 
-    // 2. Tactical grid
-    ctx.strokeStyle = th.grid;
-    ctx.lineWidth = 1;
-    const step = 48;
-    ctx.beginPath();
-    for (let x = 0; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
-    for (let y = 0; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
-    ctx.stroke();
-
-    // 3. Center tactical radar rings + sweep
+    // 2. 轻量战术雷达扫描线
     const cx = W * 0.5, cy = H * 0.52;
-    ctx.strokeStyle = th.grid;
-    ctx.lineWidth = 1.5;
-    [95, 190, 290].forEach(r => {
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, 0, Math.PI * 2);
-      ctx.stroke();
-    });
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate(game.radarAngle);
-    const sweepGrad = ctx.createLinearGradient(0, 0, 260, 0);
-    sweepGrad.addColorStop(0, 'rgba(56,189,248,0.16)');
+    const sweepGrad = ctx.createLinearGradient(0, 0, 240, 0);
+    sweepGrad.addColorStop(0, 'rgba(56,189,248,0.12)');
     sweepGrad.addColorStop(1, 'rgba(56,189,248,0)');
     ctx.fillStyle = sweepGrad;
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    ctx.arc(0, 0, 260, -0.25, 0.05);
-    ctx.closePath();
-    ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 240, -0.22, 0.04); ctx.closePath(); ctx.fill();
     ctx.restore();
 
     // 4. Landmark: Top-left Golden Bank Vault & Cover Crates
@@ -3493,19 +3960,19 @@ window.DELTA_AUDIO = (function () {
       drawEnemy(e);
     }
 
-    // 12. Enemy plasma orbs
+    // 12. Enemy plasma orbs (重炮 -2盾 呈烈焰橙红双环!)
     for (const b of game.enemyBullets) {
       ctx.save();
-      ctx.fillStyle = '#fb7185';
-      ctx.shadowColor = '#f43f5e';
-      ctx.shadowBlur = 14;
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = b.heavy ? '#f97316' : '#fb7185';
+      ctx.shadowColor = b.heavy ? '#ef4444' : '#f43f5e';
+      ctx.shadowBlur = b.heavy ? 20 : 14;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill();
+      if (b.heavy) {
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r + 3, 0, Math.PI * 2); ctx.stroke();
+      }
       ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.heavy ? 4.5 : 3.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -3792,7 +4259,7 @@ window.DELTA_AUDIO = (function () {
     ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.font = '900 12px sans-serif';
-    ctx.fillText('点击破译 · 必出大红!', 0, -50);
+    ctx.fillText('点击破译 · 冲击大红!', 0, -50);
     ctx.restore();
   }
 
@@ -3882,27 +4349,33 @@ window.DELTA_AUDIO = (function () {
       };
     });
 
-    // Units + All + Wrong
+    // Units + All + Wrong（含真实单元门槛：Unit N 需掌握 Unit N-1 的 60% 词汇！）
     const wrongCount = save.wrongIds.length;
+    const rank = getPlayerRank();
+    const learnedTotal = rank.learned;
     const unitCards = [
       ...DATA.units.map(u => {
-        const list = DATA.words.filter(w => w.unit === u.id);
-        const mastered = list.filter(w => (save.mastery[w.id] || 0) >= 2).length;
-        const pct = Math.round((mastered / list.length) * 100);
+        const st = getUnitLearnedStats(u.id);
+        const unlocked = isUnitUnlocked(u.id);
+        const prevSt = u.id > 1 ? getUnitLearnedStats(u.id - 1) : null;
         return {
           key: String(u.id),
-          icon: u.icon,
+          icon: unlocked ? u.icon : '🔒',
           name: u.shortName + ' · ' + u.zone,
-          sub: `${u.subtitle} · 精通 ${mastered}/${list.length}`,
-          pct
+          sub: unlocked
+            ? `${u.subtitle}${u.id > 1 ? ' · 含前单元复习' : ''} · 已背 ${st.learned}/${st.total}`
+            : `🔒 需先掌握 Unit ${u.id - 1} 的 60% (${prevSt.learned}/${prevSt.need}词)`,
+          pct: st.pct,
+          unlocked
         };
       }),
       {
         key: 'all',
-        icon: '🌍',
+        icon: isUnitUnlocked('all') ? '🌍' : '🔒',
         name: '全册 124 词大乱斗',
-        sub: '全 8 单元随机高能突袭',
-        pct: Math.round((DATA.words.filter(w => (save.mastery[w.id] || 0) >= 2).length / DATA.words.length) * 100)
+        sub: isUnitUnlocked('all') ? '全 8 单元随机高能突袭' : `🔒 需累计掌握 20 词解锁 (${learnedTotal}/20)`,
+        pct: Math.round((learnedTotal / DATA.words.length) * 100),
+        unlocked: isUnitUnlocked('all')
       },
       {
         key: 'wrong',
@@ -3910,15 +4383,22 @@ window.DELTA_AUDIO = (function () {
         name: `错题复仇战 (${wrongCount}词)`,
         sub: wrongCount >= 4 ? '专门清剿之前打错的词！' : '错词满4个开启（当前随机补齐）',
         pct: wrongCount === 0 ? 0 : Math.min(100, wrongCount * 15),
-        pctLabel: wrongCount === 0 ? '暂无错词' : `${wrongCount} 错词`
+        pctLabel: wrongCount === 0 ? '暂无错词' : `${wrongCount} 错词`,
+        unlocked: true
       }
     ];
 
-    $('lobbyUnitGrid').innerHTML = unitCards.map(u => `
-      <button class="unit-card ${String(save.selectedUnit) === u.key ? 'selected' : ''}" data-unit="${u.key}">
+    const nextRankTxt = rank.next ? `再背 ${rank.next.minWords - learnedTotal} 词晋升【${rank.next.icon}${rank.next.title}】` : '已达最高词王军衔！';
+    $('lobbyUnitGrid').innerHTML = `
+      <div class="rank-banner" style="grid-column:1/-1;">
+        <div><strong style="color:${rank.color};">${rank.icon} ${rank.title}</strong> · 已掌握 <strong>${learnedTotal}/${DATA.words.length}</strong> 词（⭐${getTotalStars()}星）</div>
+        <div style="color:#94a3b8;font-size:12px;">${rank.desc} · ${nextRankTxt}</div>
+      </div>
+    ` + unitCards.map(u => `
+      <button class="unit-card ${String(save.selectedUnit) === u.key ? 'selected' : ''} ${u.unlocked ? '' : 'locked'}" data-unit="${u.key}">
         <div class="unit-card-top">
           <span class="unit-card-name">${u.icon} ${u.name}</span>
-          <span style="font-size:11px;color:#34d399;font-weight:800;">${u.pctLabel || (u.pct + '%')}</span>
+          <span style="font-size:11px;color:${u.unlocked ? '#34d399' : '#fb7185'};font-weight:800;">${u.unlocked ? (u.pctLabel || (u.pct + '%')) : '未解锁'}</span>
         </div>
         <div class="unit-card-sub">${u.sub}</div>
         <div class="prog-bar"><div class="prog-fill" style="width:${u.pct}%"></div></div>
@@ -3929,7 +4409,13 @@ window.DELTA_AUDIO = (function () {
       btn.onclick = () => {
         AUDIO.unlock(); AUDIO.tap();
         const k = btn.dataset.unit;
-        save.selectedUnit = (k === 'all' || k === 'wrong') ? k : Number(k);
+        const unitKey = (k === 'all' || k === 'wrong') ? k : Number(k);
+        if (!isUnitUnlocked(unitKey)) {
+          AUDIO.hitWrong();
+          showToast('🔒 未达门槛！请先通关并掌握前一单元 60% 单词解锁！', 'red');
+          return;
+        }
+        save.selectedUnit = unitKey;
         game.unitKey = save.selectedUnit;
         persist();
         updateTopHUD();
@@ -3937,9 +4423,8 @@ window.DELTA_AUDIO = (function () {
       };
     });
 
-    const totalMastered = DATA.words.filter(w => (save.mastery[w.id] || 0) >= 2).length;
     const totalRelics = Object.keys(save.relics).length;
-    $('lobbyProgressSummary').textContent = `已精通 ${totalMastered} / ${DATA.words.length} 词 · 已收集 ${totalRelics} / ${DATA.redRelics.length} 件大红`;
+    $('lobbyProgressSummary').textContent = `已背 ${learnedTotal} / ${DATA.words.length} 词（⭐${getTotalStars()}）· 收藏室 ${totalRelics} / ${DATA.redRelics.length} 大红`;
   }
 
   // ========== ARMORY MODAL ==========
@@ -3958,13 +4443,19 @@ window.DELTA_AUDIO = (function () {
     const grid = $('armoryGrid');
 
     if (armoryTab === 'upgrades') {
+      const learned = getLearnedCount();
       grid.innerHTML = DATA.upgrades.map(u => {
         const lv = save.upgrades[u.id] || 0;
         const isMax = lv >= u.maxLevel;
         const cost = isMax ? 0 : u.costs[lv];
-        const canBuy = !isMax && save.bank >= cost;
+        const reqW = isMax ? 0 : ((u.reqWords && u.reqWords[lv]) || 0);
+        const wordOk = learned >= reqW;
+        const canBuy = !isMax && wordOk && save.bank >= cost;
         let pips = '';
         for (let i = 0; i < u.maxLevel; i++) pips += `<span class="level-pip ${i < lv ? 'on' : ''}"></span>`;
+        const btnLabel = isMax
+          ? '✅ 已升满级'
+          : (!wordOk ? `🔒 需背满 ${reqW} 词 (当前${learned})` : `💰 ${fmtNum(cost)} 升级`);
         return `
           <div class="armory-item">
             <div>
@@ -3979,7 +4470,7 @@ window.DELTA_AUDIO = (function () {
               <div class="level-pips">${pips}</div>
             </div>
             <button class="${isMax ? 'btn-ghost' : (canBuy ? 'btn-primary' : 'btn-ghost')}" data-buy-up="${u.id}" ${isMax || !canBuy ? 'disabled style="opacity:0.55;"' : ''}>
-              ${isMax ? '✅ 已升满级' : `💰 ${fmtNum(cost)} 升级`}
+              ${btnLabel}
             </button>
           </div>
         `;
@@ -3990,7 +4481,8 @@ window.DELTA_AUDIO = (function () {
           const id = btn.dataset.buyUp;
           const u = DATA.upgrades.find(x => x.id === id);
           const lv = save.upgrades[id] || 0;
-          if (!u || lv >= u.maxLevel || save.bank < u.costs[lv]) return;
+          const reqW = (u && u.reqWords && u.reqWords[lv]) || 0;
+          if (!u || lv >= u.maxLevel || getLearnedCount() < reqW || save.bank < u.costs[lv]) return;
           save.bank -= u.costs[lv];
           save.upgrades[id] = lv + 1;
           AUDIO.upgradeBuy();
@@ -4000,10 +4492,16 @@ window.DELTA_AUDIO = (function () {
         };
       });
     } else {
+      const learned = getLearnedCount();
       grid.innerHTML = DATA.operators.map(op => {
         const owned = save.unlockedOps.includes(op.id);
         const equipped = save.currentOp === op.id;
-        const canBuy = !owned && save.bank >= op.cost;
+        const reqW = op.reqWords || 0;
+        const wordOk = learned >= reqW;
+        const canBuy = !owned && wordOk && save.bank >= op.cost;
+        const lbl = equipped
+          ? '✅ 当前出战干员'
+          : (owned ? '🔄 切换出战' : (!wordOk ? `🔒 需背满 ${reqW} 词 (${learned}/${reqW})` : `💰 ${fmtNum(op.cost)} 招募干员`));
         return `
           <div class="armory-item ${equipped ? 'equipped' : ''}">
             <div>
@@ -4016,7 +4514,7 @@ window.DELTA_AUDIO = (function () {
               </div>
             </div>
             <button class="${equipped ? 'btn-ghost' : (owned || canBuy ? 'btn-primary' : 'btn-ghost')}" data-op="${op.id}" ${!owned && !canBuy ? 'disabled style="opacity:0.55;"' : ''}>
-              ${equipped ? '✅ 当前出战干员' : (owned ? '🔄 切换出战' : `💰 ${fmtNum(op.cost)} 招募干员`)}
+              ${lbl}
             </button>
           </div>
         `;
@@ -4028,7 +4526,7 @@ window.DELTA_AUDIO = (function () {
           const op = DATA.operators.find(x => x.id === id);
           if (!op) return;
           if (!save.unlockedOps.includes(id)) {
-            if (save.bank < op.cost) return;
+            if (getLearnedCount() < (op.reqWords || 0) || save.bank < op.cost) return;
             save.bank -= op.cost;
             save.unlockedOps.push(id);
             AUDIO.upgradeBuy();
@@ -4044,31 +4542,83 @@ window.DELTA_AUDIO = (function () {
     }
   }
 
-  // ========== MUSEUM MODAL ==========
+  // ========== TACTICAL TROPHY ROOM MODAL ==========
   function openMuseum() {
     AUDIO.unlock(); AUDIO.tap();
-    const ownedIds = Object.keys(save.relics);
+    renderMuseum();
+    $('overlayMuseum').classList.add('show');
+  }
+
+  function renderMuseum() {
+    const ownedIds = Object.keys(save.relics).filter(id => (save.relics[id] || 0) > 0);
     $('museumCount').textContent = `${ownedIds.length} / ${DATA.redRelics.length}`;
     let totalAsset = 0;
+    let totalCount = 0;
     for (const r of DATA.redRelics) {
-      totalAsset += (save.relics[r.id] || 0) * r.value;
+      const c = save.relics[r.id] || 0;
+      totalAsset += c * r.value;
+      totalCount += c;
     }
-    $('museumTotalVal').innerHTML = `藏品馆总估值：<strong style="color:#fbbf24;">${fmtNum(totalAsset)} 哈夫币</strong>（每局攻破绝密保险箱即可摸出大红！）`;
+
+    // 中央镇馆展台（点下方任意已收集大红即可摆上 C 位展台！）
+    const cpId = save.centerpieceRelic && save.relics[save.centerpieceRelic] ? save.centerpieceRelic : ownedIds[0];
+    const cpRelic = DATA.redRelics.find(r => r.id === cpId);
+    const stageEl = $('trophyPedestal');
+    if (stageEl) {
+      if (cpRelic) {
+        stageEl.innerHTML = `
+          <div class="trophy-stage">
+            <div class="trophy-glass-dome">${cpRelic.icon}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:0.6px;">✨ 收藏室 C 位 · 镇馆之宝（${cpRelic.tag}）</div>
+              <div style="font-size:22px;font-weight:900;color:#fff;margin:2px 0;">${cpRelic.name} <span style="font-size:14px;color:#fda4af;">×${save.relics[cpRelic.id]}</span></div>
+              <div style="font-size:15px;font-weight:900;color:#fbbf24;">估值 ${fmtNum(cpRelic.value)} 哈夫币</div>
+              <div style="font-size:12px;color:#cbd5e1;margin-top:3px;">${cpRelic.desc}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        stageEl.innerHTML = `
+          <div class="trophy-stage">
+            <div class="trophy-glass-dome" style="opacity:0.35;">💎</div>
+            <div>
+              <div style="font-size:14px;font-weight:900;color:#fda4af;">🏛️ 收藏室中央展台虚位以待</div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:4px;">破译绝密保险箱有稀有概率爆出传奇大红（如万中无一的「非洲之心」），抽中后自动入藏并可摆上 C 位展台！</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    $('museumTotalVal').innerHTML = `收藏室总资产：<strong style="color:#fbbf24;">${fmtNum(totalAsset)} 哈夫币</strong>（累计入藏 <strong>${totalCount}</strong> 件大红 · 点击任意已藏展品可切换镇馆之宝）`;
 
     $('museumGrid').innerHTML = DATA.redRelics.map(r => {
       const cnt = save.relics[r.id] || 0;
       const unlocked = cnt > 0;
+      const isCp = unlocked && r.id === cpId;
       return `
-        <div class="museum-card ${unlocked ? 'unlocked' : ''}">
+        <div class="museum-card ${unlocked ? 'unlocked' : ''} ${isCp ? 'centerpiece' : ''}" data-relic="${r.id}">
+          ${isCp ? '<div style="position:absolute;top:6px;right:8px;font-size:11px;color:#fbbf24;font-weight:900;">★C位</div>' : ''}
           <div class="museum-icon">${r.icon}</div>
-          <div style="font-size:14px;font-weight:900;color:${unlocked ? '#fff' : '#64748b'};margin-top:4px;">${unlocked ? r.name : '??? 未发现'}</div>
+          <div style="font-size:14px;font-weight:900;color:${unlocked ? '#fff' : '#64748b'};margin-top:4px;">${unlocked ? r.name : '??? 未入藏'}</div>
+          <div style="font-size:11px;color:${unlocked ? '#fda4af' : '#475569'};margin-top:2px;">${r.tag}</div>
           <div style="font-size:12px;color:${unlocked ? '#fbbf24' : '#475569'};font-weight:800;margin-top:2px;">
-            ${unlocked ? `${fmtNum(r.value)} · ×${cnt}` : r.tag}
+            ${unlocked ? `${fmtNum(r.value)} · ×${cnt}` : '稀有掉落'}
           </div>
         </div>
       `;
     }).join('');
-    $('overlayMuseum').classList.add('show');
+
+    $('museumGrid').querySelectorAll('[data-relic]').forEach(card => {
+      card.onclick = () => {
+        const rid = card.dataset.relic;
+        if (!save.relics[rid]) { AUDIO.tap(); return; }
+        AUDIO.upgradeBuy();
+        save.centerpieceRelic = rid;
+        persist();
+        renderMuseum();
+      };
+    });
   }
 
   // ========== WORDBOOK & FLASHCARD MODAL ==========
@@ -4093,7 +4643,16 @@ window.DELTA_AUDIO = (function () {
 
     $('wbFilterBar').innerHTML = filters.map(f => `
       <button class="tab-pill ${wbFilter === f.key ? 'active' : ''}" data-wbf="${f.key}">${f.label}</button>
-    `).join('');
+    `).join('') + `<button class="tab-pill" id="btnTeacherUnlock" style="margin-left:auto;border-color:rgba(251,191,36,0.45);color:#fde68a;">${save.teacherUnlockAll ? '🔓 教师全开中' : '🔑 教师解锁全图'}</button>`;
+
+    $('btnTeacherUnlock').onclick = () => {
+      AUDIO.tap();
+      save.teacherUnlockAll = !save.teacherUnlockAll;
+      persist();
+      renderWordbook();
+      renderLobby();
+      showToast(save.teacherUnlockAll ? '🔓 已开启教师模式：全部8单元已解锁' : '🔒 已恢复正常学生闯关门槛模式');
+    };
 
     $('wbFilterBar').querySelectorAll('[data-wbf]').forEach(btn => {
       btn.onclick = () => {
