@@ -1,0 +1,4088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>词洲行动 2.0 · 搜打撤摸大红（沪教版四年级上）</title>
+  <style>
+:root {
+  --bg-deep: #060b14;
+  --bg-panel: rgba(13, 22, 36, 0.92);
+  --bg-card: rgba(20, 33, 54, 0.88);
+  --border: rgba(56, 189, 248, 0.24);
+  --border-bright: rgba(56, 189, 248, 0.58);
+  --cyan: #38bdf8;
+  --emerald: #34d399;
+  --gold: #fbbf24;
+  --red: #f43f5e;
+  --purple: #c084fc;
+  --text: #f1f5f9;
+  --text-muted: #94a3b8;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-deep);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  touch-action: manipulation;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: radial-gradient(circle at 50% 0%, #10203a 0%, #060b14 70%);
+}
+
+/* ========== TOP BAR ========== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: rgba(8, 15, 27, 0.94);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 20;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.op-avatar-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.9));
+  border: 1.5px solid var(--border-bright);
+  border-radius: 12px;
+  padding: 5px 10px 5px 7px;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.op-avatar-btn:active { transform: scale(0.95); }
+.op-emoji { font-size: 22px; line-height: 1; }
+.op-meta { text-align: left; }
+.op-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.op-sub {
+  font-size: 11px;
+  color: var(--cyan);
+  white-space: nowrap;
+}
+
+.zone-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.13);
+  border: 1px solid rgba(52, 211, 153, 0.38);
+  color: var(--emerald);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.zone-chip:active { transform: scale(0.95); }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: nowrap;
+}
+
+.bank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(217, 119, 6, 0.15));
+  border: 1px solid rgba(251, 191, 36, 0.48);
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  height: 38px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.78);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: transform 0.1s, border-color 0.15s;
+}
+.icon-btn:active { transform: scale(0.93); }
+.icon-btn.active {
+  border-color: var(--emerald);
+  background: rgba(52, 211, 153, 0.18);
+  color: var(--emerald);
+}
+.icon-btn.gold-btn {
+  border-color: rgba(251, 191, 36, 0.5);
+  color: var(--gold);
+}
+.badge-dot {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px #22c55e;
+  animation: pulseDot 1.2s infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.75; }
+}
+
+/* ========== TARGET HUD ========== */
+.target-hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 8px 12px 6px;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, rgba(14, 30, 50, 0.94), rgba(10, 22, 38, 0.94));
+  border: 1.5px solid rgba(52, 211, 153, 0.42);
+  box-shadow: 0 0 24px rgba(52, 211, 153, 0.08);
+  flex-shrink: 0;
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.target-hud.fever {
+  border-color: var(--gold);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.35), inset 0 0 20px rgba(251, 191, 36, 0.12);
+}
+
+.target-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.speak-big-btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: 2px solid rgba(52, 211, 153, 0.7);
+  background: linear-gradient(135deg, #10b981, #059669);
+  color: #fff;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  transition: transform 0.1s;
+}
+.speak-big-btn:active { transform: scale(0.9); }
+
+.target-clue-box {
+  min-width: 0;
+  flex: 1;
+}
+.target-label-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 3px;
+  flex-wrap: wrap;
+}
+.mission-tag {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(56, 189, 248, 0.2);
+  color: var(--cyan);
+}
+.mission-tag.blind {
+  background: rgba(192, 132, 252, 0.25);
+  color: var(--purple);
+}
+.mission-tag.safe {
+  background: rgba(244, 63, 94, 0.25);
+  color: #fda4af;
+}
+.mission-tag.extract {
+  background: rgba(52, 211, 153, 0.25);
+  color: var(--emerald);
+}
+.wave-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.wave-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.3);
+  border: 1px solid rgba(148, 163, 184, 0.45);
+}
+.wave-dot.done {
+  background: var(--emerald);
+  border-color: var(--emerald);
+  box-shadow: 0 0 6px var(--emerald);
+}
+.wave-dot.current {
+  background: var(--gold);
+  border-color: var(--gold);
+  transform: scale(1.2);
+}
+
+.target-main-text {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(18px, 2.5vw, 24px);
+  font-weight: 900;
+  color: #fff;
+  line-height: 1.2;
+}
+.target-hint-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: rgba(251, 191, 36, 0.16);
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  color: var(--gold);
+  cursor: pointer;
+}
+
+.target-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.hud-stat {
+  text-align: right;
+}
+.hud-stat-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.hud-stat-val {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold);
+  font-variant-numeric: tabular-nums;
+}
+.combo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid var(--border);
+  font-size: 14px;
+  font-weight: 900;
+  color: var(--text-muted);
+  transition: all 0.2s;
+}
+.combo-pill.hot {
+  background: linear-gradient(135deg, rgba(249, 115, 22, 0.35), rgba(244, 63, 94, 0.35));
+  border-color: var(--gold);
+  color: #fef08a;
+  transform: scale(1.06);
+  box-shadow: 0 0 16px rgba(249, 115, 22, 0.45);
+}
+.shields-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 17px;
+  line-height: 1;
+}
+
+/* ========== ARENA CANVAS ========== */
+.arena-wrap {
+  position: relative;
+  flex: 1;
+  margin: 0 12px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  background: #0a1220;
+  box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.65);
+  touch-action: none;
+}
+.arena-wrap.fever-glow {
+  border-color: var(--gold);
+  box-shadow: 0 0 30px rgba(251, 191, 36, 0.35), inset 0 0 35px rgba(251, 191, 36, 0.2);
+}
+#gameCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+/* Arena floating banner */
+.arena-toast {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 900;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1.5px solid var(--gold);
+  color: #fef08a;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 15;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+}
+.arena-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.arena-toast.red {
+  background: linear-gradient(135deg, rgba(159, 18, 57, 0.95), rgba(225, 29, 72, 0.92));
+  border-color: #fda4af;
+  color: #fff;
+}
+.arena-toast.green {
+  background: linear-gradient(135deg, rgba(6, 95, 70, 0.95), rgba(16, 185, 129, 0.92));
+  border-color: #6ee7b7;
+  color: #fff;
+}
+
+/* Quick floating CTA inside arena when safe/extract ready */
+.arena-action-btn {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 13px 26px;
+  border-radius: 999px;
+  border: 2px solid #fef08a;
+  background: linear-gradient(135deg, #e11d48, #f59e0b);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  z-index: 16;
+  box-shadow: 0 8px 28px rgba(225, 29, 72, 0.55);
+  animation: bounceCta 1.1s infinite;
+  display: none;
+}
+.arena-action-btn.extract-style {
+  background: linear-gradient(135deg, #059669, #10b981);
+  border-color: #a7f3d0;
+  box-shadow: 0 8px 28px rgba(16, 185, 129, 0.55);
+}
+.arena-action-btn.show { display: inline-flex; align-items: center; gap: 8px; }
+@keyframes bounceCta {
+  0%, 100% { transform: translateX(-50%) scale(1); }
+  50% { transform: translateX(-50%) scale(1.06); }
+}
+
+/* ========== BOTTOM STRIP ========== */
+.bottom-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 14px;
+  flex-shrink: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.loot-bag-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+  min-width: 0;
+  padding-right: 16px;
+  -webkit-mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 92%, transparent 100%);
+}
+.loot-bag-bar::-webkit-scrollbar { display: none; }
+.loot-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgba(30, 41, 59, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+.loot-chip.tier-green { border-color: #4ade80; color: #86efac; }
+.loot-chip.tier-blue { border-color: #38bdf8; color: #7dd3fc; }
+.loot-chip.tier-purple { border-color: #c084fc; color: #e9d5ff; }
+.loot-chip.tier-gold { border-color: #fbbf24; color: #fde68a; background: rgba(251, 191, 36, 0.14); }
+.loot-chip.tier-red {
+  border-color: #fb7185;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(225, 29, 72, 0.7), rgba(159, 18, 57, 0.85));
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.45);
+}
+.touch-tip {
+  white-space: nowrap;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* ========== MODALS ========== */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 9, 18, 0.82);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+  z-index: 40;
+}
+.overlay.show { display: flex; }
+
+.modal-card {
+  width: min(760px, 100%);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, #101d32 0%, #0a1220 100%);
+  border: 1.5px solid var(--border-bright);
+  border-radius: 20px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+.modal-card.wide { width: min(880px, 100%); }
+.modal-card.red-glow {
+  border-color: #fb7185;
+  box-shadow: 0 0 60px rgba(244, 63, 94, 0.45), 0 24px 70px rgba(0, 0, 0, 0.8);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  flex-shrink: 0;
+}
+.modal-title {
+  font-size: 19px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.close-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.8);
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.close-btn:active { transform: scale(0.92); }
+
+.modal-body {
+  padding: 16px 18px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid rgba(148, 163, 184, 0.15);
+  background: rgba(6, 11, 20, 0.55);
+  flex-shrink: 0;
+}
+
+/* Primary Buttons */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 24px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: #04131c;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+  transition: transform 0.1s;
+}
+.btn-primary:active { transform: scale(0.95); }
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.25), rgba(217, 119, 6, 0.25));
+  color: #fde68a;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.btn-gold:active { transform: scale(0.95); }
+
+.btn-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 50px;
+  padding: 10px 26px;
+  border-radius: 14px;
+  border: 2px solid #fda4af;
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  color: #fff;
+  font-size: 17px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 8px 28px rgba(225, 29, 72, 0.45);
+}
+.btn-red:active { transform: scale(0.95); }
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.7);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.btn-ghost:active { transform: scale(0.95); }
+
+/* ========== LOBBY GRID ========== */
+.section-label {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: var(--cyan);
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.mode-card {
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid var(--border);
+  background: rgba(15, 23, 42, 0.75);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s;
+}
+.mode-card.selected {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.16);
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.22);
+}
+.mode-card:active { transform: scale(0.97); }
+.mode-card-title { font-size: 14px; font-weight: 900; color: #fff; margin-bottom: 2px; }
+.mode-card-desc { font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+.mode-bonus {
+  display: inline-block;
+  margin-top: 4px;
+  font-size: 10px;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, 0.2);
+  color: var(--gold);
+}
+
+.unit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 8px;
+}
+.unit-card {
+  padding: 10px 11px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(148, 163, 184, 0.22);
+  background: rgba(15, 23, 42, 0.75);
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.14s;
+}
+.unit-card.selected {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+}
+.unit-card:active { transform: scale(0.97); }
+.unit-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+.unit-card-name { font-size: 13px; font-weight: 900; color: #fff; }
+.unit-card-sub { font-size: 11px; color: var(--text-muted); margin-bottom: 6px; }
+.prog-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--emerald), var(--cyan));
+}
+
+/* ========== SAFE CRACKER / SPELLING BLITZ ========== */
+.safe-panel {
+  text-align: center;
+}
+.safe-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 4px 0 14px;
+}
+.safe-cn {
+  font-size: clamp(22px, 3.2vw, 30px);
+  font-weight: 900;
+  color: #fff;
+}
+.safe-slots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 18px;
+  min-height: 56px;
+}
+.code-slot {
+  min-width: 46px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 2px dashed rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 900;
+  color: var(--gold);
+  cursor: pointer;
+}
+.code-slot.filled {
+  border-style: solid;
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.2);
+  color: #fff;
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.25);
+}
+.code-slot.wrong-shake {
+  border-color: var(--red);
+  background: rgba(244, 63, 94, 0.25);
+  animation: shakeX 0.32s;
+}
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+.tile-bank {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 10px 0 14px;
+}
+.letter-tile {
+  min-width: 54px;
+  height: 54px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(180deg, #1e3250, #132238);
+  color: #fff;
+  font-size: 21px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #09111f;
+  transition: transform 0.08s, opacity 0.12s;
+}
+.letter-tile:active { transform: translateY(3px); box-shadow: 0 1px 0 #09111f; }
+.letter-tile.used {
+  opacity: 0.22;
+  pointer-events: none;
+  transform: scale(0.92);
+}
+
+/* Red Loot Reveal */
+.red-reveal-box {
+  text-align: center;
+  padding: 12px 6px;
+}
+.scan-spinner {
+  width: 96px;
+  height: 96px;
+  margin: 18px auto;
+  border-radius: 50%;
+  border: 4px solid rgba(244, 63, 94, 0.2);
+  border-top-color: #f43f5e;
+  border-right-color: #fbbf24;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.relic-showcase {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20px 32px;
+  border-radius: 22px;
+  background: radial-gradient(circle, rgba(244, 63, 94, 0.35) 0%, rgba(127, 29, 29, 0.4) 55%, rgba(15, 23, 42, 0.9) 100%);
+  border: 2px solid #fb7185;
+  box-shadow: 0 0 55px rgba(244, 63, 94, 0.55);
+  margin: 8px 0 14px;
+  animation: popRelic 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+}
+@keyframes popRelic {
+  0% { transform: scale(0.45); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.relic-icon-huge { font-size: 72px; line-height: 1.1; filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.7)); }
+.relic-tag {
+  margin-top: 6px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e11d48, #f59e0b);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+}
+.relic-name { font-size: 26px; font-weight: 900; color: #fff; margin: 6px 0 2px; }
+.relic-val { font-size: 22px; font-weight: 900; color: var(--gold); }
+.relic-desc { font-size: 13px; color: #fecdd3; margin-top: 4px; max-width: 360px; }
+
+/* ========== ARMORY & MUSEUM & WORDBOOK ========== */
+.tab-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.tab-pill {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(15, 23, 42, 0.7);
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.tab-pill.active {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: var(--cyan);
+  color: #fff;
+}
+
+.card-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.armory-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 15px;
+  border: 1.5px solid var(--border);
+  background: rgba(15, 23, 42, 0.8);
+}
+.armory-item.equipped {
+  border-color: var(--emerald);
+  background: rgba(16, 185, 129, 0.12);
+}
+.armory-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.armory-icon { font-size: 30px; line-height: 1; }
+.armory-title { font-size: 15px; font-weight: 900; color: #fff; }
+.armory-sub { font-size: 12px; color: var(--cyan); margin-top: 2px; }
+.armory-desc { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.level-pips {
+  display: flex;
+  gap: 4px;
+  margin-top: 6px;
+}
+.level-pip {
+  flex: 1;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+}
+.level-pip.on { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+
+/* Museum Grid */
+.museum-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+.museum-card {
+  padding: 12px 10px;
+  border-radius: 15px;
+  text-align: center;
+  border: 1.5px solid rgba(148, 163, 184, 0.16);
+  background: rgba(15, 23, 42, 0.65);
+}
+.museum-card.unlocked {
+  border-color: rgba(251, 113, 133, 0.65);
+  background: linear-gradient(160deg, rgba(159, 18, 57, 0.25), rgba(15, 23, 42, 0.88));
+}
+.museum-icon { font-size: 38px; line-height: 1.2; }
+.museum-card:not(.unlocked) .museum-icon { filter: brightness(0.15) grayscale(1); }
+
+/* Wordbook */
+.word-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.word-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(15, 23, 42, 0.78);
+  cursor: pointer;
+}
+.word-row:active { transform: scale(0.97); border-color: var(--cyan); }
+.word-en { font-size: 16px; font-weight: 900; color: #fff; }
+.word-ipa { font-size: 11px; color: var(--cyan); }
+.word-cn { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.word-stars { font-size: 13px; color: var(--gold); white-space: nowrap; }
+
+/* Flashcard inside wordbook */
+.flashcard-box {
+  max-width: 480px;
+  margin: 8px auto;
+  padding: 26px 20px;
+  border-radius: 20px;
+  border: 2px solid var(--border-bright);
+  background: linear-gradient(155deg, #162844, #0c1729);
+  text-align: center;
+}
+.fc-emoji { font-size: 52px; }
+.fc-en { font-size: 34px; font-weight: 900; color: #fff; margin: 8px 0 4px; }
+.fc-ipa { font-size: 15px; color: var(--cyan); margin-bottom: 10px; }
+.fc-cn { font-size: 20px; font-weight: 800; color: #fde68a; margin-bottom: 18px; }
+
+/* Settlement Review */
+.settlement-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.stat-box {
+  padding: 10px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid var(--border);
+  text-align: center;
+}
+.stat-box-num { font-size: 20px; font-weight: 900; color: var(--gold); }
+.stat-box-lbl { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.review-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+.review-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  background: rgba(16, 185, 129, 0.12);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.review-chip.missed {
+  border-color: rgba(244, 63, 94, 0.55);
+  background: rgba(244, 63, 94, 0.14);
+}
+.review-chip:active { transform: scale(0.95); }
+
+/* Responsive tweaks for smaller portrait tablets / phones */
+@media (max-width: 760px) {
+  .topbar { padding: 6px 8px; gap: 6px; }
+  .op-sub, .zone-chip .zone-text-long, .btn-label-hide { display: none; }
+  .target-hud { margin: 6px 8px 4px; padding: 7px 10px; gap: 8px; }
+  .speak-big-btn { width: 46px; height: 46px; font-size: 20px; }
+  .target-right { gap: 8px; }
+  .hud-stat-val { font-size: 15px; }
+  .mode-row { grid-template-columns: 1fr; }
+  .touch-tip { display: none; }
+}
+
+</style>
+</head>
+<body>
+  <div id="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand-group">
+        <button class="op-avatar-btn" id="btnOpenArmoryOp" title="切换特勤干员">
+          <span class="op-emoji" id="hudOpIcon">🐺</span>
+          <div class="op-meta">
+            <div class="op-title"><span id="hudOpName">红狼</span> · 词洲行动 2.0</div>
+            <div class="op-sub" id="hudGunName">Lv.1 脉冲手枪</div>
+          </div>
+        </button>
+        <button class="zone-chip" id="btnOpenLobby" title="切换战区与单元">
+          <span id="hudZoneIcon">🏙️</span>
+          <span id="hudZoneName">Unit 1 零号大坝</span>
+        </button>
+      </div>
+
+      <div class="top-actions">
+        <div class="bank-pill" id="hudBankWrap" title="仓库哈夫币余额">
+          💰 <span id="hudBank">0</span>
+        </div>
+        <button class="icon-btn gold-btn" id="btnArmory">
+          🛒 <span class="btn-label-hide">军械库</span>
+          <span class="badge-dot" id="armoryDot" style="display:none;"></span>
+        </button>
+        <button class="icon-btn" id="btnMuseum">🏆 <span class="btn-label-hide">大红馆</span></button>
+        <button class="icon-btn" id="btnWordbook">📖 <span class="btn-label-hide">词库</span></button>
+        <button class="icon-btn" id="btnSlowSpeech" title="慢速清晰发音">🐢</button>
+        <button class="icon-btn active" id="btnMute" title="音效开关">🔊</button>
+      </div>
+    </header>
+
+    <!-- TARGET LOCK HUD -->
+    <section class="target-hud" id="targetHud">
+      <div class="target-left">
+        <button class="speak-big-btn" id="btnSpeakTarget" title="重听发音">🔊</button>
+        <div class="target-clue-box">
+          <div class="target-label-row">
+            <span class="mission-tag" id="hudMissionTag">🎯 听音辨义</span>
+            <div class="wave-dots" id="hudWaveDots"></div>
+            <span id="hudHintWrap"></span>
+          </div>
+          <div class="target-main-text" id="hudTargetText">点击「空降开火」开始本局搜打撤！</div>
+        </div>
+      </div>
+
+      <div class="target-right">
+        <div class="combo-pill" id="hudCombo">🔥 0连击</div>
+        <div class="hud-stat">
+          <div class="hud-stat-label">本局货值</div>
+          <div class="hud-stat-val" id="hudRaidValue">0</div>
+        </div>
+        <div class="hud-stat">
+          <div class="hud-stat-label">护盾</div>
+          <div class="shields-row" id="hudShields">🛡️🛡️🛡️🛡️</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER ARENA -->
+    <main class="arena-wrap" id="arenaWrap">
+      <canvas id="gameCanvas"></canvas>
+      <div class="arena-toast" id="arenaToast">🔥 连击超载！</div>
+      <button class="arena-action-btn" id="arenaActionBtn">🔐 立即破译保险箱摸大红！</button>
+
+      <!-- MODAL 1: LOBBY / MISSION SELECT -->
+      <div class="overlay show" id="overlayLobby">
+        <div class="modal-card wide">
+          <div class="modal-head">
+            <div class="modal-title">🚁 词洲行动 2.0 · 选择战区空降</div>
+            <button class="btn-ghost" id="btnLobbyWordbook">📖 战前看词卡</button>
+          </div>
+          <div class="modal-body">
+            <div class="section-label">1. 选择作战模式（触屏直点 · 指哪打哪）</div>
+            <div class="mode-row" id="lobbyModeRow"></div>
+
+            <div class="section-label" style="margin-top:4px;">2. 选择沪教版四年级上册战区（共 124 词）</div>
+            <div class="unit-grid" id="lobbyUnitGrid"></div>
+          </div>
+          <div class="modal-foot">
+            <div style="margin-right:auto;font-size:12px;color:#94a3b8;" id="lobbyProgressSummary">
+              已掌握 0 / 124 词 · 已收集 0 / 12 件大红
+            </div>
+            <button class="btn-primary" id="btnStartRaid">🚀 空降开火！</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 2: SAFE CRACKER & SPELLING BLITZ & RED LOOT REVEAL -->
+      <div class="overlay" id="overlaySafe">
+        <div class="modal-card red-glow" id="safeModalCard">
+          <div class="modal-head">
+            <div class="modal-title" id="safeModalTitle">🔐 绝密保险箱 · 拼词破译摸大红</div>
+            <button class="btn-ghost" id="btnSafeHint">💡 提示一格</button>
+          </div>
+          <div class="modal-body" id="safeModalBody"></div>
+          <div class="modal-foot" id="safeModalFoot" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- MODAL 3: SETTLEMENT -->
+      <div class="overlay" id="overlayEnd">
+        <div class="modal-card">
+          <div class="modal-head">
+            <div class="modal-title" id="endTitle">🚁 撤离成功！满载而归！</div>
+          </div>
+          <div class="modal-body" id="endBody"></div>
+          <div class="modal-foot">
+            <button class="btn-ghost" id="btnEndLobby">🗺️ 换战区</button>
+            <button class="btn-gold" id="btnEndArmory">🛒 升级军械库</button>
+            <button class="btn-primary" id="btnEndRestart">🚀 再打一局！</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 4: ARMORY & OPERATORS -->
+      <div class="overlay" id="overlayArmory">
+        <div class="modal-card wide">
+          <div class="modal-head">
+            <div class="modal-title">🛒 特勤军械库 · 余额 <span id="armoryBank" style="color:#fbbf24;">0</span> 哈夫币</div>
+            <button class="close-btn" data-close="overlayArmory">✕</button>
+          </div>
+          <div class="modal-body">
+            <div class="tab-bar">
+              <button class="tab-pill active" id="tabUpgrades">⚡ 武器与战备升级</button>
+              <button class="tab-pill" id="tabOperators">🕵️ 特勤干员切换</button>
+            </div>
+            <div class="card-grid-2" id="armoryGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 5: RED RELICS MUSEUM -->
+      <div class="overlay" id="overlayMuseum">
+        <div class="modal-card wide">
+          <div class="modal-head">
+            <div class="modal-title">🏆 大红藏品馆 · <span id="museumCount" style="color:#fda4af;">0 / 12</span></div>
+            <button class="close-btn" data-close="overlayMuseum">✕</button>
+          </div>
+          <div class="modal-body">
+            <div style="margin-bottom:12px;font-size:13px;color:#cbd5e1;" id="museumTotalVal"></div>
+            <div class="museum-grid" id="museumGrid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 6: WORDBOOK & FLASHCARDS -->
+      <div class="overlay" id="overlayWordbook">
+        <div class="modal-card wide">
+          <div class="modal-head">
+            <div class="modal-title">📖 沪教四上 · 战备词库（124词）</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-gold" id="btnToggleFlashcard" style="min-height:36px;padding:4px 12px;font-size:13px;">🃏 词卡速记</button>
+              <button class="close-btn" data-close="overlayWordbook">✕</button>
+            </div>
+          </div>
+          <div class="modal-body">
+            <div class="tab-bar" id="wbFilterBar"></div>
+            <div id="wbContent"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- BOTTOM LOOT STRIP -->
+    <footer class="bottom-strip">
+      <div class="loot-bag-bar" id="lootBagBar">
+        <span style="color:#94a3b8;font-weight:700;">🎒 战利品：</span>
+        <span>点敌人直接连发爆破 · 拖动空地走位躲弹</span>
+      </div>
+      <div class="touch-tip">👆 直接点击目标词牌怪开火 · 拖动空地走位</div>
+    </footer>
+  </div>
+
+  <script>
+// 沪教版·新课标四年级上·词汇表（全8单元共124词）+ 三角洲战区映射 + 大红藏品库
+window.DELTA_DATA = {
+  units: [
+    {
+      id: 1,
+      name: 'Unit 1 · 零号大坝居民区',
+      shortName: 'Unit 1',
+      zone: '零号大坝',
+      subtitle: '建筑与居住环境 (14词)',
+      icon: '🏙️',
+      theme: {
+        bg1: '#0f172a',
+        bg2: '#1e293b',
+        grid: 'rgba(56, 189, 248, 0.08)',
+        accent: '#38bdf8',
+        propColor: '#334155',
+        floor: '#172033'
+      }
+    },
+    {
+      id: 2,
+      name: 'Unit 2 · 长弓溪谷夜林',
+      shortName: 'Unit 2',
+      zone: '长弓溪谷',
+      subtitle: '动物与自然栖息 (13词)',
+      icon: '🦉',
+      theme: {
+        bg1: '#071a16',
+        bg2: '#0f2e26',
+        grid: 'rgba(52, 211, 153, 0.08)',
+        accent: '#34d399',
+        propColor: '#134e4a',
+        floor: '#0b241e'
+      }
+    },
+    {
+      id: 3,
+      name: 'Unit 3 · 航天基地密码房',
+      shortName: 'Unit 3',
+      zone: '航天基地',
+      subtitle: '数字与计算密令 (13词)',
+      icon: '🚀',
+      theme: {
+        bg1: '#0b1026',
+        bg2: '#172147',
+        grid: 'rgba(129, 140, 248, 0.1)',
+        accent: '#818cf8',
+        propColor: '#27305e',
+        floor: '#111836'
+      }
+    },
+    {
+      id: 4,
+      name: 'Unit 4 · 巴克什超级补给站',
+      shortName: 'Unit 4',
+      zone: '巴克什',
+      subtitle: '超市采购与分享 (20词)',
+      icon: '🛒',
+      theme: {
+        bg1: '#1c150c',
+        bg2: '#2e2214',
+        grid: 'rgba(251, 191, 36, 0.08)',
+        accent: '#fbbf24',
+        propColor: '#45321e',
+        floor: '#241b10'
+      }
+    },
+    {
+      id: 5,
+      name: 'Unit 5 · 冰原前哨气象站',
+      shortName: 'Unit 5',
+      zone: '冰原前哨',
+      subtitle: '四季变化与气候 (21词)',
+      icon: '❄️',
+      theme: {
+        bg1: '#0b1929',
+        bg2: '#152d47',
+        grid: 'rgba(125, 211, 252, 0.1)',
+        accent: '#7dd3fc',
+        propColor: '#234466',
+        floor: '#0f2238'
+      }
+    },
+    {
+      id: 6,
+      name: 'Unit 6 · 生态实验向日葵园',
+      shortName: 'Unit 6',
+      zone: '生态实验区',
+      subtitle: '植物生长与奥秘 (13词)',
+      icon: '🌻',
+      theme: {
+        bg1: '#101d12',
+        bg2: '#1b301d',
+        grid: 'rgba(163, 230, 53, 0.08)',
+        accent: '#a3e635',
+        propColor: '#2c4729',
+        floor: '#152617'
+      }
+    },
+    {
+      id: 7,
+      name: 'Unit 7 · 城市路口撤离点',
+      shortName: 'Unit 7',
+      zone: '城市撤离点',
+      subtitle: '交通安全与方向 (16词)',
+      icon: '🚦',
+      theme: {
+        bg1: '#16161d',
+        bg2: '#232430',
+        grid: 'rgba(248, 113, 113, 0.08)',
+        accent: '#fb7185',
+        propColor: '#363847',
+        floor: '#1c1d26'
+      }
+    },
+    {
+      id: 8,
+      name: 'Unit 8 · 特勤基地休整营',
+      shortName: 'Unit 8',
+      zone: '特勤基地',
+      subtitle: '日常活动与生活 (14词)',
+      icon: '🏡',
+      theme: {
+        bg1: '#171124',
+        bg2: '#261d3b',
+        grid: 'rgba(192, 132, 252, 0.09)',
+        accent: '#c084fc',
+        propColor: '#3b2d59',
+        floor: '#1e1630'
+      }
+    }
+  ],
+
+  words: [
+    // Unit 1 (14)
+    { id: 'u1_1', unit: 1, en: 'building', ipa: '/ˈbɪldɪŋ/', pos: 'n.', cn: '建筑（物）、楼房、大楼', shortCn: '大楼 / 建筑物', emoji: '🏢' },
+    { id: 'u1_2', unit: 1, en: 'city', ipa: '/ˈsɪti/', pos: 'n.', cn: '城市', shortCn: '城市', emoji: '🌆' },
+    { id: 'u1_3', unit: 1, en: 'country', ipa: '/ˈkʌntri/', pos: 'n.', cn: '乡村，农村', shortCn: '乡村 / 农村', emoji: '🌾' },
+    { id: 'u1_4', unit: 1, en: 'street', ipa: '/striːt/', pos: 'n.', cn: '街道，街，大街', shortCn: '街道 / 大街', emoji: '🛣️' },
+    { id: 'u1_5', unit: 1, en: 'flat', ipa: '/flæt/', pos: 'n.', cn: '公寓', shortCn: '公寓', emoji: '🏬' },
+    { id: 'u1_6', unit: 1, en: 'farm', ipa: '/fɑːrm/', pos: 'n.', cn: '农场，农村；养殖场', shortCn: '农场', emoji: '🚜' },
+    { id: 'u1_7', unit: 1, en: 'house', ipa: '/haʊs/', pos: 'n.', cn: '房子，房屋', shortCn: '房子 / 房屋', emoji: '🏠' },
+    { id: 'u1_8', unit: 1, en: 'live', ipa: '/lɪv/', pos: 'v.', cn: '居住，住；生活；活着', shortCn: '居住 / 生活', emoji: '🛋️' },
+    { id: 'u1_9', unit: 1, en: 'many', ipa: '/ˈmeni/', pos: 'adj.', cn: '许多的', shortCn: '许多的', emoji: '🔢' },
+    { id: 'u1_10', unit: 1, en: 'people', ipa: '/ˈpiːpl/', pos: 'n.', cn: '人，人们', shortCn: '人们', emoji: '👥' },
+    { id: 'u1_11', unit: 1, en: 'a lot of', ipa: '/ə lɑːt əv/', pos: 'phrase', cn: '许多，大量；大量的，很多的', shortCn: '许多 / 大量', emoji: '📦' },
+    { id: 'u1_12', unit: 1, en: 'all kinds of', ipa: '/ɔːl kaɪndz ʌv/', pos: 'phrase', cn: '各种各样的', shortCn: '各种各样的', emoji: '🎨' },
+    { id: 'u1_13', unit: 1, en: 'place', ipa: '/pleɪs/', pos: 'n.', cn: '地方；场所；位置', shortCn: '地方 / 场所', emoji: '📍' },
+    { id: 'u1_14', unit: 1, en: 'quiet', ipa: '/ˈkwaɪət/', pos: 'adj.', cn: '安静的，平静的，轻声的', shortCn: '安静的', emoji: '🤫' },
+
+    // Unit 2 (13)
+    { id: 'u2_1', unit: 2, en: 'eagle', ipa: '/ˈiːɡl/', pos: 'n.', cn: '老鹰', shortCn: '老鹰', emoji: '🦅' },
+    { id: 'u2_2', unit: 2, en: 'honeybee', ipa: '/ˈhʌnibiː/', pos: 'n.', cn: '蜜蜂', shortCn: '蜜蜂', emoji: '🐝' },
+    { id: 'u2_3', unit: 2, en: 'nest', ipa: '/nest/', pos: 'n.', cn: '巢，鸟巢，鸟窝', shortCn: '鸟巢 / 鸟窝', emoji: '🪹' },
+    { id: 'u2_4', unit: 2, en: 'owl', ipa: '/aʊl/', pos: 'n.', cn: '猫头鹰', shortCn: '猫头鹰', emoji: '🦉' },
+    { id: 'u2_5', unit: 2, en: 'their', ipa: '/ðer/', pos: 'pron./det.', cn: '他们的；她们的；它们的', shortCn: '他/她/它们的', emoji: '👫' },
+    { id: 'u2_6', unit: 2, en: 'tree hole', ipa: '/triː həʊl/', pos: 'phrase', cn: '树洞', shortCn: '树洞', emoji: '🌳' },
+    { id: 'u2_7', unit: 2, en: 'at night', ipa: '/æt naɪt/', pos: 'phrase', cn: '在夜里', shortCn: '在夜里', emoji: '🌙' },
+    { id: 'u2_8', unit: 2, en: 'hive', ipa: '/haɪv/', pos: 'n.', cn: '蜂巢', shortCn: '蜂巢', emoji: '🍯' },
+    { id: 'u2_9', unit: 2, en: 'make honey', ipa: '/meɪk ˈhʌni/', pos: 'phrase', cn: '酿蜜', shortCn: '酿蜜', emoji: '🐝' },
+    { id: 'u2_10', unit: 2, en: 'safe', ipa: '/seɪf/', pos: 'adj.', cn: '安全的', shortCn: '安全的', emoji: '🛡️' },
+    { id: 'u2_11', unit: 2, en: 'snake', ipa: '/sneɪk/', pos: 'n.', cn: '蛇', shortCn: '蛇', emoji: '🐍' },
+    { id: 'u2_12', unit: 2, en: 'there', ipa: '/ðer/', pos: 'adv.', cn: '在那里，那儿，那边；到那里', shortCn: '在那里', emoji: '👉' },
+    { id: 'u2_13', unit: 2, en: 'under', ipa: '/ˈʌndər/', pos: 'adv./prep.', cn: '在……下面，在……之下；小于', shortCn: '在……下面', emoji: '⬇️' },
+
+    // Unit 3 (13)
+    { id: 'u3_1', unit: 3, en: 'answer', ipa: '/ˈænsər/', pos: 'n./v.', cn: '答案；回答', shortCn: '答案 / 回答', emoji: '💡' },
+    { id: 'u3_2', unit: 3, en: 'equal', ipa: '/ˈiːkwəl/', pos: 'v.', cn: '等于', shortCn: '等于', emoji: '🟰' },
+    { id: 'u3_3', unit: 3, en: 'plus', ipa: '/plʌs/', pos: 'n./prep.', cn: '加', shortCn: '加（+）', emoji: '➕' },
+    { id: 'u3_4', unit: 3, en: 'even numbers', ipa: '/ˈiːvn ˈnʌmbərz/', pos: 'phrase', cn: '偶数', shortCn: '偶数（双数）', emoji: '2️⃣' },
+    { id: 'u3_5', unit: 3, en: 'minus', ipa: '/ˈmaɪnəs/', pos: 'n./prep.', cn: '减号；减', shortCn: '减（-）', emoji: '➖' },
+    { id: 'u3_6', unit: 3, en: 'odd numbers', ipa: '/ɑːd ˈnʌmbərz/', pos: 'phrase', cn: '奇数', shortCn: '奇数（单数）', emoji: '1️⃣' },
+    { id: 'u3_7', unit: 3, en: 'use', ipa: '/juːz/', pos: 'v.', cn: '用；使用', shortCn: '使用', emoji: '🔧' },
+    { id: 'u3_8', unit: 3, en: 'count', ipa: '/kaʊnt/', pos: 'v.', cn: '计数，计算，数数；倒计时', shortCn: '数数 / 计算', emoji: '🧮' },
+    { id: 'u3_9', unit: 3, en: 'every day', ipa: '/ˈevri deɪ/', pos: 'phrase', cn: '每天', shortCn: '每天', emoji: '📅' },
+    { id: 'u3_10', unit: 3, en: 'help', ipa: '/help/', pos: 'n./v.', cn: '帮助', shortCn: '帮助', emoji: '🤝' },
+    { id: 'u3_11', unit: 3, en: 'how many', ipa: '/haʊ ˈmeni/', pos: 'phrase', cn: '多少', shortCn: '多少（数量）', emoji: '❓' },
+    { id: 'u3_12', unit: 3, en: 'say', ipa: '/seɪ/', pos: 'v.', cn: '说，说话，讲', shortCn: '说 / 讲', emoji: '🗣️' },
+    { id: 'u3_13', unit: 3, en: 'thing', ipa: '/θɪŋ/', pos: 'n.', cn: '事物，东西；事情；物品', shortCn: '东西 / 物品', emoji: '🎁' },
+
+    // Unit 4 (20)
+    { id: 'u4_1', unit: 4, en: 'a bag of rice', ipa: '/ə bæɡ əv raɪs/', pos: 'phrase', cn: '一袋米', shortCn: '一袋米', emoji: '🍚' },
+    { id: 'u4_2', unit: 4, en: 'a bottle of juice', ipa: '/ə ˈbɑːtl əv dʒuːs/', pos: 'phrase', cn: '一瓶果汁', shortCn: '一瓶果汁', emoji: '🧃' },
+    { id: 'u4_3', unit: 4, en: 'a box of eggs', ipa: '/ə bɑːks əv eɡz/', pos: 'phrase', cn: '一盒鸡蛋', shortCn: '一盒鸡蛋', emoji: '🥚' },
+    { id: 'u4_4', unit: 4, en: 'buy', ipa: '/baɪ/', pos: 'v.', cn: '买，购买', shortCn: '买 / 购买', emoji: '🛍️' },
+    { id: 'u4_5', unit: 4, en: 'sell', ipa: '/sel/', pos: 'v.', cn: '卖，售，出售', shortCn: '卖 / 出售', emoji: '🏷️' },
+    { id: 'u4_6', unit: 4, en: 'supermarket', ipa: '/ˈsuːpərmɑːrkɪt/', pos: 'n.', cn: '超级市场；超市', shortCn: '超市', emoji: '🏪' },
+    { id: 'u4_7', unit: 4, en: 'candy', ipa: '/ˈkændi/', pos: 'n.', cn: '糖果', shortCn: '糖果', emoji: '🍬' },
+    { id: 'u4_8', unit: 4, en: 'each', ipa: '/iːtʃ/', pos: 'det.', cn: '（两个或以上中的）每个，各自', shortCn: '每个 / 各自', emoji: '☝️' },
+    { id: 'u4_9', unit: 4, en: 'faster', ipa: '/ˈfæstər/', pos: 'adv.', cn: '更快地', shortCn: '更快地', emoji: '⚡' },
+    { id: 'u4_10', unit: 4, en: 'need', ipa: '/niːd/', pos: 'v.', cn: '需要', shortCn: '需要', emoji: '🙋' },
+    { id: 'u4_11', unit: 4, en: 'shopping list', ipa: '/ˈʃɑːpɪŋ lɪst/', pos: 'phrase', cn: '购物清单', shortCn: '购物清单', emoji: '📝' },
+    { id: 'u4_12', unit: 4, en: 'team', ipa: '/tiːm/', pos: 'n.', cn: '队伍；队；组，团队', shortCn: '队伍 / 团队', emoji: '🏅' },
+    { id: 'u4_13', unit: 4, en: 'bread', ipa: '/bred/', pos: 'n.', cn: '面包', shortCn: '面包', emoji: '🍞' },
+    { id: 'u4_14', unit: 4, en: 'share', ipa: '/ʃer/', pos: 'v.', cn: '分享；共有，共用', shortCn: '分享 / 共用', emoji: '🤲' },
+    { id: 'u4_15', unit: 4, en: 'still', ipa: '/stɪl/', pos: 'adv.', cn: '仍然，还，仍', shortCn: '仍然 / 还', emoji: '⏳' },
+    { id: 'u4_16', unit: 4, en: 'water', ipa: '/ˈwɔːtər/', pos: 'n./v.', cn: '水；给……浇水', shortCn: '水 / 浇水', emoji: '💧' },
+    { id: 'u4_17', unit: 4, en: 'win', ipa: '/wɪn/', pos: 'v.', cn: '赢得，获胜，赢', shortCn: '赢得 / 获胜', emoji: '🏆' },
+    { id: 'u4_18', unit: 4, en: 'a bar of chocolate', ipa: '/ə bɑːr əv ˈtʃɔːklət/', pos: 'phrase', cn: '一块巧克力', shortCn: '一块巧克力', emoji: '🍫' },
+    { id: 'u4_19', unit: 4, en: 'all right', ipa: '/ɔːl raɪt/', pos: 'phrase', cn: '好的', shortCn: '好的', emoji: '👌' },
+    { id: 'u4_20', unit: 4, en: 'how much', ipa: '/haʊ mʌtʃ/', pos: 'phrase', cn: '多少（钱）', shortCn: '多少钱', emoji: '💰' },
+
+    // Unit 5 (21)
+    { id: 'u5_1', unit: 5, en: 'autumn', ipa: '/ˈɔːtəm/', pos: 'n.', cn: '秋天；秋季', shortCn: '秋天', emoji: '🍂' },
+    { id: 'u5_2', unit: 5, en: 'hot', ipa: '/hɑːt/', pos: 'adj.', cn: '热的，高温的，闷热的；辣的', shortCn: '热的', emoji: '🔥' },
+    { id: 'u5_3', unit: 5, en: 'spring', ipa: '/sprɪŋ/', pos: 'n.', cn: '春天；春季', shortCn: '春天', emoji: '🌸' },
+    { id: 'u5_4', unit: 5, en: 'summer', ipa: '/ˈsʌmər/', pos: 'n.', cn: '夏天；夏季', shortCn: '夏天', emoji: '☀️' },
+    { id: 'u5_5', unit: 5, en: 'warm', ipa: '/wɔːrm/', pos: 'adj.', cn: '温暖的，保暖的，暖和的', shortCn: '温暖的', emoji: '🌤️' },
+    { id: 'u5_6', unit: 5, en: 'cold', ipa: '/kəʊld/', pos: 'adj.', cn: '冷的，寒冷的', shortCn: '寒冷的', emoji: '🥶' },
+    { id: 'u5_7', unit: 5, en: 'cool', ipa: '/kuːl/', pos: 'adj.', cn: '凉快的；凉的；凉爽的', shortCn: '凉爽的', emoji: '🌬️' },
+    { id: 'u5_8', unit: 5, en: 'parent', ipa: '/ˈperənt/', pos: 'n.', cn: '父母；父亲；母亲', shortCn: '父 / 母亲', emoji: '👨‍👩‍👧' },
+    { id: 'u5_9', unit: 5, en: 'season', ipa: '/ˈsiːzn/', pos: 'n.', cn: '季节', shortCn: '季节', emoji: '🗓️' },
+    { id: 'u5_10', unit: 5, en: 'winter', ipa: '/ˈwɪntər/', pos: 'n.', cn: '冬季，冬天', shortCn: '冬天', emoji: '⛄' },
+    { id: 'u5_11', unit: 5, en: 'after', ipa: '/ˈæftər/', pos: 'prep.', cn: '在……之后，在……后', shortCn: '在……之后', emoji: '⏭️' },
+    { id: 'u5_12', unit: 5, en: 'get', ipa: '/ɡet/', pos: 'v.', cn: '变得', shortCn: '变得', emoji: '🔄' },
+    { id: 'u5_13', unit: 5, en: 'grow', ipa: '/ɡrəʊ/', pos: 'v.', cn: '生长', shortCn: '生长', emoji: '🌱' },
+    { id: 'u5_14', unit: 5, en: 'usually', ipa: '/ˈjuːʒuəli/', pos: 'adv.', cn: '通常地', shortCn: '通常地', emoji: '📆' },
+    { id: 'u5_15', unit: 5, en: 'year', ipa: '/jɪr/', pos: 'n.', cn: '年；年度', shortCn: '年 / 年度', emoji: '🎆' },
+    { id: 'u5_16', unit: 5, en: 'fall', ipa: '/fɔːl/', pos: 'v.', cn: '掉下，落下，降落，跌落，摔倒', shortCn: '落下 / 跌倒', emoji: '🍁' },
+    { id: 'u5_17', unit: 5, en: 'often', ipa: '/ˈɔːfn/', pos: 'adv.', cn: '经常，常常，时常', shortCn: '经常 / 常常', emoji: '🔁' },
+    { id: 'u5_18', unit: 5, en: 'snow', ipa: '/snəʊ/', pos: 'n./v.', cn: '雪，积雪；下雪', shortCn: '雪 / 下雪', emoji: '❄️' },
+    { id: 'u5_19', unit: 5, en: 'turn', ipa: '/tɜːrn/', pos: 'v.', cn: '（使）变成', shortCn: '变成', emoji: '✨' },
+    { id: 'u5_20', unit: 5, en: 'begin', ipa: '/bɪˈɡɪn/', pos: 'v.', cn: '开始', shortCn: '开始', emoji: '▶️' },
+    { id: 'u5_21', unit: 5, en: 'then', ipa: '/ðen/', pos: 'adv.', cn: '然后，那时，当时，接下来', shortCn: '然后 / 接下来', emoji: '➡️' },
+
+    // Unit 6 (13)
+    { id: 'u6_1', unit: 6, en: 'flower', ipa: '/ˈflaʊər/', pos: 'n.', cn: '花；花朵', shortCn: '花朵', emoji: '🌺' },
+    { id: 'u6_2', unit: 6, en: 'fruit', ipa: '/fruːt/', pos: 'n.', cn: '果实；水果', shortCn: '水果 / 果实', emoji: '🍎' },
+    { id: 'u6_3', unit: 6, en: 'leaf', ipa: '/liːf/', pos: 'n.', cn: '叶子，树叶', shortCn: '树叶', emoji: '🍃' },
+    { id: 'u6_4', unit: 6, en: 'plant', ipa: '/plænt/', pos: 'n.', cn: '植物', shortCn: '植物', emoji: '🪴' },
+    { id: 'u6_5', unit: 6, en: 'put', ipa: '/pʊt/', pos: 'v.', cn: '放，安放，摆，安置', shortCn: '放 / 摆放', emoji: '📥' },
+    { id: 'u6_6', unit: 6, en: 'seed', ipa: '/siːd/', pos: 'n.', cn: '种子', shortCn: '种子', emoji: '🌰' },
+    { id: 'u6_7', unit: 6, en: 'soil', ipa: '/sɔɪl/', pos: 'n.', cn: '土壤；泥土', shortCn: '土壤 / 泥土', emoji: '🟤' },
+    { id: 'u6_8', unit: 6, en: 'sunflower', ipa: '/ˈsʌnflaʊər/', pos: 'n.', cn: '向日葵', shortCn: '向日葵', emoji: '🌻' },
+    { id: 'u6_9', unit: 6, en: 'amazing', ipa: '/əˈmeɪzɪŋ/', pos: 'adj.', cn: '令人惊奇的，了不起的，精彩的', shortCn: '令人惊奇的', emoji: '🤩' },
+    { id: 'u6_10', unit: 6, en: 'oil', ipa: '/ɔɪl/', pos: 'n.', cn: '植物油；食用油；油；石油', shortCn: '油 / 食用油', emoji: '🛢️' },
+    { id: 'u6_11', unit: 6, en: 'root', ipa: '/ruːt/', pos: 'n.', cn: '根；根茎', shortCn: '树根 / 根茎', emoji: '🌿' },
+    { id: 'u6_12', unit: 6, en: 'round', ipa: '/raʊnd/', pos: 'adj.', cn: '圆（形）的；环形的；球形的', shortCn: '圆形的', emoji: '⚪' },
+    { id: 'u6_13', unit: 6, en: 'tall', ipa: '/tɔːl/', pos: 'adj.', cn: '高的', shortCn: '高的', emoji: '🦒' },
+
+    // Unit 7 (16)
+    { id: 'u7_1', unit: 7, en: 'cross', ipa: '/krɔːs/', pos: 'v.', cn: '横穿，穿过', shortCn: '穿过 / 横穿', emoji: '🚶' },
+    { id: 'u7_2', unit: 7, en: 'green light', ipa: '/ɡriːn laɪt/', pos: 'phrase', cn: '绿灯', shortCn: '绿灯', emoji: '🟢' },
+    { id: 'u7_3', unit: 7, en: 'Mr', ipa: '/ˈmɪstər/', pos: 'n.', cn: '先生', shortCn: '先生', emoji: '🧔' },
+    { id: 'u7_4', unit: 7, en: 'red light', ipa: '/red laɪt/', pos: 'phrase', cn: '红灯', shortCn: '红灯', emoji: '🔴' },
+    { id: 'u7_5', unit: 7, en: 'wait', ipa: '/weɪt/', pos: 'v.', cn: '等待，等，等候', shortCn: '等待', emoji: '⏱️' },
+    { id: 'u7_6', unit: 7, en: 'way', ipa: '/weɪ/', pos: 'n.', cn: '路，道，道路；路线；路途', shortCn: '道路 / 路线', emoji: '🧭' },
+    { id: 'u7_7', unit: 7, en: 'car', ipa: '/kɑːr/', pos: 'n.', cn: '小汽车，小轿车', shortCn: '小汽车', emoji: '🚗' },
+    { id: 'u7_8', unit: 7, en: 'first', ipa: '/fɜːrst/', pos: 'adv./num.', cn: '首先；最初；第一', shortCn: '首先 / 第一', emoji: '🥇' },
+    { id: 'u7_9', unit: 7, en: 'left', ipa: '/left/', pos: 'n.', cn: '左边', shortCn: '左边', emoji: '⬅️' },
+    { id: 'u7_10', unit: 7, en: 'right', ipa: '/raɪt/', pos: 'n.', cn: '右，右边', shortCn: '右边', emoji: '➡️' },
+    { id: 'u7_11', unit: 7, en: 'road', ipa: '/rəʊd/', pos: 'n.', cn: '道路，公路', shortCn: '公路 / 道路', emoji: '🛣️' },
+    { id: 'u7_12', unit: 7, en: 'should', ipa: '/ʃʊd/', pos: 'modal v.', cn: '应该，可以', shortCn: '应该', emoji: '✅' },
+    { id: 'u7_13', unit: 7, en: 'kid', ipa: '/kɪd/', pos: 'n.', cn: '小孩', shortCn: '小孩', emoji: '🧒' },
+    { id: 'u7_14', unit: 7, en: 'late', ipa: '/leɪt/', pos: 'adv.', cn: '迟到', shortCn: '迟到', emoji: '⏰' },
+    { id: 'u7_15', unit: 7, en: 'sorry', ipa: '/ˈsɑːri/', pos: 'int.', cn: '对不起', shortCn: '对不起', emoji: '🙇' },
+    { id: 'u7_16', unit: 7, en: 'skate', ipa: '/skeɪt/', pos: 'v.', cn: '滑冰；滑（轮滑、滑板）', shortCn: '滑冰 / 滑滑板', emoji: '⛸️' },
+
+    // Unit 8 (14)
+    { id: 'u8_1', unit: 8, en: 'do exercise', ipa: '/duː ˈeksərsaɪz/', pos: 'phrase', cn: '锻炼，做运动', shortCn: '做运动 / 锻炼', emoji: '🏃' },
+    { id: 'u8_2', unit: 8, en: 'do housework', ipa: '/duː ˈhaʊswɜːrk/', pos: 'phrase', cn: '做家务', shortCn: '做家务', emoji: '🧹' },
+    { id: 'u8_3', unit: 8, en: 'go for a walk', ipa: '/ɡəʊ fɔːr ə wɔːk/', pos: 'phrase', cn: '去散步', shortCn: '去散步', emoji: '🚶‍♂️' },
+    { id: 'u8_4', unit: 8, en: 'go shopping', ipa: '/ɡəʊ ˈʃɑːpɪŋ/', pos: 'phrase', cn: '去购物', shortCn: '去购物', emoji: '🛒' },
+    { id: 'u8_5', unit: 8, en: 'use the internet', ipa: '/juːz ðə ˈɪntərnet/', pos: 'phrase', cn: '使用互联网', shortCn: '上网 / 用网络', emoji: '🌐' },
+    { id: 'u8_6', unit: 8, en: 'always', ipa: '/ˈɔːlweɪz/', pos: 'adv.', cn: '总是，永远', shortCn: '总是 / 永远', emoji: '♾️' },
+    { id: 'u8_7', unit: 8, en: 'do gardening', ipa: '/duː ˈɡɑːrdnɪŋ/', pos: 'phrase', cn: '做园艺', shortCn: '做园艺', emoji: '🌷' },
+    { id: 'u8_8', unit: 8, en: 'grandparent', ipa: '/ˈɡrænperənt/', pos: 'n.', cn: '祖父（母）；外祖父（母）', shortCn: '祖父母 / 外祖父母', emoji: '👴' },
+    { id: 'u8_9', unit: 8, en: 'week', ipa: '/wiːk/', pos: 'n.', cn: '星期，一周', shortCn: '星期 / 一周', emoji: '📅' },
+    { id: 'u8_10', unit: 8, en: 'work', ipa: '/wɜːrk/', pos: 'v.', cn: '工作，劳动', shortCn: '工作 / 劳动', emoji: '💼' },
+    { id: 'u8_11', unit: 8, en: 'do tai chi', ipa: '/duː taɪ tʃiː/', pos: 'phrase', cn: '打太极拳', shortCn: '打太极拳', emoji: '☯️' },
+    { id: 'u8_12', unit: 8, en: 'tidy up', ipa: '/ˈtaɪdi ʌp/', pos: 'v./phrase', cn: '收拾，整理，把……整理好', shortCn: '整理 / 收拾', emoji: '🗂️' },
+    { id: 'u8_13', unit: 8, en: 'vlog', ipa: '/vlɑːɡ/', pos: 'n.', cn: '视频博客', shortCn: '视频博客 (Vlog)', emoji: '🎥' },
+    { id: 'u8_14', unit: 8, en: 'watch', ipa: '/wɑːtʃ/', pos: 'v.', cn: '观看；注视', shortCn: '观看', emoji: '👀' }
+  ],
+
+  // 12 件三角洲风传奇大红藏品
+  redRelics: [
+    { id: 'africa_heart', name: '非洲之心', icon: '💎', value: 1314000, tag: '极品大红', desc: '传说中的绝世钻戒，无数特工梦寐以求！' },
+    { id: 'ocean_tear', name: '海洋之泪', icon: '💧', value: 888000, tag: '绝密大红', desc: '深蓝宝石吊坠，闪耀着零号大坝的星光。' },
+    { id: 'mandel_brick', name: '曼德尔砖', icon: '🧱', value: 520000, tag: '高危大红', desc: '全图特工争夺的加密量子核心模块！' },
+    { id: 'gold_bar_case', name: '高纯金条箱', icon: '🪙', value: 460000, tag: '传奇大红', desc: '沉甸甸的特勤储备金条，塞进安全箱超安心。' },
+    { id: 'ifv_model', name: '步战车模型', icon: '🚜', value: 420000, tag: '绝密大红', desc: '航天基地限量合金收藏模型。' },
+    { id: 'ventilator', name: '复苏呼吸机', icon: '🫁', value: 390000, tag: '稀有大红', desc: '蜂医最爱的顶级医疗物资！' },
+    { id: 'gold_watch', name: '名贵金怀表', icon: '⌚', value: 350000, tag: '稀有大红', desc: '巴克什老钟表匠珍藏的纯金怀表。' },
+    { id: 'quantum_disk', name: '绝密黑匣子', icon: '💾', value: 320000, tag: '机密大红', desc: '记录着全区密码的数据黑匣子。' },
+    { id: 'royal_crown', name: '翡翠黄金冠', icon: '👑', value: 666000, tag: '极品大红', desc: '博物馆失落的传世金冠，璀璨夺目！' },
+    { id: 'antique_vase', name: '青花御瓷瓶', icon: '🏺', value: 290000, tag: '稀有大红', desc: '小心轻放，安全撤离就能大赚一笔！' },
+    { id: 'drone_core', name: '暗影侦察核', icon: '🛸', value: 310000, tag: '机密大红', desc: '骇爪改装的高精度战术侦察核心。' },
+    { id: 'delta_medal', name: '词洲荣誉勋章', icon: '🎖️', value: 580000, tag: '传奇大红', desc: '颁给四年级顶尖词汇王牌特工的最高荣耀！' }
+  ],
+
+  // 战利品稀有度（击爆普通敌人掉落，绝不提前泄露在血条颜色上，杜绝看色蒙题！）
+  lootTiers: [
+    { tier: 'green', label: '战术物资', color: '#4ade80', minVal: 8000, maxVal: 14000, items: ['🔋 高能电池', '🥫 军用罐头', '🔌 铜线圈', '🩹 战术绷带'] },
+    { tier: 'blue', label: '精良战备', color: '#38bdf8', minVal: 18000, maxVal: 28000, items: ['📟 战术对讲机', '🔭 全息瞄具', '💽 加密芯片', '🧰 精密工具箱'] },
+    { tier: 'purple', label: '紫金好货', color: '#c084fc', minVal: 35000, maxVal: 55000, items: ['📷 高清微单', '🎖️ 银质怀表', '🔋 军用燃料罐', '💻 战术平板'] },
+    { tier: 'gold', label: '出金啦！', color: '#fbbf24', minVal: 75000, maxVal: 120000, items: ['🥇 纯金打火机', '📱 卫星加密机', '🍾 珍藏香槟', '💍 黄金戒指'] }
+  ],
+
+  // 4位三角洲特勤干员
+  operators: [
+    { id: 'wolf', name: '红狼', title: '动力外骨骼突击', icon: '🐺', color: '#38bdf8', cost: 0, perk: '连击极速开火，移速 +15%', stats: { shieldBonus: 0, coinMult: 1.0, redBonus: 0, healOnCombo: false, letterHint: false } },
+    { id: 'bee', name: '蜂医', title: '战术激素支援', icon: '🩺', color: '#34d399', cost: 60000, perk: '开局护盾 +1，每3连击回复1格护盾', stats: { shieldBonus: 1, coinMult: 1.05, redBonus: 0.03, healOnCombo: true, letterHint: false } },
+    { id: 'dragon', name: '威龙', title: '动能喷气爆破', icon: '🚀', color: '#f97316', cost: 120000, perk: '爆破溅射清弹幕，哈夫币收益 +30%', stats: { shieldBonus: 0, coinMult: 1.3, redBonus: 0.05, healOnCombo: false, letterHint: false } },
+    { id: 'claw', name: '骇爪', title: '信号破译侦察', icon: '👁️', color: '#c084fc', cost: 180000, perk: '首字母雷达提示 + 出大红概率大涨', stats: { shieldBonus: 0, coinMult: 1.15, redBonus: 0.12, healOnCombo: false, letterHint: true } }
+  ],
+
+  // 4大军械库升级（Lv.0 -> Lv.5，首级亲民，打完1局立刻能买！）
+  upgrades: [
+    {
+      id: 'gun',
+      name: '主战武器进化',
+      icon: '⚡',
+      maxLevel: 5,
+      costs: [45000, 95000, 180000, 320000, 550000],
+      names: ['Lv.1 脉冲手枪', 'Lv.2 双联冲锋枪', 'Lv.3 三连发步枪', 'Lv.4 激光磁轨炮', 'Lv.5 等离子风暴', 'MAX 轨道星辰炮'],
+      desc: '升级连发弹道、光束特效与爆破冲击波范围'
+    },
+    {
+      id: 'shield',
+      name: '泰坦防弹甲',
+      icon: '🛡️',
+      maxLevel: 5,
+      costs: [40000, 85000, 160000, 290000, 480000],
+      names: ['Lv.1 基础护甲 (4盾)', 'Lv.2 强化凯夫拉 (5盾)', 'Lv.3 复合钛合金 (6盾)', 'Lv.4 能量偏转甲 (7盾)', 'Lv.5 霸主重甲 (8盾)', 'MAX 蜂医纳米甲 (9盾)'],
+      desc: '永久提升每局初始护盾上限，容错率拉满'
+    },
+    {
+      id: 'magnet',
+      name: '全图吸金磁铁',
+      icon: '🧲',
+      maxLevel: 5,
+      costs: [35000, 75000, 140000, 260000, 420000],
+      names: ['Lv.1 手动拾取', 'Lv.2 中距磁吸', 'Lv.3 高速涡流磁吸', 'Lv.4 全图瞬吸', 'Lv.5 暴富磁场+20%', 'MAX 黑洞吸金+40%'],
+      desc: '自动把全图金币与战利品高速吸入背包，满级加金币'
+    },
+    {
+      id: 'scanner',
+      name: '大红鉴定仪',
+      icon: '💎',
+      maxLevel: 5,
+      costs: [50000, 110000, 210000, 360000, 600000],
+      names: ['Lv.1 普通探测', 'Lv.2 出金加成+25%', 'Lv.3 货值暴涨+50%', 'Lv.4 绝密探测+80%', 'Lv.5 大红雷达+110%', 'MAX 非洲之心猎手+150%'],
+      desc: '大幅提升单局战利品货值与极品大红爆率'
+    }
+  ]
+};
+
+</script>
+<script>
+// Web Audio 合成音效引擎 + iPad Safari 友好的英语发音引擎
+window.DELTA_AUDIO = (function () {
+  let ctx = null;
+  let muted = false;
+  let slowSpeech = false;
+  let unlocked = false;
+  let preferredVoice = null;
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function loadVoices() {
+    if (!('speechSynthesis' in window)) return;
+    const voices = window.speechSynthesis.getVoices() || [];
+    preferredVoice =
+      voices.find(v => /en[-_]US/i.test(v.lang) && /Samantha|Alex|Google US|Aaron|Nicky/i.test(v.name)) ||
+      voices.find(v => /en[-_]GB/i.test(v.lang) && /Daniel|Serena|Google UK/i.test(v.name)) ||
+      voices.find(v => /^en[-_]/i.test(v.lang)) ||
+      null;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadVoices();
+    window.speechSynthesis.onvoiceschanged = loadVoices;
+  }
+
+  // iPad Safari 首次触控解锁音频与语音
+  function unlock() {
+    ensureCtx();
+    if (unlocked) return;
+    unlocked = true;
+    try {
+      if (ctx) {
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      }
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        const u = new SpeechSynthesisUtterance('');
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      }
+    } catch (_) {}
+  }
+
+  function speak(text, forceSlow) {
+    if (muted || !text) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      if (preferredVoice) u.voice = preferredVoice;
+      const isSlow = typeof forceSlow === 'boolean' ? forceSlow : slowSpeech;
+      u.rate = isSlow ? 0.72 : 0.95;
+      u.pitch = 1.03;
+      u.volume = 1.0;
+      window.speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function playTone(freq, duration, type = 'sine', gainVal = 0.14, slideTo = null, delay = 0) {
+    if (muted) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    if (slideTo) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(gainVal, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function playNoise(duration, gainVal = 0.12, filterFreq = 1200, delay = 0) {
+    if (muted) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const len = Math.floor(c.sampleRate * duration);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = c.createBufferSource();
+    src.buffer = buf;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(filterFreq, now);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(gainVal, now);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    src.start(now);
+  }
+
+  return {
+    unlock,
+    speak,
+    setMuted(m) {
+      muted = !!m;
+      if (muted && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    },
+    isMuted() { return muted; },
+    setSlow(s) { slowSpeech = !!s; },
+    isSlow() { return slowSpeech; },
+
+    // 清脆多连发脉冲枪声
+    shoot(gunLevel = 0) {
+      const base = 520 + gunLevel * 75;
+      playTone(base, 0.08, 'sawtooth', 0.11, 140, 0);
+      playNoise(0.06, 0.1, 1900, 0);
+      if (gunLevel >= 1) {
+        playTone(base * 1.15, 0.07, 'square', 0.08, 180, 0.055);
+      }
+      if (gunLevel >= 3) {
+        playTone(980, 0.14, 'triangle', 0.12, 260, 0.02);
+      }
+    },
+
+    // 爆头击碎装甲 + 爽快爆炸
+    hitCorrect(combo = 1) {
+      const pitchBoost = Math.min(combo * 55, 420);
+      playNoise(0.18, 0.18, 600, 0);
+      playTone(150, 0.2, 'sawtooth', 0.16, 45, 0);
+      playTone(520 + pitchBoost, 0.12, 'triangle', 0.15, 780 + pitchBoost, 0.03);
+      playTone(780 + pitchBoost, 0.16, 'sine', 0.14, 1080 + pitchBoost, 0.09);
+    },
+
+    // 护甲弹开（打错词）
+    hitWrong() {
+      playTone(220, 0.16, 'sawtooth', 0.12, 110, 0);
+      playTone(165, 0.22, 'square', 0.1, 95, 0.08);
+    },
+
+    // 金币磁吸连响
+    coin(idx = 0) {
+      const f = 920 + (idx % 8) * 95;
+      playTone(f, 0.09, 'sine', 0.09, f * 1.25, 0);
+    },
+
+    // 玩家受击
+    hurt() {
+      playNoise(0.16, 0.18, 420, 0);
+      playTone(180, 0.22, 'sawtooth', 0.16, 65, 0);
+    },
+
+    // 按键点击
+    tap() {
+      playTone(640, 0.05, 'triangle', 0.08, 860, 0);
+    },
+
+    // 保险箱密码按键音
+    tileSnap(step = 0) {
+      const f = 480 + step * 55;
+      playTone(f, 0.08, 'triangle', 0.12, f * 1.12, 0);
+    },
+
+    // 超载 FEVER 激活
+    fever() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => {
+        playTone(f, 0.2, 'triangle', 0.13, f * 1.05, i * 0.055);
+      });
+    },
+
+    // 保险箱扫描嘀嘀声
+    scanBeep(step = 0) {
+      playTone(720 + step * 110, 0.07, 'sine', 0.11, null, 0);
+    },
+
+    // 摸大红！传奇史诗级出货音效
+    redLootFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((f, i) => {
+        playTone(f, 0.42, 'triangle', 0.16, null, i * 0.075);
+        playTone(f * 0.5, 0.45, 'sine', 0.1, null, i * 0.075);
+      });
+      playNoise(0.3, 0.12, 2400, 0.35);
+    },
+
+    // 直升机撤离倒计时与胜利
+    extractTick(last = false) {
+      playTone(last ? 1046 : 660, last ? 0.25 : 0.09, 'sine', 0.13);
+    },
+
+    extractSuccess() {
+      const chord = [523.25, 659.25, 783.99, 1046.5];
+      chord.forEach((f, i) => playTone(f, 0.5, 'triangle', 0.15, null, i * 0.09));
+      playTone(1318.5, 0.7, 'sine', 0.14, null, 0.38);
+    },
+
+    upgradeBuy() {
+      [440, 587, 880, 1174].forEach((f, i) => playTone(f, 0.16, 'triangle', 0.13, null, i * 0.05));
+    }
+  };
+})();
+
+</script>
+<script>
+(function () {
+  'use strict';
+
+  const DATA = window.DELTA_DATA;
+  const AUDIO = window.DELTA_AUDIO;
+  const STORAGE_KEY = 'delta_word_ops_v2';
+
+  // ========== PERSISTENT SAVE ==========
+  function defaultSave() {
+    return {
+      bank: 0,
+      upgrades: { gun: 0, shield: 0, magnet: 0, scanner: 0 },
+      unlockedOps: ['wolf'],
+      currentOp: 'wolf',
+      relics: {},
+      mastery: {},
+      wrongIds: [],
+      selectedUnit: 1,
+      selectedMode: 'normal',
+      raidsCompleted: 0
+    };
+  }
+
+  function loadSave() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultSave();
+      const parsed = JSON.parse(raw);
+      const base = defaultSave();
+      return {
+        ...base,
+        ...parsed,
+        upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
+        relics: { ...(parsed.relics || {}) },
+        mastery: { ...(parsed.mastery || {}) },
+        unlockedOps: Array.isArray(parsed.unlockedOps) ? parsed.unlockedOps : ['wolf'],
+        wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
+      };
+    } catch (_) {
+      return defaultSave();
+    }
+  }
+
+  let save = loadSave();
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(save)); } catch (_) {}
+  }
+
+  // ========== HELPERS ==========
+  const $ = id => document.getElementById(id);
+  function fmtNum(n) { return Math.round(n).toLocaleString('en-US'); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getOperator() {
+    return DATA.operators.find(o => o.id === save.currentOp) || DATA.operators[0];
+  }
+
+  function getUnitMeta(unitKey) {
+    if (unitKey === 'all') {
+      return {
+        id: 'all', name: '全册 124 词 · 烽火大乱斗', shortName: '全册突袭', zone: '全区联合作战', icon: '🌍',
+        theme: { bg1: '#0b1324', bg2: '#162542', grid: 'rgba(56,189,248,0.09)', accent: '#38bdf8', propColor: '#263859', floor: '#101c33' }
+      };
+    }
+    if (unitKey === 'wrong') {
+      return {
+        id: 'wrong', name: '错题复仇战 · 重点清剿', shortName: '错题复仇', zone: '高危复仇区', icon: '🎯',
+        theme: { bg1: '#1d0d14', bg2: '#331420', grid: 'rgba(244,63,94,0.1)', accent: '#fb7185', propColor: '#4c1d2e', floor: '#261019' }
+      };
+    }
+    return DATA.units.find(u => u.id === Number(unitKey)) || DATA.units[0];
+  }
+
+  function getUnitWords(unitKey) {
+    if (unitKey === 'all') return DATA.words.slice();
+    if (unitKey === 'wrong') {
+      const list = DATA.words.filter(w => save.wrongIds.includes(w.id));
+      return list.length >= 4 ? list : DATA.words.slice();
+    }
+    return DATA.words.filter(w => w.unit === Number(unitKey));
+  }
+
+  function canAffordAnyUpgrade() {
+    for (const u of DATA.upgrades) {
+      const lv = save.upgrades[u.id] || 0;
+      if (lv < u.maxLevel && save.bank >= u.costs[lv]) return true;
+    }
+    for (const op of DATA.operators) {
+      if (!save.unlockedOps.includes(op.id) && save.bank >= op.cost) return true;
+    }
+    return false;
+  }
+
+  // ========== GAME STATE ==========
+  const canvas = $('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  let W = 900, H = 520, DPR = 1;
+
+  const game = {
+    phase: 'lobby', // lobby | combat | safe | safe_modal | extract | ended
+    unitKey: save.selectedUnit,
+    mode: save.selectedMode, // normal | blind | spell
+    waveTotal: 6,
+    waveIndex: 0,
+    raidWords: [],
+    currentWord: null,
+    blindRevealed: false,
+    raidValue: 0,
+    securedValue: 0,
+    pulledRelic: null,
+    lootBag: [],
+    combo: 0,
+    maxCombo: 0,
+    correctHits: 0,
+    totalShots: 0,
+    wordResults: [], // { word, missed }
+    shields: 4,
+    maxShields: 4,
+    invulnTimer: 0,
+    graceTimer: 0,
+    hitStopTimer: 0,
+    shakePower: 0,
+    radarAngle: 0,
+    time: 0,
+    ambient: [],
+
+    player: {
+      x: 150, y: 360, vx: 0, vy: 0, angle: 0,
+      targetX: null, targetY: null,
+      autoMoveTo: null, // 'safe' | 'extract' | null
+      recoil: 0,
+      dashTrail: []
+    },
+
+    enemies: [],
+    bullets: [],
+    enemyBullets: [],
+    lasers: [],
+    coins: [],
+    particles: [],
+    shockwaves: [],
+    floatTexts: [],
+
+    safeBox: { active: false, x: 450, y: 260, dropY: -100, landed: false, pulse: 0 },
+    heli: { active: false, x: 760, y: 100, curY: -120, rotor: 0, progress: 0, extracting: false, lastTick: 3 }
+  };
+
+  // ========== TOAST ==========
+  let toastTimer = null;
+  function showToast(text, style = '') {
+    const el = $('arenaToast');
+    el.textContent = text;
+    el.className = 'arena-toast show' + (style ? ' ' + style : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.classList.remove('show'); }, 1800);
+  }
+
+  // ========== HUD UPDATES ==========
+  function updateTopHUD() {
+    const op = getOperator();
+    const gunMeta = DATA.upgrades[0];
+    const gunLv = save.upgrades.gun || 0;
+    const unitMeta = getUnitMeta(save.selectedUnit);
+
+    $('hudOpIcon').textContent = op.icon;
+    $('hudOpName').textContent = op.name;
+    $('hudGunName').textContent = gunMeta.names[gunLv];
+    $('hudZoneIcon').textContent = unitMeta.icon;
+    $('hudZoneName').textContent = unitMeta.shortName + ' ' + unitMeta.zone;
+    $('hudBank').textContent = fmtNum(save.bank);
+    $('armoryDot').style.display = canAffordAnyUpgrade() ? 'block' : 'none';
+  }
+
+  function updateCombatHUD() {
+    const isFever = game.combo >= 3;
+    $('targetHud').classList.toggle('fever', isFever);
+    $('arenaWrap').classList.toggle('fever-glow', isFever);
+
+    // Wave dots
+    let dotsHtml = '';
+    for (let i = 0; i < game.waveTotal; i++) {
+      const cls = i < game.waveIndex ? 'done' : (i === game.waveIndex && game.phase === 'combat' ? 'current' : '');
+      dotsHtml += `<span class="wave-dot ${cls}"></span>`;
+    }
+    dotsHtml += `<span class="wave-dot ${game.pulledRelic ? 'done' : (game.phase === 'safe' || game.phase === 'safe_modal' ? 'current' : '')}" title="大红保险箱"></span>`;
+    $('hudWaveDots').innerHTML = dotsHtml;
+
+    // Mission tag & main clue
+    const tagEl = $('hudMissionTag');
+    const txtEl = $('hudTargetText');
+    const hintWrap = $('hudHintWrap');
+    hintWrap.innerHTML = '';
+
+    if (game.phase === 'combat' && game.currentWord) {
+      const w = game.currentWord;
+      const op = getOperator();
+      if (game.mode === 'blind' && !game.blindRevealed) {
+        tagEl.className = 'mission-tag blind';
+        tagEl.textContent = '🎧 盲听特工 (+50%币)';
+        txtEl.innerHTML = `<span>🔊 听英文发音，击爆对应词牌怪！</span>`;
+        const hintBtn = document.createElement('button');
+        hintBtn.className = 'target-hint-pill';
+        hintBtn.textContent = '💡 看中文提示';
+        hintBtn.onclick = () => {
+          AUDIO.tap();
+          game.blindRevealed = true;
+          updateCombatHUD();
+        };
+        hintWrap.appendChild(hintBtn);
+      } else {
+        tagEl.className = 'mission-tag';
+        tagEl.textContent = game.mode === 'spell' ? '🔤 拼写拆弹 (+80%币)' : '🎯 锁定目标 · 直接点击击爆';
+        txtEl.innerHTML = `<span>${w.emoji}</span><span>${w.shortCn}</span><span style="font-size:13px;color:#94a3b8;font-weight:600;">(${w.pos})</span>`;
+      }
+      if (op.stats.letterHint) {
+        const firstCh = w.en[0].toUpperCase();
+        const badge = document.createElement('span');
+        badge.className = 'target-hint-pill';
+        badge.textContent = `👁️ 骇爪侦察: ${firstCh}___`;
+        hintWrap.appendChild(badge);
+      }
+    } else if (game.phase === 'safe' || game.phase === 'safe_modal') {
+      tagEl.className = 'mission-tag safe';
+      tagEl.textContent = '🔐 绝密空投';
+      txtEl.innerHTML = `<span>💎 绝密保险箱已空降！点击保险箱拼词摸大红！</span>`;
+    } else if (game.phase === 'extract') {
+      tagEl.className = 'mission-tag extract';
+      tagEl.textContent = '🚁 烽火撤离';
+      txtEl.innerHTML = `<span>🚁 点击右上角直升机，带出全部战利品撤离！</span>`;
+    } else if (game.phase === 'ended') {
+      tagEl.className = 'mission-tag extract';
+      tagEl.textContent = '🏁 本局战报';
+      txtEl.innerHTML = `<span>🎉 行动结算完成！可前往军械库升级装备或再来一局！</span>`;
+    } else {
+      tagEl.className = 'mission-tag';
+      tagEl.textContent = '🚀 准备空降';
+      txtEl.innerHTML = `<span>选择战区并点击「空降开火」开始搜打撤！</span>`;
+    }
+
+    // Combo
+    const comboEl = $('hudCombo');
+    if (isFever) {
+      comboEl.className = 'combo-pill hot';
+      comboEl.textContent = `⚡ ${game.combo}连击 超载×2`;
+    } else if (game.combo >= 2) {
+      comboEl.className = 'combo-pill hot';
+      comboEl.textContent = `🔥 ${game.combo}连击 ×1.5`;
+    } else {
+      comboEl.className = 'combo-pill';
+      comboEl.textContent = `🔥 ${game.combo}连击`;
+    }
+
+    // Value & shields
+    $('hudRaidValue').textContent = fmtNum(game.raidValue);
+    let sh = '';
+    for (let i = 0; i < game.maxShields; i++) {
+      sh += i < game.shields ? '🛡️' : '▫️';
+    }
+    $('hudShields').textContent = sh;
+
+    // Loot bag bottom strip
+    const bagBar = $('lootBagBar');
+    const tipEl = document.querySelector('.touch-tip');
+    if (game.lootBag.length === 0) {
+      bagBar.innerHTML = `<span style="color:#94a3b8;font-weight:700;">🎒 本局背包：</span><span>击爆目标词牌怪掉落战利品，满 ${game.waveTotal} 词空投绝密保险箱！</span>`;
+      if (tipEl) tipEl.style.display = '';
+    } else {
+      const chips = game.lootBag.slice(-8).reverse().map(item =>
+        `<span class="loot-chip tier-${item.tier}">${item.name}${item.secured ? ' 🔒' : ''}</span>`
+      ).join('');
+      bagBar.innerHTML = `<span style="color:#94a3b8;font-weight:700;white-space:nowrap;">🎒 战利品(${game.lootBag.length})：</span>${chips}`;
+      if (tipEl) tipEl.style.display = 'none';
+    }
+
+    // Floating arena quick CTA
+    const cta = $('arenaActionBtn');
+    if (game.phase === 'safe') {
+      cta.className = 'arena-action-btn show';
+      cta.textContent = '🔐 点击破译绝密保险箱 · 摸大红！';
+    } else if (game.phase === 'extract') {
+      cta.className = 'arena-action-btn extract-style show';
+      cta.textContent = game.heli.extracting ? '🚁 正在登机撤离中...' : '🚁 冲刺登机 · 带出战利品撤离！';
+    } else {
+      cta.className = 'arena-action-btn';
+    }
+  }
+
+  // ========== RESIZE CANVAS ==========
+  function resizeCanvas() {
+    const wrap = $('arenaWrap');
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width < 10 || rect.height < 10) return;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.floor(rect.width);
+    H = Math.floor(rect.height);
+    canvas.width = Math.floor(W * DPR);
+    canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    // Clamp entities inside resized arena
+    game.player.x = clamp(game.player.x, 48, W - 48);
+    game.player.y = clamp(game.player.y, 48, H - 48);
+    game.heli.x = W - Math.max(88, W * 0.12);
+    game.heli.y = Math.max(76, H * 0.19);
+    game.safeBox.x = W * 0.5;
+    game.safeBox.y = H * 0.48;
+    for (const e of game.enemies) {
+      e.x = clamp(e.x, 90, W - 90);
+      e.y = clamp(e.y, 70, H - 70);
+    }
+  }
+
+  new ResizeObserver(resizeCanvas).observe($('arenaWrap'));
+
+  // ========== START RAID ==========
+  function startRaid() {
+    AUDIO.unlock();
+    AUDIO.tap();
+    hideAllOverlays();
+    resizeCanvas();
+
+    const op = getOperator();
+    const shieldLv = save.upgrades.shield || 0;
+    game.unitKey = save.selectedUnit;
+    game.mode = save.selectedMode;
+    game.waveTotal = game.mode === 'spell' ? 5 : 6;
+    game.waveIndex = 0;
+    game.raidValue = 0;
+    game.securedValue = 0;
+    game.pulledRelic = null;
+    game.lootBag = [];
+    game.combo = 0;
+    game.maxCombo = 0;
+    game.correctHits = 0;
+    game.totalShots = 0;
+    game.wordResults = [];
+    game.maxShields = 4 + shieldLv + op.stats.shieldBonus;
+    game.shields = game.maxShields;
+    game.invulnTimer = 0;
+    game.hitStopTimer = 0;
+    game.shakePower = 0;
+
+    game.bullets = [];
+    game.enemyBullets = [];
+    game.lasers = [];
+    game.coins = [];
+    game.particles = [];
+    game.shockwaves = [];
+    game.floatTexts = [];
+    game.enemies = [];
+
+    game.player.x = clamp(W * 0.16, 65, W - 65);
+    game.player.y = clamp(H * 0.74, 70, H - 70);
+    game.player.vx = 0;
+    game.player.vy = 0;
+    game.player.targetX = null;
+    game.player.targetY = null;
+    game.player.autoMoveTo = null;
+    game.player.dashTrail = [];
+
+    game.safeBox = { active: false, x: W * 0.5, y: H * 0.48, dropY: -90, landed: false, pulse: 0 };
+    game.heli = {
+      active: false,
+      x: W - Math.max(88, W * 0.12),
+      y: Math.max(76, H * 0.19),
+      curY: -120,
+      rotor: 0,
+      progress: 0,
+      extracting: false,
+      lastTick: 3
+    };
+
+    // Init ambient particles
+    game.ambient = [];
+    for (let i = 0; i < 24; i++) {
+      game.ambient.push({
+        x: rand(0, W),
+        y: rand(0, H),
+        vx: rand(-14, 14),
+        vy: rand(10, 28),
+        r: rand(1.5, 3.6),
+        a: rand(0.2, 0.65)
+      });
+    }
+
+    // Pick raid words (prioritize low-mastery & wrong words!)
+    const pool = getUnitWords(game.unitKey);
+    const weighted = pool.slice().sort((a, b) => {
+      const aw = (save.wrongIds.includes(a.id) ? -3 : 0) + (save.mastery[a.id] || 0) + Math.random() * 2.2;
+      const bw = (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2.2;
+      return aw - bw;
+    });
+    game.raidWords = weighted.slice(0, Math.min(game.waveTotal, weighted.length));
+    while (game.raidWords.length < game.waveTotal) {
+      game.raidWords.push(pool[randInt(0, pool.length - 1)]);
+    }
+
+    game.phase = 'combat';
+    updateTopHUD();
+    spawnWave();
+  }
+
+  function spawnWave() {
+    if (game.waveIndex >= game.raidWords.length) {
+      triggerSafeDrop();
+      return;
+    }
+
+    const target = game.raidWords[game.waveIndex];
+    game.currentWord = target;
+    game.blindRevealed = false;
+    game.graceTimer = 3.8; // Generous reading/listening grace period for 4th graders!
+    game.enemyBullets = [];
+
+    // Speak target word clearly
+    setTimeout(() => {
+      if (game.phase === 'combat' && game.currentWord === target) {
+        AUDIO.speak(target.en);
+      }
+    }, 120);
+
+    // If full spelling mode, open tactile spell bomb directly!
+    if (game.mode === 'spell') {
+      game.enemies = [];
+      updateCombatHUD();
+      openSpellChallenge(target, false);
+      return;
+    }
+
+    // Build 4 distinct enemies (1 target + 3 distractors from same unit first, fallback all)
+    const unitPool = getUnitWords(game.unitKey).filter(w => w.id !== target.id);
+    const allPool = DATA.words.filter(w => w.id !== target.id);
+    const source = unitPool.length >= 3 ? unitPool : allPool;
+    const distractors = shuffle(source).slice(0, 3);
+    const waveCandidates = shuffle([target, ...distractors]);
+
+    // Place in 4 well-separated quadrants away from player
+    const slots = [
+      { x: W * 0.30, y: H * 0.28 },
+      { x: W * 0.72, y: H * 0.27 },
+      { x: W * 0.48, y: H * 0.52 },
+      { x: W * 0.76, y: H * 0.70 }
+    ];
+    const shuffledSlots = shuffle(slots);
+
+    game.enemies = waveCandidates.map((w, idx) => {
+      const s = shuffledSlots[idx];
+      const padX = Math.max(96, Math.min(130, w.en.length * 6.5 + 34));
+      return {
+        word: w,
+        isTarget: w.id === target.id,
+        x: clamp(s.x + rand(-25, 25), padX, W - padX),
+        y: clamp(s.y + rand(-20, 20), 74, H - 74),
+        vx: rand(-34, 34) || 24,
+        vy: rand(-26, 26) || 18,
+        r: 26,
+        padX,
+        fireCooldown: rand(3.2, 5.2),
+        telegraph: 0,
+        wrongFlash: 0,
+        revealCnTimer: 0,
+        bobPhase: rand(0, Math.PI * 2)
+      };
+    });
+
+    updateCombatHUD();
+  }
+
+  // ========== SHOOTING & COMBAT ==========
+  function fireAtEnemy(enemy) {
+    if (game.phase !== 'combat' || !enemy) return;
+    const gunLv = save.upgrades.gun || 0;
+    const px = game.player.x;
+    const py = game.player.y;
+    const ang = Math.atan2(enemy.y - py, enemy.x - px);
+    game.player.angle = ang;
+    game.player.recoil = 10;
+    game.totalShots++;
+
+    AUDIO.shoot(gunLv);
+
+    // Visual laser beam(s) + high-speed tracer bullets
+    const isFever = game.combo >= 3;
+    const beamColor = isFever ? '#fbbf24' : (gunLv >= 3 ? '#38bdf8' : '#34d399');
+    const shots = 1 + Math.min(gunLv, 3) + (isFever ? 1 : 0);
+
+    for (let i = 0; i < shots; i++) {
+      const spread = (i - (shots - 1) / 2) * 0.09;
+      const sx = px + Math.cos(ang + spread) * 24;
+      const sy = py + Math.sin(ang + spread) * 24;
+      game.lasers.push({
+        x1: sx, y1: sy,
+        x2: enemy.x + rand(-10, 10),
+        y2: enemy.y + rand(-10, 10),
+        color: beamColor,
+        width: 2.5 + gunLv * 0.8 + (isFever ? 1.5 : 0),
+        life: 0.16,
+        maxLife: 0.16
+      });
+    }
+
+    // Muzzle sparks
+    spawnParticles(px + Math.cos(ang) * 24, py + Math.sin(ang) * 24, beamColor, 8, 180);
+
+    if (enemy.isTarget) {
+      handleCorrectKill(enemy);
+    } else {
+      handleWrongHit(enemy);
+    }
+  }
+
+  function handleCorrectKill(enemy) {
+    const w = enemy.word;
+    const op = getOperator();
+    const gunLv = save.upgrades.gun || 0;
+    const scannerLv = save.upgrades.scanner || 0;
+    const magnetLv = save.upgrades.magnet || 0;
+
+    game.correctHits++;
+    game.combo++;
+    if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+
+    // Update mastery & clear from wrongIds
+    save.mastery[w.id] = Math.min(3, (save.mastery[w.id] || 0) + 1);
+    const wIdx = save.wrongIds.indexOf(w.id);
+    if (wIdx !== -1) save.wrongIds.splice(wIdx, 1);
+    game.wordResults.push({ word: w, missed: false });
+
+    // Bee operator 3-combo heal
+    if (op.stats.healOnCombo && game.combo % 3 === 0 && game.shields < game.maxShields) {
+      game.shields++;
+      addFloatText(game.player.x, game.player.y - 34, '🩺 蜂医激素 +1护盾', '#34d399', 18);
+    }
+
+    // Fever activation fanfare
+    if (game.combo === 3) {
+      AUDIO.fever();
+      showToast('⚡ 3连击超载暴走！双倍激光 + 收益 ×2！', 'green');
+    }
+
+    // Hit-stop, screen shake & shockwave that clears enemy bullets!
+    AUDIO.hitCorrect(game.combo);
+    game.hitStopTimer = 0.045;
+    game.shakePower = 11 + gunLv * 2;
+    game.enemyBullets = []; // Shockwave clears all hostile bullets — ultra satisfying!
+
+    // Roll loot drop tier (no color cheating beforehand!)
+    const roll = Math.random() + scannerLv * 0.08 + (game.combo >= 3 ? 0.14 : 0);
+    let tierObj = DATA.lootTiers[0];
+    if (roll > 0.92) tierObj = DATA.lootTiers[3]; // Gold!
+    else if (roll > 0.66) tierObj = DATA.lootTiers[2]; // Purple
+    else if (roll > 0.34) tierObj = DATA.lootTiers[1]; // Blue
+
+    const modeMult = game.mode === 'blind' ? 1.5 : (game.mode === 'spell' ? 1.8 : 1.0);
+    const comboMult = game.combo >= 3 ? 2.0 : (game.combo >= 2 ? 1.5 : 1.0);
+    const scannerMult = 1 + scannerLv * 0.28;
+    const magnetBonus = magnetLv >= 4 ? (magnetLv === 5 ? 1.4 : 1.2) : 1.0;
+    const totalMult = modeMult * comboMult * scannerMult * magnetBonus * op.stats.coinMult;
+
+    const lootVal = Math.round(rand(tierObj.minVal, tierObj.maxVal) * totalMult / 500) * 500;
+    const lootName = tierObj.items[randInt(0, tierObj.items.length - 1)];
+
+    game.lootBag.push({ name: lootName, tier: tierObj.tier, value: lootVal, secured: false });
+
+    // Explosion particles & shockwave
+    game.shockwaves.push({ x: enemy.x, y: enemy.y, r: 12, maxR: 130 + gunLv * 24, color: tierObj.color, life: 0.38, maxLife: 0.38 });
+    spawnParticles(enemy.x, enemy.y, tierObj.color, 28, 290);
+    spawnParticles(enemy.x, enemy.y, '#ffffff', 10, 210);
+
+    addFloatText(enemy.x, enemy.y - 24, `💥 ${w.en} · ${tierObj.label}!`, tierObj.color, 20);
+    addFloatText(enemy.x, enemy.y + 4, `${lootName} +${fmtNum(lootVal)}`, '#fde68a', 17);
+
+    // Spawn magnet-flying Hafu Coins!
+    const coinCount = 7 + Math.min(game.combo, 5);
+    const valPerCoin = Math.round(lootVal / coinCount);
+    let remainder = lootVal - valPerCoin * coinCount;
+    for (let i = 0; i < coinCount; i++) {
+      const a = rand(0, Math.PI * 2);
+      const spd = rand(90, 220);
+      game.coins.push({
+        x: enemy.x,
+        y: enemy.y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        val: valPerCoin + (i === 0 ? remainder : 0),
+        color: tierObj.tier === 'gold' ? '#fbbf24' : '#fde047',
+        age: 0,
+        idx: i
+      });
+    }
+
+    // Clear all enemies of this wave and advance smoothly
+    game.enemies = [];
+    game.waveIndex++;
+    persist();
+    updateCombatHUD();
+
+    setTimeout(() => {
+      if (game.phase === 'combat') spawnWave();
+    }, 620);
+  }
+
+  function handleWrongHit(enemy) {
+    AUDIO.hitWrong();
+    game.combo = 0;
+    game.shakePower = 8;
+    enemy.wrongFlash = 0.55;
+    enemy.revealCnTimer = 2.2; // Show what this wrong word actually means!
+    spawnParticles(enemy.x, enemy.y, '#f43f5e', 14, 170);
+    addFloatText(enemy.x, enemy.y - 76, `❌ ${enemy.word.en} = ${enemy.word.shortCn}`, '#fda4af', 16);
+
+    // Record target word as missed for错题本
+    if (game.currentWord) {
+      if (!save.wrongIds.includes(game.currentWord.id)) {
+        save.wrongIds.push(game.currentWord.id);
+      }
+      if (!game.wordResults.some(r => r.word.id === game.currentWord.id)) {
+        game.wordResults.push({ word: game.currentWord, missed: true });
+      }
+      // Replay correct pronunciation to help student lock on
+      setTimeout(() => AUDIO.speak(game.currentWord.en), 220);
+    }
+
+    damagePlayer('护甲反弹 -1盾');
+    persist();
+    updateCombatHUD();
+  }
+
+  function damagePlayer(label = '护盾 -1') {
+    if (game.invulnTimer > 0) return;
+    game.shields = Math.max(0, game.shields - 1);
+    game.invulnTimer = 1.5;
+    game.shakePower = 10;
+    AUDIO.hurt();
+    addFloatText(game.player.x, game.player.y - 36, `🛡️ ${label}`, '#fb7185', 18);
+    updateCombatHUD();
+
+    if (game.shields <= 0) {
+      finishRaid(false);
+    }
+  }
+
+  // ========== ACT 2: SAFE DROP & SPELLING / RED RELIC REVEAL ==========
+  function triggerSafeDrop() {
+    game.phase = 'safe';
+    game.enemies = [];
+    game.enemyBullets = [];
+    game.safeBox = {
+      active: true,
+      x: W * 0.5,
+      y: H * 0.48,
+      dropY: -90,
+      landed: false,
+      pulse: 0
+    };
+    showToast('🔐 绝密保险箱空降！点击保险箱拼词摸大红！', 'red');
+    AUDIO.scanBeep(2);
+    updateCombatHUD();
+  }
+
+  function openSafeCracker() {
+    if (game.phase !== 'safe') return;
+    game.phase = 'safe_modal';
+    game.player.autoMoveTo = null;
+    // Pick a rewarding word from this raid to crack the vault!
+    const safeWord = game.raidWords[randInt(0, game.raidWords.length - 1)] || DATA.words[0];
+    openSpellChallenge(safeWord, true);
+  }
+
+  // Build tactile touch-tile puzzle (handles single words AND multi-word phrases cleanly!)
+  function openSpellChallenge(word, isRedSafe) {
+    const overlay = $('overlaySafe');
+    const titleEl = $('safeModalTitle');
+    const bodyEl = $('safeModalBody');
+    const footEl = $('safeModalFoot');
+    const hintBtn = $('btnSafeHint');
+
+    overlay.classList.add('show');
+    footEl.style.display = 'none';
+    hintBtn.style.display = 'inline-flex';
+    titleEl.textContent = isRedSafe
+      ? '🔐 绝密保险箱 · 拼词破译摸大红！'
+      : `🔤 拼写拆弹 (${game.waveIndex + 1}/${game.waveTotal})`;
+
+    const isPhrase = word.en.includes(' ');
+    let tokens = [];
+    let distractors = [];
+
+    if (isPhrase) {
+      tokens = word.en.split(' ');
+      const extraWords = ['the', 'of', 'in', 'on', 'go', 'do', 'to', 'for', 'my', 'big', 'red', 'many']
+        .filter(x => !tokens.includes(x));
+      distractors = shuffle(extraWords).slice(0, 2);
+    } else {
+      tokens = word.en.split('');
+      const alphabet = 'aeiourstlncdmphgbkfwvy';
+      while (distractors.length < 2) {
+        const ch = alphabet[randInt(0, alphabet.length - 1)];
+        if (!tokens.includes(ch) && !distractors.includes(ch)) distractors.push(ch);
+      }
+    }
+
+    const bank = shuffle([
+      ...tokens.map((t, i) => ({ id: 't_' + i, text: t })),
+      ...distractors.map((t, i) => ({ id: 'd_' + i, text: t }))
+    ]);
+    const picked = []; // array of bank indices
+
+    function renderPuzzle(shakeWrong = false) {
+      let slotsHtml = '';
+      for (let i = 0; i < tokens.length; i++) {
+        const bIdx = picked[i];
+        const filled = bIdx !== undefined;
+        const val = filled ? bank[bIdx].text : '';
+        slotsHtml += `<button class="code-slot ${filled ? 'filled' : ''} ${shakeWrong ? 'wrong-shake' : ''}" data-slot="${i}">${val}</button>`;
+      }
+
+      let tilesHtml = '';
+      bank.forEach((item, idx) => {
+        const used = picked.includes(idx);
+        tilesHtml += `<button class="letter-tile ${used ? 'used' : ''}" data-tile="${idx}" ${used ? 'disabled' : ''}>${item.text}</button>`;
+      });
+
+      bodyEl.innerHTML = `
+        <div class="safe-panel">
+          <div style="font-size:13px;color:#fda4af;font-weight:800;margin-bottom:6px;">
+            ${isRedSafe ? '输入正确英文密码解锁传奇大红，立即锁入 3×3 安全箱！' : '按顺序点击下方方块，拼出正确英文词引爆目标！'}
+          </div>
+          <div class="safe-clue">
+            <button class="speak-big-btn" id="btnSafeSpeak" style="width:48px;height:48px;font-size:20px;">🔊</button>
+            <div style="text-align:left;">
+              <div class="safe-cn">${word.emoji} ${word.shortCn}</div>
+              <div style="font-size:13px;color:#38bdf8;">${word.ipa} · ${word.pos}</div>
+            </div>
+          </div>
+          <div class="safe-slots">${slotsHtml}</div>
+          <div class="tile-bank">${tilesHtml}</div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:6px;">
+            <button class="btn-ghost" id="btnSafeBack">⌫ 退格</button>
+            <button class="btn-ghost" id="btnSafeClear">↺ 清空重拼</button>
+          </div>
+        </div>
+      `;
+
+      $('btnSafeSpeak').onclick = () => { AUDIO.unlock(); AUDIO.speak(word.en); };
+      $('btnSafeBack').onclick = () => {
+        if (picked.length > 0) { AUDIO.tap(); picked.pop(); renderPuzzle(); }
+      };
+      $('btnSafeClear').onclick = () => {
+        AUDIO.tap(); picked.length = 0; renderPuzzle();
+      };
+
+      bodyEl.querySelectorAll('.code-slot').forEach(el => {
+        el.onclick = () => {
+          const sIdx = Number(el.dataset.slot);
+          if (sIdx < picked.length) {
+            AUDIO.tap();
+            picked.splice(sIdx, 1);
+            renderPuzzle();
+          }
+        };
+      });
+
+      bodyEl.querySelectorAll('.letter-tile').forEach(el => {
+        el.onclick = () => {
+          const bIdx = Number(el.dataset.tile);
+          if (picked.includes(bIdx) || picked.length >= tokens.length) return;
+          picked.push(bIdx);
+          AUDIO.tileSnap(picked.length);
+          renderPuzzle();
+
+          if (picked.length === tokens.length) {
+            const attempt = picked.map(i => bank[i].text).join(isPhrase ? ' ' : '');
+            if (attempt.toLowerCase() === word.en.toLowerCase()) {
+              onSolved();
+            } else {
+              AUDIO.hitWrong();
+              AUDIO.speak(word.en);
+              renderPuzzle(true);
+              setTimeout(() => {
+                picked.length = 0;
+                renderPuzzle(false);
+              }, 520);
+            }
+          }
+        };
+      });
+    }
+
+    hintBtn.onclick = () => {
+      AUDIO.tap();
+      // Auto-fill next correct token!
+      const nextPos = picked.length;
+      if (nextPos >= tokens.length) return;
+      // Remove any wrong prefix first
+      for (let i = 0; i < picked.length; i++) {
+        if (bank[picked[i]].text.toLowerCase() !== tokens[i].toLowerCase()) {
+          picked.splice(i);
+          break;
+        }
+      }
+      const pos = picked.length;
+      if (pos >= tokens.length) return;
+      const wanted = tokens[pos];
+      const matchIdx = bank.findIndex((item, idx) => !picked.includes(idx) && item.text.toLowerCase() === wanted.toLowerCase());
+      if (matchIdx !== -1) {
+        picked.push(matchIdx);
+        AUDIO.tileSnap(picked.length);
+        renderPuzzle();
+        if (picked.length === tokens.length) onSolved();
+      }
+    };
+
+    function onSolved() {
+      hintBtn.style.display = 'none';
+      save.mastery[word.id] = Math.min(3, (save.mastery[word.id] || 0) + 1);
+      const wi = save.wrongIds.indexOf(word.id);
+      if (wi !== -1) save.wrongIds.splice(wi, 1);
+      AUDIO.speak(word.en);
+
+      if (isRedSafe) {
+        runRedRelicReveal();
+      } else {
+        // Spelling-mode wave victory!
+        AUDIO.hitCorrect(game.combo + 2);
+        game.combo++;
+        if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+        game.correctHits++;
+        game.totalShots++;
+        game.wordResults.push({ word, missed: false });
+
+        const scannerLv = save.upgrades.scanner || 0;
+        const op = getOperator();
+        const val = Math.round(rand(42000, 68000) * (1 + scannerLv * 0.25) * op.stats.coinMult * (game.combo >= 3 ? 1.5 : 1) / 500) * 500;
+        game.raidValue += val;
+        game.lootBag.push({ name: `🔤 ${word.en}`, tier: 'gold', value: val, secured: false });
+
+        overlay.classList.remove('show');
+        game.shakePower = 12;
+        game.shockwaves.push({ x: W * 0.5, y: H * 0.45, r: 16, maxR: 220, color: '#fbbf24', life: 0.45, maxLife: 0.45 });
+        spawnParticles(W * 0.5, H * 0.45, '#fbbf24', 36, 300);
+        addFloatText(W * 0.5, H * 0.42, `💥 拆弹成功 ${word.en} +${fmtNum(val)}`, '#fde68a', 22);
+        game.waveIndex++;
+        persist();
+        updateCombatHUD();
+        setTimeout(() => {
+          if (game.phase === 'combat') spawnWave();
+        }, 700);
+      }
+    }
+
+    AUDIO.speak(word.en);
+    renderPuzzle();
+  }
+
+  function runRedRelicReveal() {
+    const titleEl = $('safeModalTitle');
+    const bodyEl = $('safeModalBody');
+    const footEl = $('safeModalFoot');
+
+    titleEl.textContent = '🔍 绝密大红鉴定中...';
+    bodyEl.innerHTML = `
+      <div class="red-reveal-box">
+        <div class="scan-spinner"></div>
+        <div style="font-size:20px;font-weight:900;color:#fda4af;">正在扫描保险箱高价值信号...</div>
+        <div style="font-size:13px;color:#94a3b8;margin-top:6px;">超高能大红反应！请准备接收！</div>
+      </div>
+    `;
+
+    [0, 1, 2, 3].forEach(i => setTimeout(() => AUDIO.scanBeep(i), i * 170));
+
+    setTimeout(() => {
+      // Weighted selection: higher scanner/combo unlocks rarer high-value relics (like 非洲之心)!
+      const scannerLv = save.upgrades.scanner || 0;
+      const op = getOperator();
+      const luck = Math.random() + scannerLv * 0.09 + op.stats.redBonus + (game.maxCombo >= 4 ? 0.12 : 0);
+
+      let relic;
+      const sorted = DATA.redRelics.slice().sort((a, b) => a.value - b.value);
+      if (luck > 1.08) {
+        relic = DATA.redRelics[0]; // 非洲之心 1,314,000!
+      } else if (luck > 0.85) {
+        const topPool = sorted.slice(-4);
+        relic = topPool[randInt(0, topPool.length - 1)];
+      } else {
+        // Favor uncollected relics for extra joy!
+        const uncollected = DATA.redRelics.filter(r => !save.relics[r.id]);
+        const pool = uncollected.length > 0 && Math.random() < 0.72 ? uncollected : DATA.redRelics;
+        relic = pool[randInt(0, pool.length - 1)];
+      }
+
+      const isNew = !save.relics[relic.id];
+      save.relics[relic.id] = (save.relics[relic.id] || 0) + 1;
+      game.pulledRelic = relic;
+      game.raidValue += relic.value;
+      game.securedValue += relic.value;
+      game.lootBag.push({ name: `${relic.icon} ${relic.name}`, tier: 'red', value: relic.value, secured: true });
+      persist();
+
+      AUDIO.redLootFanfare();
+      titleEl.textContent = '💥 出大红啦！！绝密传奇藏品！';
+      bodyEl.innerHTML = `
+        <div class="red-reveal-box">
+          <div class="relic-showcase">
+            <div class="relic-icon-huge">${relic.icon}</div>
+            <div class="relic-tag">${relic.tag}${isNew ? ' · ✨ 新图鉴解锁！' : ' · 藏品 +1'}</div>
+            <div class="relic-name">${relic.name}</div>
+            <div class="relic-val">+${fmtNum(relic.value)} 哈夫币</div>
+            <div class="relic-desc">${relic.desc}</div>
+          </div>
+          <div style="font-size:13px;color:#86efac;font-weight:700;">
+            🔒 已自动锁入 3×3 绝密安全箱（100% 永久带出！）
+          </div>
+        </div>
+      `;
+
+      footEl.style.display = 'flex';
+      footEl.innerHTML = `<button class="btn-red" id="btnLockAndExtract" style="width:100%;">🔒 锁入安全箱 · 呼叫撤离直升机！</button>`;
+      $('btnLockAndExtract').onclick = () => {
+        AUDIO.tap();
+        $('overlaySafe').classList.remove('show');
+        startExtractionPhase();
+      };
+      updateCombatHUD();
+    }, 780);
+  }
+
+  // ========== ACT 3: HELICOPTER EXTRACTION ==========
+  function startExtractionPhase() {
+    game.phase = 'extract';
+    game.safeBox.active = false;
+    game.heli.active = true;
+    game.heli.curY = -110;
+    game.heli.progress = 0;
+    game.heli.extracting = false;
+    game.heli.lastTick = 3;
+    showToast('🚁 撤离直升机降落右上角！点击直升机冲刺撤离！', 'green');
+    updateCombatHUD();
+  }
+
+  function finishRaid(success) {
+    if (game.phase === 'ended') return;
+    game.phase = 'ended';
+    game.player.autoMoveTo = null;
+    $('overlaySafe').classList.remove('show');
+
+    // Collect any remaining floating coins automatically on success!
+    if (success) {
+      for (const c of game.coins) game.raidValue += c.val;
+      game.coins = [];
+    }
+
+    const backpackVal = Math.max(0, game.raidValue - game.securedValue);
+    const payout = success
+      ? game.raidValue
+      : game.securedValue + Math.round(backpackVal * 0.65);
+
+    save.bank += payout;
+    save.raidsCompleted = (save.raidsCompleted || 0) + 1;
+    persist();
+    updateTopHUD();
+    updateCombatHUD();
+
+    if (success) AUDIO.extractSuccess();
+    else AUDIO.hurt();
+
+    $('endTitle').textContent = success
+      ? '🚁 烽火撤离成功！满载而归！'
+      : '🩺 蜂医急救保底撤离！';
+
+    const acc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+    const relicHtml = game.pulledRelic
+      ? `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(225,29,72,0.28),rgba(15,23,42,0.9));border:1.5px solid #fb7185;margin-bottom:12px;">
+          <span style="font-size:38px;">${game.pulledRelic.icon}</span>
+          <div>
+            <div style="font-size:12px;color:#fda4af;font-weight:800;">🔒 本局大红安全箱带出</div>
+            <div style="font-size:18px;font-weight:900;color:#fff;">${game.pulledRelic.name} <span style="color:#fbbf24;">+${fmtNum(game.pulledRelic.value)}</span></div>
+          </div>
+        </div>`
+      : '';
+
+    // Unique words reviewed this raid
+    const seen = new Map();
+    for (const r of game.wordResults) {
+      const prev = seen.get(r.word.id);
+      if (!prev || r.missed) seen.set(r.word.id, r);
+    }
+    const reviewHtml = Array.from(seen.values()).map(({ word, missed }) => {
+      const st = save.mastery[word.id] || 0;
+      const stars = '★'.repeat(st) + '☆'.repeat(3 - st);
+      return `<button class="review-chip ${missed ? 'missed' : ''}" data-speak="${word.en}">
+        <span>🔊 ${word.en}</span>
+        <span style="color:#94a3b8;font-weight:600;">${word.shortCn}</span>
+        <span style="color:#fbbf24;">${stars}</span>
+      </button>`;
+    }).join('');
+
+    const canBuyBanner = canAffordAnyUpgrade()
+      ? `<div style="margin-bottom:10px;padding:8px 12px;border-radius:10px;background:rgba(34,197,94,0.16);border:1px solid #4ade80;color:#86efac;font-size:13px;font-weight:800;">
+          ✨ 仓库哈夫币充足！快去「军械库」升级强力武器或解锁新干员！
+        </div>`
+      : '';
+
+    $('endBody').innerHTML = `
+      ${canBuyBanner}
+      ${relicHtml}
+      <div class="settlement-stats">
+        <div class="stat-box">
+          <div class="stat-box-num" id="endPayoutCounter">+0</div>
+          <div class="stat-box-lbl">带出哈夫币${success ? '' : ' (安全箱100%+背包65%)'}</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:#34d399;">${acc}%</div>
+          <div class="stat-box-lbl">词汇命中率</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-box-num" style="color:#38bdf8;">${game.maxCombo} 连击</div>
+          <div class="stat-box-lbl">最高战术连击</div>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:800;color:#cbd5e1;margin-top:8px;">
+        🎯 本局交战词汇复盘（点击任意单词重听发音）：
+      </div>
+      <div class="review-chips">${reviewHtml || '<span style="color:#94a3b8;font-size:13px;">本局暂未击破词牌，再试一次吧！</span>'}</div>
+    `;
+
+    $('endBody').querySelectorAll('.review-chip').forEach(btn => {
+      btn.onclick = () => { AUDIO.unlock(); AUDIO.speak(btn.dataset.speak); };
+    });
+
+    $('overlayEnd').classList.add('show');
+
+    // Rolling odometer animation for payout!
+    const counterEl = $('endPayoutCounter');
+    const startT = performance.now();
+    function stepCounter(now) {
+      const t = clamp((now - startT) / 700, 0, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      counterEl.textContent = '+' + fmtNum(Math.round(payout * eased));
+      if (t < 1) requestAnimationFrame(stepCounter);
+    }
+    requestAnimationFrame(stepCounter);
+  }
+
+  // ========== PARTICLES & FLOAT TEXTS ==========
+  function spawnParticles(x, y, color, count, maxSpeed) {
+    for (let i = 0; i < count; i++) {
+      const a = rand(0, Math.PI * 2);
+      const s = rand(maxSpeed * 0.25, maxSpeed);
+      game.particles.push({
+        x, y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s,
+        r: rand(2.5, 6),
+        color,
+        life: rand(0.28, 0.62),
+        maxLife: 0.62
+      });
+    }
+  }
+
+  function addFloatText(x, y, text, color = '#fff', size = 17) {
+    game.floatTexts.push({
+      x: clamp(x, 90, W - 90),
+      y: clamp(y, 44, H - 30),
+      vy: -44,
+      text,
+      color,
+      size,
+      life: 1.25,
+      maxLife: 1.25
+    });
+  }
+
+  // ========== TOUCH & POINTER CONTROLS (iPad-First!) ==========
+  let pointerDragging = false;
+  let activePointerId = null;
+
+  function getCanvasPos(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ev.clientX - rect.left,
+      y: ev.clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener('pointerdown', ev => {
+    ev.preventDefault();
+    AUDIO.unlock();
+    const pos = getCanvasPos(ev);
+
+    // 1. Safe Box tap
+    if (game.phase === 'safe' && game.safeBox.active) {
+      const d = Math.hypot(pos.x - game.safeBox.x, pos.y - game.safeBox.y);
+      if (d < 85) {
+        AUDIO.tap();
+        openSafeCracker();
+        return;
+      }
+    }
+
+    // 2. Helicopter tap
+    if (game.phase === 'extract' && game.heli.active) {
+      const d = Math.hypot(pos.x - game.heli.x, pos.y - game.heli.y);
+      if (d < 100) {
+        AUDIO.tap();
+        game.player.autoMoveTo = 'extract';
+        game.player.targetX = game.heli.x;
+        game.player.targetY = game.heli.y;
+        return;
+      }
+    }
+
+    // 3. Direct Tap-to-Lock-and-Fire on any enemy OR tap enemy plasma orb to intercept!
+    if (game.phase === 'combat') {
+      // Intercept incoming enemy orb with a cool tap!
+      for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+        const b = game.enemyBullets[i];
+        if (Math.hypot(pos.x - b.x, pos.y - b.y) <= 34) {
+          game.enemyBullets.splice(i, 1);
+          AUDIO.tap();
+          spawnParticles(b.x, b.y, '#38bdf8', 10, 150);
+          game.raidValue += 1000;
+          $('hudRaidValue').textContent = fmtNum(game.raidValue);
+          addFloatText(b.x, b.y - 12, '⚡ 拦截流弹 +1,000', '#7dd3fc', 14);
+          return;
+        }
+      }
+
+      let bestEnemy = null;
+      let bestScore = Infinity;
+      for (const e of game.enemies) {
+        // Check body circle OR wide word pill hitbox
+        const inPill = Math.abs(pos.x - e.x) <= Math.max(76, e.padX + 12) && Math.abs(pos.y - (e.y - 34)) <= 30;
+        const distBody = Math.hypot(pos.x - e.x, pos.y - e.y);
+        if (inPill || distBody <= 56) {
+          if (distBody < bestScore) {
+            bestScore = distBody;
+            bestEnemy = e;
+          }
+        }
+      }
+      if (bestEnemy) {
+        fireAtEnemy(bestEnemy);
+        return;
+      }
+    }
+
+    // 4. Otherwise: drag/tap empty ground to move operator smoothly!
+    if (game.phase === 'combat' || game.phase === 'safe' || game.phase === 'extract') {
+      pointerDragging = true;
+      activePointerId = ev.pointerId;
+      game.player.autoMoveTo = null;
+      game.player.targetX = clamp(pos.x, 36, W - 36);
+      game.player.targetY = clamp(pos.y, 36, H - 36);
+    }
+  }, { passive: false });
+
+  canvas.addEventListener('pointermove', ev => {
+    if (!pointerDragging || ev.pointerId !== activePointerId) return;
+    ev.preventDefault();
+    const pos = getCanvasPos(ev);
+    game.player.targetX = clamp(pos.x, 36, W - 36);
+    game.player.targetY = clamp(pos.y, 36, H - 36);
+  }, { passive: false });
+
+  function endDrag(ev) {
+    if (ev.pointerId === activePointerId) {
+      pointerDragging = false;
+      activePointerId = null;
+    }
+  }
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('pointercancel', endDrag);
+
+  // Keyboard shortcuts (for desktop/external iPad keyboard bonus)
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'Space' && game.phase === 'combat' && game.currentWord) {
+      e.preventDefault();
+      AUDIO.speak(game.currentWord.en);
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+  // ========== MAIN UPDATE LOOP ==========
+  function update(dt) {
+    game.time += dt;
+    game.radarAngle += dt * 0.75;
+
+    if (game.hitStopTimer > 0) {
+      game.hitStopTimer -= dt;
+      return;
+    }
+    if (game.shakePower > 0) game.shakePower = Math.max(0, game.shakePower - dt * 36);
+    if (game.invulnTimer > 0) game.invulnTimer = Math.max(0, game.invulnTimer - dt);
+    if (game.graceTimer > 0) game.graceTimer = Math.max(0, game.graceTimer - dt);
+    if (game.player.recoil > 0) game.player.recoil = Math.max(0, game.player.recoil - dt * 50);
+
+    // Ambient particles
+    for (const a of game.ambient) {
+      a.x += a.vx * dt;
+      a.y += a.vy * dt;
+      if (a.y > H + 10) { a.y = -10; a.x = rand(0, W); }
+      if (a.x < -10) a.x = W + 10;
+      if (a.x > W + 10) a.x = -10;
+    }
+
+    // Player movement (WASD + Touch waypoint + auto-sprint to safe/heli)
+    const op = getOperator();
+    const moveSpeed = (op.id === 'wolf' ? 320 : 280) * (game.player.autoMoveTo ? 1.35 : 1);
+    let kx = 0, ky = 0;
+    if (keys.KeyW || keys.ArrowUp) ky -= 1;
+    if (keys.KeyS || keys.ArrowDown) ky += 1;
+    if (keys.KeyA || keys.ArrowLeft) kx -= 1;
+    if (keys.KeyD || keys.ArrowRight) kx += 1;
+
+    if (kx !== 0 || ky !== 0) {
+      const len = Math.hypot(kx, ky);
+      game.player.x += (kx / len) * moveSpeed * dt;
+      game.player.y += (ky / len) * moveSpeed * dt;
+      game.player.angle = Math.atan2(ky, kx);
+      game.player.targetX = null;
+      game.player.autoMoveTo = null;
+    } else if (game.player.targetX !== null && game.player.targetY !== null) {
+      const dx = game.player.targetX - game.player.x;
+      const dy = game.player.targetY - game.player.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist > 8) {
+        const step = Math.min(dist, moveSpeed * dt);
+        game.player.x += (dx / dist) * step;
+        game.player.y += (dy / dist) * step;
+        game.player.angle = Math.atan2(dy, dx);
+        if (Math.random() < 0.45) {
+          game.player.dashTrail.push({ x: game.player.x, y: game.player.y, life: 0.25 });
+        }
+      } else {
+        if (game.player.autoMoveTo === 'safe') openSafeCracker();
+        game.player.targetX = null;
+        game.player.targetY = null;
+      }
+    }
+    game.player.x = clamp(game.player.x, 38, W - 38);
+    game.player.y = clamp(game.player.y, 38, H - 38);
+
+    // Dash trail decay
+    for (let i = game.player.dashTrail.length - 1; i >= 0; i--) {
+      game.player.dashTrail[i].life -= dt;
+      if (game.player.dashTrail[i].life <= 0) game.player.dashTrail.splice(i, 1);
+    }
+
+    // Update enemies
+    if (game.phase === 'combat') {
+      for (let i = 0; i < game.enemies.length; i++) {
+        const e = game.enemies[i];
+        e.bobPhase += dt * 3.2;
+        if (e.wrongFlash > 0) e.wrongFlash -= dt;
+        if (e.revealCnTimer > 0) e.revealCnTimer -= dt;
+
+        e.x += e.vx * dt;
+        e.y += e.vy * dt;
+
+        const minX = Math.max(76, e.padX);
+        const maxX = W - minX;
+        if (e.x < minX) { e.x = minX; e.vx = Math.abs(e.vx); }
+        if (e.x > maxX) { e.x = maxX; e.vx = -Math.abs(e.vx); }
+        if (e.y < 78) { e.y = 78; e.vy = Math.abs(e.vy); }
+        if (e.y > H - 56) { e.y = H - 56; e.vy = -Math.abs(e.vy); }
+
+        // Keep enemy nameplates cleanly separated so kids can read & tap effortlessly!
+        for (let j = i + 1; j < game.enemies.length; j++) {
+          const o = game.enemies[j];
+          const dx = e.x - o.x;
+          const dy = e.y - o.y;
+          const sepX = Math.max(135, (e.padX + o.padX) * 0.72);
+          const sepY = 78;
+          if (Math.abs(dx) < sepX && Math.abs(dy) < sepY) {
+            const pushX = dx >= 0 ? 1 : -1;
+            const pushY = dy >= 0 ? 1 : -1;
+            e.x += pushX * 36 * dt;
+            o.x -= pushX * 36 * dt;
+            e.y += pushY * 26 * dt;
+            o.y -= pushY * 26 * dt;
+          }
+        }
+
+        // Gentle telegraphed enemy fire (only after grace period!)
+        if (game.graceTimer <= 0) {
+          if (e.telegraph > 0) {
+            e.telegraph -= dt;
+            if (e.telegraph <= 0) {
+              const ang = Math.atan2(game.player.y - e.y, game.player.x - e.x);
+              const spd = 96; // Fair, dodgeable & tappable plasma orb for 4th graders
+              game.enemyBullets.push({
+                x: e.x, y: e.y,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                r: 9,
+                life: 6
+              });
+              e.fireCooldown = rand(4.0, 6.2);
+            }
+          } else {
+            e.fireCooldown -= dt;
+            if (e.fireCooldown <= 0 && game.enemyBullets.length < 2) {
+              e.telegraph = 0.8;
+            }
+          }
+        }
+      }
+    }
+
+    // Update enemy bullets
+    for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
+      const b = game.enemyBullets[i];
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      b.life -= dt;
+      if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
+        game.enemyBullets.splice(i, 1);
+        continue;
+      }
+      if (Math.hypot(b.x - game.player.x, b.y - game.player.y) < 26) {
+        game.enemyBullets.splice(i, 1);
+        damagePlayer('流弹命中 -1盾');
+      }
+    }
+
+    // Update magnet coins (even Lv.0 gently pulls coins after 0.35s so iPad tap-only kids still feel rich!)
+    const magnetLv = save.upgrades.magnet || 0;
+    const pullSpeed = 420 + magnetLv * 140;
+    for (let i = game.coins.length - 1; i >= 0; i--) {
+      const c = game.coins[i];
+      c.age += dt;
+      if (c.age < 0.25) {
+        c.x += c.vx * dt;
+        c.y += c.vy * dt;
+        c.vx *= 0.92;
+        c.vy *= 0.92;
+      } else {
+        const dx = game.player.x - c.x;
+        const dy = game.player.y - c.y;
+        const d = Math.hypot(dx, dy) || 1;
+        c.x += (dx / d) * pullSpeed * dt;
+        c.y += (dy / d) * pullSpeed * dt;
+        if (d < 28) {
+          game.raidValue += c.val;
+          AUDIO.coin(c.idx);
+          game.coins.splice(i, 1);
+          $('hudRaidValue').textContent = fmtNum(game.raidValue);
+        }
+      }
+    }
+
+    // Update safe box drop
+    if (game.safeBox.active) {
+      game.safeBox.pulse += dt * 4;
+      if (!game.safeBox.landed) {
+        game.safeBox.dropY += (game.safeBox.y - game.safeBox.dropY) * Math.min(1, dt * 7);
+        if (Math.abs(game.safeBox.y - game.safeBox.dropY) < 4) {
+          game.safeBox.dropY = game.safeBox.y;
+          game.safeBox.landed = true;
+          game.shakePower = 12;
+          game.shockwaves.push({ x: game.safeBox.x, y: game.safeBox.y, r: 10, maxR: 160, color: '#fb7185', life: 0.45, maxLife: 0.45 });
+        }
+      } else if (Math.hypot(game.player.x - game.safeBox.x, game.player.y - game.safeBox.y) < 56) {
+        openSafeCracker();
+      }
+    }
+
+    // Update helicopter extraction
+    if (game.heli.active && game.phase === 'extract') {
+      game.heli.rotor += dt * 22;
+      game.heli.curY += (game.heli.y - game.heli.curY) * Math.min(1, dt * 4.5);
+      const dist = Math.hypot(game.player.x - game.heli.x, game.player.y - game.heli.y);
+      if (dist < 76) {
+        if (!game.heli.extracting) {
+          game.heli.extracting = true;
+          updateCombatHUD();
+        }
+        game.heli.progress += dt / 2.2;
+        const remain = Math.ceil((1 - game.heli.progress) * 3);
+        if (remain < game.heli.lastTick && remain >= 1) {
+          game.heli.lastTick = remain;
+          AUDIO.extractTick(false);
+        }
+        if (game.heli.progress >= 1) {
+          AUDIO.extractTick(true);
+          finishRaid(true);
+        }
+      } else {
+        game.heli.progress = Math.max(0, game.heli.progress - dt * 0.4);
+      }
+    }
+
+    // Lasers, particles, shockwaves, floating texts
+    for (let i = game.lasers.length - 1; i >= 0; i--) {
+      game.lasers[i].life -= dt;
+      if (game.lasers[i].life <= 0) game.lasers.splice(i, 1);
+    }
+    for (let i = game.particles.length - 1; i >= 0; i--) {
+      const p = game.particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      p.life -= dt;
+      if (p.life <= 0) game.particles.splice(i, 1);
+    }
+    for (let i = game.shockwaves.length - 1; i >= 0; i--) {
+      const s = game.shockwaves[i];
+      s.life -= dt;
+      s.r = s.maxR * (1 - s.life / s.maxLife);
+      if (s.life <= 0) game.shockwaves.splice(i, 1);
+    }
+    for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+      const f = game.floatTexts[i];
+      f.y += f.vy * dt;
+      f.vy *= 0.94;
+      f.life -= dt;
+      if (f.life <= 0) game.floatTexts.splice(i, 1);
+    }
+  }
+
+  // ========== RENDERING ==========
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, r);
+  }
+
+  function render() {
+    const unitMeta = getUnitMeta(game.unitKey);
+    const th = unitMeta.theme;
+
+    ctx.save();
+    if (game.shakePower > 0.2) {
+      ctx.translate(rand(-game.shakePower, game.shakePower), rand(-game.shakePower, game.shakePower));
+    }
+
+    // 1. Tactical zone background gradient
+    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+    bgGrad.addColorStop(0, th.bg2);
+    bgGrad.addColorStop(1, th.bg1);
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Tactical grid
+    ctx.strokeStyle = th.grid;
+    ctx.lineWidth = 1;
+    const step = 48;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = 0; y < H; y += step) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    // 3. Center tactical radar rings + sweep
+    const cx = W * 0.5, cy = H * 0.52;
+    ctx.strokeStyle = th.grid;
+    ctx.lineWidth = 1.5;
+    [95, 190, 290].forEach(r => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.stroke();
+    });
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(game.radarAngle);
+    const sweepGrad = ctx.createLinearGradient(0, 0, 260, 0);
+    sweepGrad.addColorStop(0, 'rgba(56,189,248,0.16)');
+    sweepGrad.addColorStop(1, 'rgba(56,189,248,0)');
+    ctx.fillStyle = sweepGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.arc(0, 0, 260, -0.25, 0.05);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // 4. Landmark: Top-left Golden Bank Vault & Cover Crates
+    drawMapLandmarks(th);
+
+    // 5. Landmark: Top-right Extraction Helipad
+    drawHelipad();
+
+    // 6. Ambient particles
+    ctx.fillStyle = th.accent;
+    for (const a of game.ambient) {
+      ctx.globalAlpha = a.a * 0.55;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // 7. Touch waypoint ring
+    if (game.player.targetX !== null && game.player.targetY !== null) {
+      ctx.strokeStyle = 'rgba(56,189,248,0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(game.player.targetX, game.player.targetY, 12 + Math.sin(game.time * 8) * 3, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 8. Shockwaves
+    for (const s of game.shockwaves) {
+      ctx.save();
+      ctx.globalAlpha = clamp(s.life / s.maxLife, 0, 1);
+      ctx.strokeStyle = s.color;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 9. Magnet Coins
+    for (const c of game.coins) {
+      ctx.save();
+      ctx.fillStyle = c.color;
+      ctx.shadowColor = '#fbbf24';
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#78350f';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('¥', c.x, c.y + 0.5);
+      ctx.restore();
+    }
+
+    // 10. Golden Safe Box (Act 2)
+    if (game.safeBox.active) {
+      drawSafeBox();
+    }
+
+    // 11. Enemies (Word-Bots)
+    for (const e of game.enemies) {
+      drawEnemy(e);
+    }
+
+    // 12. Enemy plasma orbs
+    for (const b of game.enemyBullets) {
+      ctx.save();
+      ctx.fillStyle = '#fb7185';
+      ctx.shadowColor = '#f43f5e';
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, 3.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 13. Lasers
+    for (const l of game.lasers) {
+      ctx.save();
+      ctx.globalAlpha = clamp(l.life / l.maxLife, 0, 1);
+      ctx.strokeStyle = l.color;
+      ctx.shadowColor = l.color;
+      ctx.shadowBlur = 14;
+      ctx.lineWidth = l.width;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(l.x1, l.y1);
+      ctx.lineTo(l.x2, l.y2);
+      ctx.stroke();
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = Math.max(1.5, l.width * 0.4);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 14. Player Operator
+    drawPlayer();
+
+    // 15. Helicopter (Act 3)
+    if (game.heli.active) {
+      drawHelicopter();
+    }
+
+    // 16. Particles
+    for (const p of game.particles) {
+      ctx.save();
+      ctx.globalAlpha = clamp(p.life / p.maxLife, 0, 1);
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 17. Floating combat texts
+    for (const f of game.floatTexts) {
+      ctx.save();
+      ctx.globalAlpha = clamp(f.life / f.maxLife, 0, 1);
+      ctx.font = `900 ${f.size}px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(4, 9, 18, 0.9)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+
+    ctx.restore();
+  }
+
+  function drawMapLandmarks(th) {
+    // Vault door top-left
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+    ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+    ctx.lineWidth = 2;
+    drawRoundedRect(20, 18, 128, 56, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('🔐 绝密金库区', 34, 42);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(getUnitMeta(game.unitKey).zone, 34, 60);
+
+    // Tactical sandbag / crate props
+    ctx.fillStyle = th.propColor;
+    ctx.globalAlpha = 0.45;
+    drawRoundedRect(W * 0.23, H * 0.76, 56, 26, 7); ctx.fill();
+    drawRoundedRect(W * 0.65, H * 0.78, 62, 24, 7); ctx.fill();
+    drawRoundedRect(W * 0.56, H * 0.16, 48, 22, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHelipad() {
+    const hx = game.heli.x, hy = game.heli.y;
+    const active = game.phase === 'extract';
+    ctx.save();
+    ctx.strokeStyle = active ? '#34d399' : 'rgba(148,163,184,0.28)';
+    ctx.fillStyle = active ? 'rgba(16,185,129,0.2)' : 'rgba(15,23,42,0.5)';
+    ctx.lineWidth = active ? 3.5 : 2;
+    ctx.beginPath();
+    ctx.arc(hx, hy, 54, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    if (active) {
+      ctx.strokeStyle = 'rgba(52,211,153,0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 58 + Math.sin(game.time * 7) * 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = active ? '#6ee7b7' : 'rgba(148,163,184,0.35)';
+    ctx.font = '900 28px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('H', hx, hy);
+
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(active ? '点击撤离' : '撤离点', hx, hy + 34);
+    ctx.restore();
+  }
+
+  function drawPlayer() {
+    const p = game.player;
+    const op = getOperator();
+    const isFever = game.combo >= 3;
+
+    // Trail
+    for (const tr of p.dashTrail) {
+      ctx.save();
+      ctx.globalAlpha = tr.life * 1.4;
+      ctx.fillStyle = isFever ? '#fbbf24' : op.color;
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    if (game.invulnTimer > 0 && Math.floor(game.time * 16) % 2 === 0) ctx.globalAlpha = 0.45;
+
+    // Outer tactical aura
+    ctx.strokeStyle = isFever ? '#fbbf24' : op.color;
+    ctx.lineWidth = isFever ? 4 : 2.5;
+    ctx.shadowColor = isFever ? '#fbbf24' : op.color;
+    ctx.shadowBlur = isFever ? 22 : 12;
+    ctx.beginPath();
+    ctx.arc(0, 0, 27 + (isFever ? Math.sin(game.time * 10) * 3 : 0), 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rifle barrel
+    ctx.save();
+    ctx.rotate(p.angle);
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(10 - p.recoil * 0.5, -4, 24, 8);
+    ctx.fillStyle = isFever ? '#fbbf24' : '#38bdf8';
+    ctx.fillRect(26 - p.recoil * 0.5, -2.5, 9, 5);
+    ctx.restore();
+
+    // Operator body circle
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(0, 0, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.font = '22px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(op.icon, 0, 1);
+
+    // Label below player
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.fillText(op.name, 0, 38);
+    ctx.restore();
+  }
+
+  function drawEnemy(e) {
+    const bob = Math.sin(e.bobPhase) * 3.5;
+    const x = e.x;
+    const y = e.y + bob;
+
+    ctx.save();
+
+    // Telegraph laser warning before enemy shoots
+    if (e.telegraph > 0) {
+      ctx.strokeStyle = 'rgba(244, 63, 94, 0.7)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(game.player.x, game.player.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Ground shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath();
+    ctx.ellipse(e.x, e.y + 24, 22, 8, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Enemy tactical drone chassis (ALL enemies share neutral slate+cyan armor — ZERO color cheating!)
+    const ringCol = e.wrongFlash > 0 ? '#f43f5e' : (e.telegraph > 0 ? '#fb7185' : '#38bdf8');
+    ctx.fillStyle = e.wrongFlash > 0 ? '#4c0519' : '#1e293b';
+    ctx.strokeStyle = ringCol;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = ringCol;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(x, y, 22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Bot visor & icon
+    ctx.shadowBlur = 0;
+    ctx.font = '20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🤖', x, y + 1);
+
+    // Big crisp high-contrast English word plate above bot
+    const text = e.word.en;
+    const fontSize = text.length > 14 ? 15 : (text.length > 10 ? 17 : 19);
+    ctx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif`;
+    const tw = ctx.measureText(text).width;
+    const pw = Math.max(94, tw + 26);
+    const ph = 34;
+    const px = x - pw / 2;
+    const py = y - 54;
+
+    ctx.fillStyle = e.wrongFlash > 0 ? 'rgba(159, 18, 57, 0.95)' : 'rgba(9, 17, 30, 0.94)';
+    ctx.strokeStyle = e.wrongFlash > 0 ? '#fda4af' : '#38bdf8';
+    ctx.lineWidth = 2;
+    drawRoundedRect(px, py, pw, ph, 11);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, py + ph / 2 + 0.5);
+
+    // If mistakenly hit, briefly show its real Chinese meaning underneath so student learns!
+    if (e.revealCnTimer > 0) {
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText(e.word.shortCn, x, y + 36);
+    }
+
+    ctx.restore();
+  }
+
+  function drawSafeBox() {
+    const s = game.safeBox;
+    const y = s.dropY;
+    ctx.save();
+    ctx.translate(s.x, y);
+
+    // Crimson-gold beacon aura
+    const r = 46 + Math.sin(s.pulse) * 8;
+    const grad = ctx.createRadialGradient(0, 0, 10, 0, 0, r + 24);
+    grad.addColorStop(0, 'rgba(251, 191, 36, 0.5)');
+    grad.addColorStop(0.55, 'rgba(244, 63, 94, 0.32)');
+    grad.addColorStop(1, 'rgba(244, 63, 94, 0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 24, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Golden Vault Box
+    ctx.fillStyle = '#2a1215';
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 3.5;
+    drawRoundedRect(-36, -30, 72, 60, 14);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.font = '32px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🔐', 0, 1);
+
+    // Label pill
+    ctx.fillStyle = '#e11d48';
+    drawRoundedRect(-72, -62, 144, 24, 12);
+    ctx.fill();
+    ctx.fillStyle = '#fff';
+    ctx.font = '900 12px sans-serif';
+    ctx.fillText('点击破译 · 必出大红!', 0, -50);
+    ctx.restore();
+  }
+
+  function drawHelicopter() {
+    const h = game.heli;
+    ctx.save();
+    ctx.translate(h.x, h.curY);
+
+    // Extraction progress ring
+    if (h.progress > 0) {
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.arc(0, 0, 62, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * h.progress);
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = '#0f766e';
+    ctx.strokeStyle = '#6ee7b7';
+    ctx.lineWidth = 2.5;
+    drawRoundedRect(-30, -18, 60, 36, 16);
+    ctx.fill();
+    ctx.stroke();
+
+    // Spinning rotor blades
+    ctx.save();
+    ctx.rotate(h.rotor);
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(-48, 0); ctx.lineTo(48, 0);
+    ctx.moveTo(0, -48); ctx.lineTo(0, 48);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.font = '24px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🚁', 0, 1);
+
+    if (h.progress > 0) {
+      const sec = Math.max(0.1, (1 - h.progress) * 2.2).toFixed(1);
+      ctx.fillStyle = '#fef08a';
+      ctx.font = '900 15px sans-serif';
+      ctx.fillText(`撤离倒计时 ${sec}s`, 0, -48);
+    }
+    ctx.restore();
+  }
+
+  // ========== MAIN LOOP ==========
+  let lastTs = performance.now();
+  function loop(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // ========== MODALS RENDERING ==========
+  function hideAllOverlays() {
+    document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
+  }
+
+  function renderLobby() {
+    const modes = [
+      { id: 'normal', title: '🎯 听音辨义（推荐）', desc: '看中文 + 听英文发音，直点目标词牌怪连发爆破！', bonus: '标准收益 ×1.0' },
+      { id: 'blind', title: '🎧 盲听特工', desc: '隐藏中文考听力，听音锁敌！（随时可点提示）', bonus: '哈夫币 +50%' },
+      { id: 'spell', title: '🔤 拼写拆弹', desc: '触屏字母块拼出单词，专攻默写与拼读！', bonus: '哈夫币 +80%' }
+    ];
+
+    $('lobbyModeRow').innerHTML = modes.map(m => `
+      <button class="mode-card ${save.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
+        <div class="mode-card-title">${m.title}</div>
+        <div class="mode-card-desc">${m.desc}</div>
+        <span class="mode-bonus">${m.bonus}</span>
+      </button>
+    `).join('');
+
+    $('lobbyModeRow').querySelectorAll('.mode-card').forEach(btn => {
+      btn.onclick = () => {
+        AUDIO.unlock(); AUDIO.tap();
+        save.selectedMode = btn.dataset.mode;
+        persist();
+        renderLobby();
+      };
+    });
+
+    // Units + All + Wrong
+    const wrongCount = save.wrongIds.length;
+    const unitCards = [
+      ...DATA.units.map(u => {
+        const list = DATA.words.filter(w => w.unit === u.id);
+        const mastered = list.filter(w => (save.mastery[w.id] || 0) >= 2).length;
+        const pct = Math.round((mastered / list.length) * 100);
+        return {
+          key: String(u.id),
+          icon: u.icon,
+          name: u.shortName + ' · ' + u.zone,
+          sub: `${u.subtitle} · 精通 ${mastered}/${list.length}`,
+          pct
+        };
+      }),
+      {
+        key: 'all',
+        icon: '🌍',
+        name: '全册 124 词大乱斗',
+        sub: '全 8 单元随机高能突袭',
+        pct: Math.round((DATA.words.filter(w => (save.mastery[w.id] || 0) >= 2).length / DATA.words.length) * 100)
+      },
+      {
+        key: 'wrong',
+        icon: '🎯',
+        name: `错题复仇战 (${wrongCount}词)`,
+        sub: wrongCount >= 4 ? '专门清剿之前打错的词！' : '错词满4个开启（当前随机补齐）',
+        pct: wrongCount === 0 ? 0 : Math.min(100, wrongCount * 15),
+        pctLabel: wrongCount === 0 ? '暂无错词' : `${wrongCount} 错词`
+      }
+    ];
+
+    $('lobbyUnitGrid').innerHTML = unitCards.map(u => `
+      <button class="unit-card ${String(save.selectedUnit) === u.key ? 'selected' : ''}" data-unit="${u.key}">
+        <div class="unit-card-top">
+          <span class="unit-card-name">${u.icon} ${u.name}</span>
+          <span style="font-size:11px;color:#34d399;font-weight:800;">${u.pctLabel || (u.pct + '%')}</span>
+        </div>
+        <div class="unit-card-sub">${u.sub}</div>
+        <div class="prog-bar"><div class="prog-fill" style="width:${u.pct}%"></div></div>
+      </button>
+    `).join('');
+
+    $('lobbyUnitGrid').querySelectorAll('.unit-card').forEach(btn => {
+      btn.onclick = () => {
+        AUDIO.unlock(); AUDIO.tap();
+        const k = btn.dataset.unit;
+        save.selectedUnit = (k === 'all' || k === 'wrong') ? k : Number(k);
+        game.unitKey = save.selectedUnit;
+        persist();
+        updateTopHUD();
+        renderLobby();
+      };
+    });
+
+    const totalMastered = DATA.words.filter(w => (save.mastery[w.id] || 0) >= 2).length;
+    const totalRelics = Object.keys(save.relics).length;
+    $('lobbyProgressSummary').textContent = `已精通 ${totalMastered} / ${DATA.words.length} 词 · 已收集 ${totalRelics} / ${DATA.redRelics.length} 件大红`;
+  }
+
+  // ========== ARMORY MODAL ==========
+  let armoryTab = 'upgrades';
+  function openArmory(tab = 'upgrades') {
+    AUDIO.unlock(); AUDIO.tap();
+    armoryTab = tab;
+    renderArmory();
+    $('overlayArmory').classList.add('show');
+  }
+
+  function renderArmory() {
+    $('armoryBank').textContent = fmtNum(save.bank);
+    $('tabUpgrades').classList.toggle('active', armoryTab === 'upgrades');
+    $('tabOperators').classList.toggle('active', armoryTab === 'operators');
+    const grid = $('armoryGrid');
+
+    if (armoryTab === 'upgrades') {
+      grid.innerHTML = DATA.upgrades.map(u => {
+        const lv = save.upgrades[u.id] || 0;
+        const isMax = lv >= u.maxLevel;
+        const cost = isMax ? 0 : u.costs[lv];
+        const canBuy = !isMax && save.bank >= cost;
+        let pips = '';
+        for (let i = 0; i < u.maxLevel; i++) pips += `<span class="level-pip ${i < lv ? 'on' : ''}"></span>`;
+        return `
+          <div class="armory-item">
+            <div>
+              <div class="armory-top">
+                <span class="armory-icon">${u.icon}</span>
+                <div>
+                  <div class="armory-title">${u.name}</div>
+                  <div class="armory-sub">${u.names[lv]}</div>
+                </div>
+              </div>
+              <div class="armory-desc">${u.desc}</div>
+              <div class="level-pips">${pips}</div>
+            </div>
+            <button class="${isMax ? 'btn-ghost' : (canBuy ? 'btn-primary' : 'btn-ghost')}" data-buy-up="${u.id}" ${isMax || !canBuy ? 'disabled style="opacity:0.55;"' : ''}>
+              ${isMax ? '✅ 已升满级' : `💰 ${fmtNum(cost)} 升级`}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-buy-up]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.buyUp;
+          const u = DATA.upgrades.find(x => x.id === id);
+          const lv = save.upgrades[id] || 0;
+          if (!u || lv >= u.maxLevel || save.bank < u.costs[lv]) return;
+          save.bank -= u.costs[lv];
+          save.upgrades[id] = lv + 1;
+          AUDIO.upgradeBuy();
+          persist();
+          updateTopHUD();
+          renderArmory();
+        };
+      });
+    } else {
+      grid.innerHTML = DATA.operators.map(op => {
+        const owned = save.unlockedOps.includes(op.id);
+        const equipped = save.currentOp === op.id;
+        const canBuy = !owned && save.bank >= op.cost;
+        return `
+          <div class="armory-item ${equipped ? 'equipped' : ''}">
+            <div>
+              <div class="armory-top">
+                <span class="armory-icon">${op.icon}</span>
+                <div>
+                  <div class="armory-title">${op.name} · ${op.title}</div>
+                  <div class="armory-sub" style="color:${op.color};">${op.perk}</div>
+                </div>
+              </div>
+            </div>
+            <button class="${equipped ? 'btn-ghost' : (owned || canBuy ? 'btn-primary' : 'btn-ghost')}" data-op="${op.id}" ${!owned && !canBuy ? 'disabled style="opacity:0.55;"' : ''}>
+              ${equipped ? '✅ 当前出战干员' : (owned ? '🔄 切换出战' : `💰 ${fmtNum(op.cost)} 招募干员`)}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-op]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.op;
+          const op = DATA.operators.find(x => x.id === id);
+          if (!op) return;
+          if (!save.unlockedOps.includes(id)) {
+            if (save.bank < op.cost) return;
+            save.bank -= op.cost;
+            save.unlockedOps.push(id);
+            AUDIO.upgradeBuy();
+          } else {
+            AUDIO.tap();
+          }
+          save.currentOp = id;
+          persist();
+          updateTopHUD();
+          renderArmory();
+        };
+      });
+    }
+  }
+
+  // ========== MUSEUM MODAL ==========
+  function openMuseum() {
+    AUDIO.unlock(); AUDIO.tap();
+    const ownedIds = Object.keys(save.relics);
+    $('museumCount').textContent = `${ownedIds.length} / ${DATA.redRelics.length}`;
+    let totalAsset = 0;
+    for (const r of DATA.redRelics) {
+      totalAsset += (save.relics[r.id] || 0) * r.value;
+    }
+    $('museumTotalVal').innerHTML = `藏品馆总估值：<strong style="color:#fbbf24;">${fmtNum(totalAsset)} 哈夫币</strong>（每局攻破绝密保险箱即可摸出大红！）`;
+
+    $('museumGrid').innerHTML = DATA.redRelics.map(r => {
+      const cnt = save.relics[r.id] || 0;
+      const unlocked = cnt > 0;
+      return `
+        <div class="museum-card ${unlocked ? 'unlocked' : ''}">
+          <div class="museum-icon">${r.icon}</div>
+          <div style="font-size:14px;font-weight:900;color:${unlocked ? '#fff' : '#64748b'};margin-top:4px;">${unlocked ? r.name : '??? 未发现'}</div>
+          <div style="font-size:12px;color:${unlocked ? '#fbbf24' : '#475569'};font-weight:800;margin-top:2px;">
+            ${unlocked ? `${fmtNum(r.value)} · ×${cnt}` : r.tag}
+          </div>
+        </div>
+      `;
+    }).join('');
+    $('overlayMuseum').classList.add('show');
+  }
+
+  // ========== WORDBOOK & FLASHCARD MODAL ==========
+  let wbFilter = 'all';
+  let wbFlashcardMode = false;
+  let fcIndex = 0;
+
+  function openWordbook(defaultUnit = null) {
+    AUDIO.unlock(); AUDIO.tap();
+    if (defaultUnit !== null) wbFilter = String(defaultUnit);
+    renderWordbook();
+    $('overlayWordbook').classList.add('show');
+  }
+
+  function renderWordbook() {
+    $('btnToggleFlashcard').textContent = wbFlashcardMode ? '📋 列表点读' : '🃏 词卡速记';
+    const filters = [
+      { key: 'all', label: `全部 (${DATA.words.length})` },
+      ...DATA.units.map(u => ({ key: String(u.id), label: `Unit ${u.id}` })),
+      { key: 'wrong', label: `错题本 (${save.wrongIds.length})` }
+    ];
+
+    $('wbFilterBar').innerHTML = filters.map(f => `
+      <button class="tab-pill ${wbFilter === f.key ? 'active' : ''}" data-wbf="${f.key}">${f.label}</button>
+    `).join('');
+
+    $('wbFilterBar').querySelectorAll('[data-wbf]').forEach(btn => {
+      btn.onclick = () => {
+        AUDIO.tap();
+        wbFilter = btn.dataset.wbf;
+        fcIndex = 0;
+        renderWordbook();
+      };
+    });
+
+    let list = DATA.words;
+    if (wbFilter === 'wrong') list = DATA.words.filter(w => save.wrongIds.includes(w.id));
+    else if (wbFilter !== 'all') list = DATA.words.filter(w => w.unit === Number(wbFilter));
+
+    const content = $('wbContent');
+    if (list.length === 0) {
+      content.innerHTML = `<div style="text-align:center;padding:36px;color:#94a3b8;">🎉 太棒了！当前分类下暂无错题！</div>`;
+      return;
+    }
+
+    if (wbFlashcardMode) {
+      fcIndex = ((fcIndex % list.length) + list.length) % list.length;
+      const w = list[fcIndex];
+      const st = save.mastery[w.id] || 0;
+      content.innerHTML = `
+        <div class="flashcard-box">
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:8px;">Unit ${w.unit} · 第 ${fcIndex + 1} / ${list.length} 词 · ${'★'.repeat(st) + '☆'.repeat(3 - st)}</div>
+          <div class="fc-emoji">${w.emoji}</div>
+          <div class="fc-en">${w.en}</div>
+          <div class="fc-ipa">${w.ipa} (${w.pos})</div>
+          <div class="fc-cn">${w.cn}</div>
+          <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="btn-ghost" id="fcPrev">⬅️ 上一个</button>
+            <button class="btn-gold" id="fcSpeak">🔊 听发音</button>
+            <button class="btn-primary" id="fcNext">下一个 ➡️</button>
+          </div>
+        </div>
+      `;
+      AUDIO.speak(w.en);
+      $('fcSpeak').onclick = () => AUDIO.speak(w.en);
+      $('fcPrev').onclick = () => { AUDIO.tap(); fcIndex--; renderWordbook(); };
+      $('fcNext').onclick = () => { AUDIO.tap(); fcIndex++; renderWordbook(); };
+    } else {
+      content.innerHTML = `
+        <div class="word-list">
+          ${list.map(w => {
+            const st = save.mastery[w.id] || 0;
+            const stars = '★'.repeat(st) + '☆'.repeat(3 - st);
+            return `
+              <div class="word-row" data-wb-speak="${w.en}">
+                <div>
+                  <div class="word-en">${w.emoji} ${w.en} <span class="word-ipa">${w.ipa}</span></div>
+                  <div class="word-cn">${w.pos} ${w.cn}</div>
+                </div>
+                <div style="text-align:right;">
+                  <div class="word-stars">${stars}</div>
+                  <div style="font-size:11px;color:#38bdf8;">🔊 点读</div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      content.querySelectorAll('.word-row').forEach(el => {
+        el.onclick = () => { AUDIO.unlock(); AUDIO.speak(el.dataset.wbSpeak); };
+      });
+    }
+  }
+
+  // ========== BUTTON WIRE-UP ==========
+  $('btnStartRaid').onclick = startRaid;
+  $('btnEndRestart').onclick = startRaid;
+  $('btnEndLobby').onclick = () => {
+    AUDIO.tap();
+    hideAllOverlays();
+    game.phase = 'lobby';
+    renderLobby();
+    $('overlayLobby').classList.add('show');
+    updateCombatHUD();
+  };
+  $('btnEndArmory').onclick = () => openArmory('upgrades');
+
+  $('btnOpenLobby').onclick = () => {
+    AUDIO.unlock(); AUDIO.tap();
+    hideAllOverlays();
+    game.phase = 'lobby';
+    renderLobby();
+    $('overlayLobby').classList.add('show');
+    updateCombatHUD();
+  };
+  $('btnArmory').onclick = () => openArmory('upgrades');
+  $('btnOpenArmoryOp').onclick = () => openArmory('operators');
+  $('btnMuseum').onclick = openMuseum;
+  $('btnWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
+  $('btnLobbyWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
+
+  $('tabUpgrades').onclick = () => { AUDIO.tap(); armoryTab = 'upgrades'; renderArmory(); };
+  $('tabOperators').onclick = () => { AUDIO.tap(); armoryTab = 'operators'; renderArmory(); };
+  $('btnToggleFlashcard').onclick = () => { AUDIO.tap(); wbFlashcardMode = !wbFlashcardMode; fcIndex = 0; renderWordbook(); };
+
+  $('btnSpeakTarget').onclick = () => {
+    AUDIO.unlock();
+    if (game.currentWord) {
+      AUDIO.speak(game.currentWord.en);
+      game.graceTimer = Math.max(game.graceTimer, 2.4); // Extra grace when re-listening!
+    }
+  };
+
+  $('btnMute').onclick = () => {
+    AUDIO.unlock();
+    const next = !AUDIO.isMuted();
+    AUDIO.setMuted(next);
+    $('btnMute').textContent = next ? '🔇' : '🔊';
+    $('btnMute').classList.toggle('active', !next);
+  };
+
+  $('btnSlowSpeech').onclick = () => {
+    AUDIO.unlock();
+    const next = !AUDIO.isSlow();
+    AUDIO.setSlow(next);
+    $('btnSlowSpeech').classList.toggle('active', next);
+    showToast(next ? '🐢 已开启慢速清晰朗读' : '⚡ 已恢复标准语速');
+    if (game.currentWord) AUDIO.speak(game.currentWord.en);
+  };
+
+  $('arenaActionBtn').onclick = () => {
+    AUDIO.unlock(); AUDIO.tap();
+    if (game.phase === 'safe') {
+      openSafeCracker();
+    } else if (game.phase === 'extract') {
+      game.player.autoMoveTo = 'extract';
+      game.player.targetX = game.heli.x;
+      game.player.targetY = game.heli.y;
+    }
+  };
+
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.onclick = () => {
+      AUDIO.tap();
+      $(btn.dataset.close).classList.remove('show');
+    };
+  });
+
+  // ========== BOOT ==========
+  resizeCanvas();
+  updateTopHUD();
+  updateCombatHUD();
+  renderLobby();
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</body>
+</html>
