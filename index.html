@@ -658,11 +658,12 @@ html, body {
 
 .mode-row {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-bottom: 14px;
 }
 .mode-card.mixed-special {
+  grid-column: 1 / -1;
   border-color: rgba(251, 113, 133, 0.55);
   background: linear-gradient(145deg, rgba(159, 18, 57, 0.24), rgba(15, 23, 42, 0.85));
 }
@@ -1098,7 +1099,7 @@ html, body {
   .speak-big-btn { width: 46px; height: 46px; font-size: 20px; }
   .target-right { gap: 8px; }
   .hud-stat-val { font-size: 15px; }
-  .mode-row { grid-template-columns: 1fr; }
+  .mode-row { grid-template-columns: repeat(2, 1fr); }
   .touch-tip { display: none; }
 }
 
@@ -2300,12 +2301,14 @@ window.DELTA_AUDIO = (function () {
     };
   }
 
-  const LEGACY_MODES = { normal: 'cn_to_en', blind: 'listen_to_cn', spell: 'cn_to_spell' };
+  const LEGACY_MODES = { normal: 'cn_to_en', blind: 'listen_to_en', spell: 'cn_to_spell' };
   const MODE_META = {
     cn_to_en: { coinMult: 1.0, redBonus: 0, africaMult: 1.0, label: '🎯 看汉打英' },
+    listen_to_en: { coinMult: 1.15, redBonus: 0.02, africaMult: 1.1, label: '👂 听英打英' },
     listen_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '🎧 听英选汉' },
     en_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '📖 看英辨义' },
-    cn_to_spell: { coinMult: 1.6, redBonus: 0.06, africaMult: 1.6, label: '🔤 看汉拼写' },
+    cn_to_spell: { coinMult: 1.55, redBonus: 0.05, africaMult: 1.5, label: '🔤 看汉拼写' },
+    listen_to_spell: { coinMult: 1.8, redBonus: 0.08, africaMult: 1.9, label: '🎙️ 听音拼写' },
     mixed: { coinMult: 2.0, redBonus: 0.1, africaMult: 2.5, label: '🔥 绝密混合考' }
   };
   const MIXED_SUBTYPES = ['cn_to_en', 'listen_to_cn', 'listen_to_en', 'en_to_cn', 'cn_to_spell', 'listen_to_spell'];
@@ -2698,7 +2701,8 @@ window.DELTA_AUDIO = (function () {
     game.mode = save.selectedMode;
     const numUnit = Number(game.unitKey);
     const hasReview = !isNaN(numUnit) && numUnit >= 2;
-    game.waveTotal = game.mode === 'cn_to_spell' ? 5 : (hasReview ? 7 : 6);
+    const isPureSpell = (game.mode === 'cn_to_spell' || game.mode === 'listen_to_spell');
+    game.waveTotal = isPureSpell ? 5 : (hasReview ? 7 : 6);
     game.mixedPlan = game.mode === 'mixed'
       ? shuffle(MIXED_SUBTYPES).concat(shuffle(MIXED_SUBTYPES))
       : [];
@@ -2769,7 +2773,7 @@ window.DELTA_AUDIO = (function () {
       const bw = (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2.2;
       return aw - bw;
     });
-    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (game.mode === 'cn_to_spell' ? 1 : 2) : 0;
+    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (isPureSpell ? 1 : 2) : 0;
     const mainCount = game.waveTotal - reviewCount;
     const mainList = weighted.slice(0, Math.min(mainCount, weighted.length)).map(w => ({ ...w, _review: false }));
     while (mainList.length < mainCount) mainList.push({ ...pool[randInt(0, pool.length - 1)], _review: false });
@@ -2998,8 +3002,14 @@ window.DELTA_AUDIO = (function () {
     spawnParticles(enemy.x, enemy.y, tierObj.color, 28, 290);
     spawnParticles(enemy.x, enemy.y, '#ffffff', 10, 210);
 
-    addFloatText(enemy.x, enemy.y - 24, `💥 ${w.en} = ${w.shortCn}`, tierObj.color, 19);
-    addFloatText(enemy.x, enemy.y + 4, `${lootName} +${fmtNum(lootVal)}`, '#fde68a', 17);
+    addFloatText(enemy.x, enemy.y - 24, `💥 ${w.en} = ${w.emoji} ${w.shortCn}`, tierObj.color, 21);
+    addFloatText(enemy.x, enemy.y + 6, `${lootName} +${fmtNum(lootVal)}`, '#fde68a', 17);
+
+    // 听英打英 / 盲听选对后，在顶部横幅醒目亮出中文释义！
+    if (game.waveSubType === 'listen_to_en') {
+      game.blindRevealed = true;
+      showToast(`✅ ${w.en} = ${w.emoji} ${w.shortCn}`, 'green');
+    }
 
     // Spawn magnet-flying Hafu Coins!
     const coinCount = 7 + Math.min(game.combo, 5);
@@ -3026,9 +3036,10 @@ window.DELTA_AUDIO = (function () {
     persist();
     updateCombatHUD();
 
+    const nextDelay = game.waveSubType === 'listen_to_en' ? 1050 : 650;
     setTimeout(() => {
       if (game.phase === 'combat') spawnWave();
-    }, 620);
+    }, nextDelay);
   }
 
   function handleWrongHit(enemy) {
@@ -3280,7 +3291,8 @@ window.DELTA_AUDIO = (function () {
         game.shakePower = 12;
         game.shockwaves.push({ x: W * 0.5, y: H * 0.45, r: 16, maxR: 220, color: '#fbbf24', life: 0.45, maxLife: 0.45 });
         spawnParticles(W * 0.5, H * 0.45, '#fbbf24', 36, 300);
-        addFloatText(W * 0.5, H * 0.40, `💥 ${word.en} = ${word.shortCn} +${fmtNum(val)}`, '#fde68a', 21);
+        addFloatText(W * 0.5, H * 0.40, `💥 ${word.en} = ${word.emoji} ${word.shortCn} +${fmtNum(val)}`, '#fde68a', 21);
+        if (isListenSpell) showToast(`✅ ${word.en} = ${word.emoji} ${word.shortCn}`, 'green');
         game.waveIndex++;
         persist();
         updateTopHUD();
@@ -4404,11 +4416,13 @@ window.DELTA_AUDIO = (function () {
   function renderLobby() {
     save.selectedMode = normalizeMode(save.selectedMode);
     const modes = [
-      { id: 'cn_to_en', title: '🎯 看汉打英', desc: '义→形：看中文不剧透发音，直击对应英文怪', bonus: '标准收益 ×1.0' },
-      { id: 'listen_to_cn', title: '🎧 听英选汉', desc: '音→义：听英语读音，马上击爆正确中文意思！', bonus: '币×1.25 · 大红+3%' },
-      { id: 'en_to_cn', title: '📖 看英辨义', desc: '形→义：看英文单词，秒选对应中文含义！', bonus: '币×1.25 · 大红+3%' },
-      { id: 'cn_to_spell', title: '🔤 看汉拼写', desc: '义→拼：看中文（如“种子”）直接拼出 seed！', bonus: '币×1.6 · 大红+6%' },
-      { id: 'mixed', title: '🔥 绝密混合考', desc: '音形义6题型全随机（听英选汉/看英辨义/看汉拼写/听音拼写）', bonus: '币×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
+      { id: 'cn_to_en', title: '🎯 看汉打英', desc: '义→形：看中文不剧透读音，击爆英文怪', bonus: '标准收益 ×1.0' },
+      { id: 'listen_to_en', title: '👂 听英打英', desc: '音→形：听英语选英文，选对后亮出中文释义', bonus: '币×1.15 · 大红+2%' },
+      { id: 'listen_to_cn', title: '🎧 听英选汉', desc: '音→义：听英语读音，马上击爆正确中文意思', bonus: '币×1.25 · 大红+3%' },
+      { id: 'en_to_cn', title: '📖 看英辨义', desc: '形→义：看英文单词，秒选对应中文含义', bonus: '币×1.25 · 大红+3%' },
+      { id: 'cn_to_spell', title: '🔤 看汉拼写', desc: '义→拼：看中文（如“种子”）直接拼出 seed', bonus: '币×1.55 · 大红+5%' },
+      { id: 'listen_to_spell', title: '🎙️ 听音拼写', desc: '音→拼（高难！）：盲听读音拼出单词，拼对亮中文', bonus: '币×1.8 · 大红+8% · 非洲之心×1.9' },
+      { id: 'mixed', title: '🔥 绝密混合考（终极高爆率）', desc: '音·形·义全部 6 种题型每波高能随机切换！听英选汉 / 看英辨义 / 听英打英 / 看汉打英 / 看汉拼写 / 听音拼写', bonus: '最高收益 ×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
     ];
 
     $('lobbyModeRow').innerHTML = modes.map(m => `
