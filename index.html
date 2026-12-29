@@ -1266,13 +1266,16 @@ html, body {
             </div>
           </div>
           <div class="modal-body">
-            <div class="section-label">1. 每次练习题量（艾宾浩斯 1/3/7/14/30 天动态复习）</div>
-            <div class="deck-size-row" id="lobbyDeckRow"></div>
+            <div class="section-label">1. 选择教材词书（支持持续扩充多本教材）</div>
+            <div class="deck-size-row" id="lobbyBookRow" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));"></div>
 
-            <div class="section-label">2. 选择「音 · 形 · 义 · 读」作战模式</div>
+            <div class="section-label">2. 每次练习配比（自动混入旧单元 + 艾宾浩斯 1/3/7/14/30 天动态复习）</div>
+            <div class="deck-size-row" id="lobbyDeckRow" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));"></div>
+
+            <div class="section-label">3. 选择「音 · 形 · 义 · 读 · 拼」作战模式</div>
             <div class="mode-row" id="lobbyModeRow"></div>
 
-            <div class="section-label" style="margin-top:4px;">3. 选择沪教版四年级上册战区（共 124 词）</div>
+            <div class="section-label" style="margin-top:4px;">4. 选择战区单元</div>
             <div class="unit-grid" id="lobbyUnitGrid"></div>
           </div>
           <div class="modal-foot">
@@ -1304,6 +1307,7 @@ html, body {
           </div>
           <div class="modal-body" id="endBody"></div>
           <div class="modal-foot">
+            <button class="btn-ghost" id="btnEndCopyReport">📋 复制学习报告</button>
             <button class="btn-ghost" id="btnEndLobby">🗺️ 换战区</button>
             <button class="btn-gold" id="btnEndArmory">🛒 升级军械库</button>
             <button class="btn-primary" id="btnEndRestart">🚀 再打一局！</button>
@@ -1349,6 +1353,7 @@ html, body {
           <div class="modal-head">
             <div class="modal-title">📖 沪教四上 · 战备词库（124词）</div>
             <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-ghost" id="btnWbCopyReport" style="min-height:36px;padding:4px 12px;font-size:13px;">📋 复制学习报告</button>
               <button class="btn-gold" id="btnToggleFlashcard" style="min-height:36px;padding:4px 12px;font-size:13px;">🃏 词卡速记</button>
               <button class="close-btn" data-close="overlayWordbook">✕</button>
             </div>
@@ -1393,8 +1398,34 @@ html, body {
   </div>
 
   <script>
-// 沪教版·新课标四年级上·词汇表（全8单元共124词）+ 三角洲战区映射 + 大红藏品库
+// 教材库架构（可扩展多本教材！）+ 沪教版·新课标四年级上·词汇表（124词）+ 三角洲战区映射
 window.DELTA_DATA = {
+  books: [
+    {
+      id: 'hj_4a',
+      name: '沪教版·新课标四年级上册',
+      shortName: '沪教四上',
+      desc: '全 8 单元 · 共 124 个核心词汇与短语',
+      icon: '📘',
+      ready: true
+    },
+    {
+      id: 'hj_4b',
+      name: '沪教版·新课标四年级下册',
+      shortName: '沪教四下',
+      desc: '敬请期待 · 发词表即可一键扩充入库',
+      icon: '📗',
+      ready: false
+    },
+    {
+      id: 'ket_core',
+      name: '剑桥 KET 核心高频词库',
+      shortName: 'KET 核心词',
+      desc: '敬请期待 · 支持随时导入多本教材切换',
+      icon: '📙',
+      ready: false
+    }
+  ],
   units: [
     {
       id: 1,
@@ -2413,19 +2444,31 @@ window.DELTA_CLOUD = (function () {
     return [cls, name, no || ''].map(s => String(s || '').trim()).join('|');
   }
 
+  const DIM_LABELS = {
+    know: '认识意思',
+    listen: '听懂',
+    read: '会读',
+    spell_cn: '看汉拼写',
+    spell_listen: '听音拼写'
+  };
+
   function emptyWordStat() {
     return {
       ok: 0,
       err: 0,
       streak: 0,
+      consecErr: 0,
+      lastErrDim: '',
       intervalDays: 1,
+      firstDate: '',
       lastDate: '',
       nextReviewDate: todayStr(0),
       dims: {
         know: { ok: 0, err: 0 },
         listen: { ok: 0, err: 0 },
         read: { ok: 0, err: 0 },
-        spell: { ok: 0, err: 0 }
+        spell_cn: { ok: 0, err: 0 },
+        spell_listen: { ok: 0, err: 0 }
       }
     };
   }
@@ -2435,34 +2478,43 @@ window.DELTA_CLOUD = (function () {
     if (!save.wordStats[wordId]) save.wordStats[wordId] = emptyWordStat();
     const st = save.wordStats[wordId];
     if (!st.dims) st.dims = emptyWordStat().dims;
-    ['know', 'listen', 'read', 'spell'].forEach(k => {
+    // 兼容旧版 spell 字段，平滑迁移到 spell_cn
+    if (st.dims.spell && !st.dims.spell_cn) {
+      st.dims.spell_cn = { ok: st.dims.spell.ok || 0, err: st.dims.spell.err || 0 };
+    }
+    ['know', 'listen', 'read', 'spell_cn', 'spell_listen'].forEach(k => {
       if (!st.dims[k]) st.dims[k] = { ok: 0, err: 0 };
     });
+    if (typeof st.consecErr !== 'number') st.consecErr = 0;
+    if (typeof st.lastErrDim !== 'string') st.lastErrDim = '';
+    if (!st.firstDate && st.lastDate) st.firstDate = st.lastDate;
     return st;
   }
 
-  // 根据题型自动映射到 4 大能力维度：认识(know) / 听懂(listen) / 会读(read) / 会拼(spell)
+  // 严格区分 5 大能力维度：认识意思 / 听懂 / 会读 / 看中文拼写 / 听音拼写
   function subTypeToDim(subType) {
     if (subType === 'listen_to_cn' || subType === 'listen_to_en') return 'listen';
     if (subType === 'speak_read') return 'read';
-    if (subType === 'cn_to_spell' || subType === 'listen_to_spell' || subType === 'safe_spell') return 'spell';
-    return 'know'; // cn_to_en, en_to_cn
+    if (subType === 'listen_to_spell') return 'spell_listen';
+    if (subType === 'cn_to_spell' || subType === 'safe_spell') return 'spell_cn';
+    return 'know';
   }
 
-  // 记录单字答题结果，并按 1/3/7/14/30 天动态调整复习间隔！
+  // 记录单字答题结果，追踪连续错误与失败维度，按 1/3/7/14/30 天动态调整复习间隔！
   function recordAttempt(save, word, subType, isCorrect) {
     const st = ensureWordStat(save, word.id);
     const dim = subTypeToDim(subType);
     const today = todayStr(0);
+    if (!st.firstDate) st.firstDate = today;
     st.lastDate = today;
 
     if (isCorrect) {
       st.ok += 1;
       st.streak += 1;
+      st.consecErr = 0;
       st.dims[dim].ok += 1;
       const curIdx = Math.max(0, SRS_INTERVALS.indexOf(st.intervalDays));
       const acc = st.ok / Math.max(1, st.ok + st.err);
-      // 正确率较高且连对时晋级下一间隔（1→3→7→14→30天），曾频繁出错的词需连对2次再拉长间隔
       const canAdvance = st.err === 0 || (acc >= 0.65 && st.streak >= 2);
       const nextIdx = canAdvance ? Math.min(SRS_INTERVALS.length - 1, curIdx + 1) : curIdx;
       st.intervalDays = SRS_INTERVALS[nextIdx];
@@ -2470,8 +2522,9 @@ window.DELTA_CLOUD = (function () {
     } else {
       st.err += 1;
       st.streak = 0;
+      st.consecErr += 1;
+      st.lastErrDim = dim;
       st.dims[dim].err += 1;
-      // 答错立即重置回第 1 天复习间隔，并设为今日立即到期以提升出现频率！
       st.intervalDays = 1;
       st.nextReviewDate = today;
     }
@@ -2496,21 +2549,28 @@ window.DELTA_CLOUD = (function () {
     if (!st || !st.lastDate) return 2 + (word.unit === curUnit - 1 ? 2.5 : 0) + Math.random();
     const overdue = daysBetween(st.nextReviewDate || today, today); // >=0 表示已到 1/3/7/14/30 天复习点！
     const dueBonus = overdue >= 0 ? 12 + Math.min(overdue, 30) * 0.6 : -4;
-    const dimWeak = ['know', 'listen', 'read', 'spell'].filter(k => (st.dims && st.dims[k] && st.dims[k].ok > 0)).length;
-    return dueBonus + (4 - dimWeak) * 1.4 + st.err * 1.5 + (word.unit === curUnit - 1 ? 1.8 : 0) + Math.random() * 1.5;
+    const dimWeak = ['know', 'listen', 'read', 'spell_cn', 'spell_listen'].filter(k => (st.dims && st.dims[k] && st.dims[k].ok > 0)).length;
+    return dueBonus + (5 - dimWeak) * 1.4 + st.err * 1.5 + (word.unit === curUnit - 1 ? 1.8 : 0) + Math.random() * 1.5;
   }
 
-  // 构建 15 词（5当前 + 5高频错词 + 5旧单元）或 7 词（3+2+2）智能练习队列
-  function buildSmartDeck(save, unitKey, totalCount, allWords) {
+  // 构建智能练习队列：
+  // 默认 '60_25_15'：60%当前单元 + 25%已学旧单元复习 + 15%历史错词（15词=9+4+2；7词=4+2+1）
+  // 可选 '5_5_5'：5当前 + 5高频错词 + 5以前单元旧词
+  function buildSmartDeck(save, unitKey, totalCount, allWords, ratioMode = '60_25_15') {
     const numUnit = Number(unitKey);
     const isUnit = !isNaN(numUnit) && numUnit >= 1 && numUnit <= 8;
     const today = todayStr(0);
 
-    let wantCur = totalCount >= 15 ? 5 : 3;
-    let wantErr = totalCount >= 15 ? 5 : 2;
-    let wantRev = totalCount >= 15 ? 5 : (totalCount - wantCur - wantErr);
+    let wantCur, wantRev, wantErr;
+    if (ratioMode === '5_5_5' && totalCount >= 15) {
+      wantCur = 5; wantErr = 5; wantRev = 5;
+    } else {
+      wantCur = Math.round(totalCount * 0.6);
+      wantRev = Math.round(totalCount * 0.25);
+      wantErr = Math.max(1, totalCount - wantCur - wantRev);
+    }
     if (unitKey === 'wrong') { wantErr = totalCount; wantCur = 0; wantRev = 0; }
-    if (unitKey === 'all') { wantCur = Math.ceil(totalCount / 2); wantErr = Math.floor(totalCount / 2); wantRev = 0; }
+    if (unitKey === 'all') { wantCur = Math.ceil(totalCount * 0.6); wantErr = totalCount - wantCur; wantRev = 0; }
 
     const usedIds = new Set();
     const pickUnique = (list, count, sourceTag) => {
@@ -2590,13 +2650,16 @@ window.DELTA_CLOUD = (function () {
   }
 
   async function upsertStudent(profile, stats) {
-    if (!profile || !profile.className || !profile.studentName) return null;
-    const key = makeStudentKey(profile.className, profile.studentName, profile.studentNo);
+    if (!profile || !profile.studentName) return null;
+    const cls = (profile.className || '词洲特训营').trim();
+    const name = profile.studentName.trim();
+    const no = (profile.studentNo || '').trim();
+    const key = no ? makeStudentKey(cls, name, no) : name.toLowerCase();
     const body = {
       student_key: key,
-      class_name: profile.className.trim(),
-      student_name: profile.studentName.trim(),
-      student_no: (profile.studentNo || '').trim(),
+      class_name: cls,
+      student_name: name,
+      student_no: no,
       rank_title: (stats && stats.rankTitle) || '新兵列兵',
       learned_count: (stats && stats.learnedCount) || 0,
       total_stars: (stats && stats.totalStars) || 0,
@@ -2634,8 +2697,15 @@ window.DELTA_CLOUD = (function () {
       loc.dims.listen.err = Math.max(loc.dims.listen.err, r.listen_err || 0);
       loc.dims.read.ok = Math.max(loc.dims.read.ok, r.read_ok || 0);
       loc.dims.read.err = Math.max(loc.dims.read.err, r.read_err || 0);
-      loc.dims.spell.ok = Math.max(loc.dims.spell.ok, r.spell_ok || 0);
-      loc.dims.spell.err = Math.max(loc.dims.spell.err, r.spell_err || 0);
+      loc.dims.spell_cn.ok = Math.max(loc.dims.spell_cn.ok, r.spell_cn_ok || r.spell_ok || 0);
+      loc.dims.spell_cn.err = Math.max(loc.dims.spell_cn.err, r.spell_cn_err || r.spell_err || 0);
+      loc.dims.spell_listen.ok = Math.max(loc.dims.spell_listen.ok, r.spell_listen_ok || 0);
+      loc.dims.spell_listen.err = Math.max(loc.dims.spell_listen.err, r.spell_listen_err || 0);
+      loc.consecErr = Math.max(loc.consecErr || 0, r.consec_err || 0);
+      if (r.last_err_dim) loc.lastErrDim = r.last_err_dim;
+      if (r.first_practiced_date && (!loc.firstDate || r.first_practiced_date < loc.firstDate)) {
+        loc.firstDate = r.first_practiced_date;
+      }
     }
   }
 
@@ -2657,14 +2727,20 @@ window.DELTA_CLOUD = (function () {
         correct_count: st.ok,
         wrong_count: st.err,
         streak: st.streak,
+        consec_err: st.consecErr || 0,
+        last_err_dim: st.lastErrDim || '',
         interval_days: SRS_INTERVALS.includes(st.intervalDays) ? st.intervalDays : 1,
+        first_practiced_date: st.firstDate || st.lastDate || today,
         next_review_date: st.nextReviewDate || today,
         last_practiced_date: st.lastDate || today,
         last_practiced_at: new Date().toISOString(),
         know_ok: st.dims.know.ok, know_err: st.dims.know.err,
         listen_ok: st.dims.listen.ok, listen_err: st.dims.listen.err,
         read_ok: st.dims.read.ok, read_err: st.dims.read.err,
-        spell_ok: st.dims.spell.ok, spell_err: st.dims.spell.err
+        spell_ok: st.dims.spell_cn.ok + st.dims.spell_listen.ok,
+        spell_err: st.dims.spell_cn.err + st.dims.spell_listen.err,
+        spell_cn_ok: st.dims.spell_cn.ok, spell_cn_err: st.dims.spell_cn.err,
+        spell_listen_ok: st.dims.spell_listen.ok, spell_listen_err: st.dims.spell_listen.err
       });
     }
     if (!payload.length) return;
@@ -2693,6 +2769,95 @@ window.DELTA_CLOUD = (function () {
     return { students: students || [], progress: progress || [], sessions: sessions || [] };
   }
 
+  // 生成老师要求格式的一键复制「本周学习情况」报告（学生端与云端教师后台共用！）
+  function generateWeeklyReportText(studentName, progressList, sessionsList) {
+    const today = todayStr(0);
+    const weekAgo = todayStr(-6); // 最近7天（含今天）
+
+    const weekSessions = (sessionsList || []).filter(s => {
+      const d = (s.date || (s.practiced_at ? String(s.practiced_at).slice(0, 10) : ''));
+      return d && d >= weekAgo;
+    });
+
+    const weekWords = (progressList || []).filter(p => {
+      const ld = p.last_practiced_date || p.lastDate || '';
+      return ld && ld >= weekAgo;
+    });
+
+    const newWords = weekWords.filter(p => {
+      const fd = p.first_practiced_date || p.firstDate || p.last_practiced_date || p.lastDate || '';
+      return fd >= weekAgo && (p.correct_count || p.ok || 0) + (p.wrong_count || p.err || 0) <= 2;
+    });
+    const reviewWordsCount = Math.max(0, weekWords.length - newWords.length);
+
+    // 连续错误（consec_err >= 2 或近期连错）及具体出错环节
+    const consecList = (progressList || [])
+      .filter(p => (p.consec_err || p.consecErr || 0) >= 2 || ((p.wrong_count || p.err || 0) >= 2 && (p.streak || 0) === 0))
+      .sort((a, b) => (b.consec_err || b.consecErr || 0) - (a.consec_err || a.consecErr || 0) || (b.wrong_count || b.err || 0) - (a.wrong_count || a.err || 0))
+      .slice(0, 8)
+      .map(p => {
+        let dimKey = p.last_err_dim || p.lastErrDim || '';
+        if (!dimKey) {
+          const pairs = [
+            ['spell_listen', p.spell_listen_err ?? p.dims?.spell_listen?.err ?? 0],
+            ['spell_cn', p.spell_cn_err ?? p.dims?.spell_cn?.err ?? 0],
+            ['listen', p.listen_err ?? p.dims?.listen?.err ?? 0],
+            ['know', p.know_err ?? p.dims?.know?.err ?? 0],
+            ['read', p.read_err ?? p.dims?.read?.err ?? 0]
+          ].sort((a, b) => b[1] - a[1]);
+          dimKey = pairs[0][1] > 0 ? pairs[0][0] : 'know';
+        }
+        return `${p.word_en || p.en} — ${DIM_LABELS[dimKey] || '认识意思'}`;
+      });
+
+    // 超过 7 天未复习的旧词
+    const staleWords = (progressList || [])
+      .filter(p => {
+        const ld = p.last_practiced_date || p.lastDate || '';
+        return ld && daysBetween(ld, today) > 7;
+      })
+      .sort((a, b) => (a.last_practiced_date || a.lastDate || '').localeCompare(b.last_practiced_date || b.lastDate || ''))
+      .slice(0, 12)
+      .map(p => p.word_en || p.en);
+
+    // 建议复习单元（按连错 + 超7天未复习 + 今日到期综合评分）
+    const unitScores = {};
+    for (const p of (progressList || [])) {
+      const u = p.unit;
+      if (!u) continue;
+      let sc = 0;
+      if ((p.consec_err || p.consecErr || 0) >= 2) sc += 4;
+      if ((p.wrong_count || p.err || 0) > (p.correct_count || p.ok || 0)) sc += 2;
+      const ld = p.last_practiced_date || p.lastDate || '';
+      if (ld && daysBetween(ld, today) > 7) sc += 3;
+      const nr = p.next_review_date || p.nextReviewDate || '';
+      if (nr && nr <= today) sc += 1.5;
+      if (sc > 0) unitScores[u] = (unitScores[u] || 0) + sc;
+    }
+    const suggestUnits = Object.entries(unitScores)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([u]) => `Unit ${u}`);
+
+    const lines = [
+      `本周学习情况${studentName ? `（${studentName}）` : ''}`,
+      `练习次数：${weekSessions.length}次`,
+      `涉及单词：${weekWords.length}个`,
+      `新学单词：${newWords.length}个`,
+      `旧词复习：${reviewWordsCount}个`,
+      ``,
+      `连续错误：`,
+      ...(consecList.length ? consecList : ['暂无连续错误，表现很稳！']),
+      ``,
+      `超过7天未复习：`,
+      staleWords.length ? staleWords.join('、') : '暂无（复习节奏很棒！）',
+      ``,
+      `建议复习：`,
+      suggestUnits.length ? suggestUnits.join('、') : '继续按计划推进当前单元即可'
+    ];
+    return lines.join('\n');
+  }
+
   return {
     todayStr,
     daysBetween,
@@ -2706,6 +2871,8 @@ window.DELTA_CLOUD = (function () {
     syncWordBatch,
     saveSessionReport,
     fetchClassroomOverview,
+    generateWeeklyReportText,
+    DIM_LABELS,
     SRS_INTERVALS
   };
 })();
@@ -2726,22 +2893,23 @@ window.DELTA_TEACHER = (function () {
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   function dimMark(ok, err) {
-    if (ok > 0 && err === 0) return `<span style="color:#4ade80;font-weight:800;">✅${ok}</span>`;
+    if (ok > 0 && err === 0) return `<span style="color:#4ade80;font-weight:800;">✅</span>`;
     if (ok > 0 && err > 0) return `<span style="color:#fbbf24;font-weight:800;">⚠️${ok}/${err}</span>`;
-    if (err > 0) return `<span style="color:#fb7185;font-weight:800;">❌${err}</span>`;
+    if (err > 0) return `<span style="color:#fb7185;font-weight:800;">❌</span>`;
     return `<span style="color:#475569;">—</span>`;
   }
 
   function calcDimRates(progressRows) {
     const totalWords = window.DELTA_DATA.words.length;
-    const dims = { know: 0, listen: 0, read: 0, spell: 0 };
+    const dims = { know: 0, listen: 0, read: 0, spellCn: 0, spellListen: 0 };
     let totalOk = 0, totalErr = 0, dueToday = 0;
     const today = window.DELTA_CLOUD.todayStr(0);
     for (const r of progressRows) {
       if ((r.know_ok || 0) > 0) dims.know++;
       if ((r.listen_ok || 0) > 0) dims.listen++;
       if ((r.read_ok || 0) > 0) dims.read++;
-      if ((r.spell_ok || 0) > 0) dims.spell++;
+      if ((r.spell_cn_ok || r.spell_ok || 0) > 0) dims.spellCn++;
+      if ((r.spell_listen_ok || 0) > 0) dims.spellListen++;
       totalOk += r.correct_count || 0;
       totalErr += r.wrong_count || 0;
       if (r.next_review_date && r.next_review_date <= today) dueToday++;
@@ -2752,7 +2920,8 @@ window.DELTA_TEACHER = (function () {
       know: dims.know, knowPct: pct(dims.know),
       listen: dims.listen, listenPct: pct(dims.listen),
       read: dims.read, readPct: pct(dims.read),
-      spell: dims.spell, spellPct: pct(dims.spell),
+      spellCn: dims.spellCn, spellCnPct: pct(dims.spellCn),
+      spellListen: dims.spellListen, spellListenPct: pct(dims.spellListen),
       totalOk, totalErr, acc, dueToday
     };
   }
@@ -2839,14 +3008,14 @@ window.DELTA_TEACHER = (function () {
       const lastStr = s.last_active_at ? new Date(s.last_active_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
       return `
         <tr>
-          <td><strong>${esc(s.class_name)}</strong></td>
-          <td><strong>${esc(s.student_name)}</strong>${s.student_no ? ` <span style="color:#94a3b8;">#${esc(s.student_no)}</span>` : ''}</td>
+          <td><strong>${esc(s.student_name)}</strong></td>
           <td>${esc(s.rank_title)} · ${s.learned_count || 0}词</td>
           <td>
             <span class="dim-pill">认${r.knowPct}%</span>
             <span class="dim-pill">听${r.listenPct}%</span>
             <span class="dim-pill">读${r.readPct}%</span>
-            <span class="dim-pill">拼${r.spellPct}%</span>
+            <span class="dim-pill">看拼${r.spellCnPct}%</span>
+            <span class="dim-pill">听拼${r.spellListenPct}%</span>
           </td>
           <td style="color:${r.acc >= 80 ? '#4ade80' : (r.acc >= 60 ? '#fbbf24' : '#fb7185')};font-weight:800;">${r.acc}%</td>
           <td style="color:#fda4af;">${r.dueToday}词</td>
@@ -2875,10 +3044,10 @@ window.DELTA_TEACHER = (function () {
       <div class="t-table-wrap">
         <table class="t-table">
           <thead>
-            <tr><th>班级</th><th>学生</th><th>军衔/已学</th><th>四维掌握(认/听/读/拼)</th><th>正确率</th><th>今日待复习</th><th>最近活跃</th><th>操作</th></tr>
+            <tr><th>学生昵称</th><th>军衔/已学</th><th>五维掌握(认/听/读/看拼/听拼)</th><th>正确率</th><th>今日待复习</th><th>最近活跃</th><th>操作</th></tr>
           </thead>
           <tbody>
-            ${rowsHtml || '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;">暂无学生记录。学生在平板输入姓名并完成练习后将自动同步到这里！</td></tr>'}
+            ${rowsHtml || '<tr><td colspan="7" style="text-align:center;padding:28px;color:#94a3b8;">暂无学生记录。学生在平板输入昵称并完成练习后将自动同步到这里！</td></tr>'}
           </tbody>
         </table>
       </div>
@@ -2923,7 +3092,8 @@ window.DELTA_TEACHER = (function () {
           <td>${p ? dimMark(p.know_ok, p.know_err) : '<span style="color:#475569;">—</span>'}</td>
           <td>${p ? dimMark(p.listen_ok, p.listen_err) : '<span style="color:#475569;">—</span>'}</td>
           <td>${p ? dimMark(p.read_ok, p.read_err) : '<span style="color:#475569;">—</span>'}</td>
-          <td>${p ? dimMark(p.spell_ok, p.spell_err) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? dimMark(p.spell_cn_ok || p.spell_ok || 0, p.spell_cn_err || 0) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? dimMark(p.spell_listen_ok || 0, p.spell_listen_err || 0) : '<span style="color:#475569;">—</span>'}</td>
           <td>${p ? `<span style="color:#4ade80;">${p.correct_count}</span> / <span style="color:#fb7185;">${p.wrong_count}</span>` : '0 / 0'}</td>
           <td>${p ? `第${p.interval_days}天` : '未练'}</td>
           <td style="font-size:12px;">${p && p.last_practiced_date ? esc(p.last_practiced_date) : '—'}</td>
@@ -2941,19 +3111,20 @@ window.DELTA_TEACHER = (function () {
     $('teacherBody').innerHTML = `
       <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
         <button class="btn-ghost" id="btnBackRoster" style="min-height:36px;">⬅️ 返回全班列表</button>
-        <div style="font-size:16px;font-weight:900;color:#fff;">${esc(stu.class_name)} · ${esc(stu.student_name)} ${stu.student_no ? '(#' + esc(stu.student_no) + ')' : ''}</div>
+        <div style="font-size:16px;font-weight:900;color:#fff;">🧑‍🎓 ${esc(stu.student_name)}</div>
         <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
-          <button class="btn-gold" id="btnCopyWechat" style="min-height:36px;padding:4px 12px;font-size:12px;">📋 复制家长报告</button>
+          <button class="btn-gold" id="btnCopyWechat" style="min-height:36px;padding:4px 12px;font-size:12px;">📋 复制学习报告</button>
           <button class="btn-ghost" id="btnPrintRep" style="min-height:36px;padding:4px 12px;font-size:12px;">🖨️ 打印/PDF</button>
           <button class="btn-primary" id="btnCsvStu" style="min-height:36px;padding:4px 12px;font-size:12px;">📥 导出个人 CSV</button>
         </div>
       </div>
 
       <div class="dim-kpi-grid">
-        <div class="stat-box"><div class="stat-box-num" style="color:#38bdf8;">${rates.know}/124 (${rates.knowPct}%)</div><div class="stat-box-lbl">👁️ 认识（看英辨义/看汉打英）</div></div>
-        <div class="stat-box"><div class="stat-box-num" style="color:#c084fc;">${rates.listen}/124 (${rates.listenPct}%)</div><div class="stat-box-lbl">🎧 听懂（听英选汉/听英打英）</div></div>
-        <div class="stat-box"><div class="stat-box-num" style="color:#34d399;">${rates.read}/124 (${rates.readPct}%)</div><div class="stat-box-lbl">🎤 会读（开口跟读测评）</div></div>
-        <div class="stat-box"><div class="stat-box-num" style="color:#fbbf24;">${rates.spell}/124 (${rates.spellPct}%)</div><div class="stat-box-lbl">🔤 会拼（看汉/听音拼写）</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#38bdf8;">${rates.know}/124 (${rates.knowPct}%)</div><div class="stat-box-lbl">👁️ 认识意思</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#c084fc;">${rates.listen}/124 (${rates.listenPct}%)</div><div class="stat-box-lbl">🎧 听懂</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#34d399;">${rates.read}/124 (${rates.readPct}%)</div><div class="stat-box-lbl">🎤 会读</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#fbbf24;">${rates.spellCn}/124 (${rates.spellCnPct}%)</div><div class="stat-box-lbl">🔤 看中文拼写</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#fb7185;">${rates.spellListen}/124 (${rates.spellListenPct}%)</div><div class="stat-box-lbl">🎙️ 听音拼写</div></div>
       </div>
 
       <div class="tab-bar" style="margin:10px 0 8px;">
@@ -2964,8 +3135,8 @@ window.DELTA_TEACHER = (function () {
 
       <div class="t-table-wrap" style="max-height:320px;">
         <table class="t-table">
-          <thead><tr><th>单词</th><th>认识</th><th>听懂</th><th>会读</th><th>会拼</th><th>对/错</th><th>复习间隔</th><th>最后练习</th><th>下次复习</th></tr></thead>
-          <tbody>${wordRows || '<tr><td colspan="9" style="text-align:center;padding:20px;color:#94a3b8;">当前筛选无记录</td></tr>'}</tbody>
+          <thead><tr><th>单词</th><th>认识意思</th><th>听懂</th><th>会读</th><th>看中文拼写</th><th>听音拼写</th><th>对/错</th><th>复习间隔</th><th>最后练习</th><th>下次复习</th></tr></thead>
+          <tbody>${wordRows || '<tr><td colspan="10" style="text-align:center;padding:20px;color:#94a3b8;">当前筛选无记录</td></tr>'}</tbody>
         </table>
       </div>
 
@@ -2980,7 +3151,7 @@ window.DELTA_TEACHER = (function () {
       b.onclick = () => { wordFilter = b.dataset.twf; renderStudentReport(); };
     });
     $('btnCsvStu').onclick = () => exportStudentCSV(stu, progMap);
-    $('btnCopyWechat').onclick = () => copyWechatReport(stu, stuProg, rates);
+    $('btnCopyWechat').onclick = () => copyWechatReport(stu, stuProg, stuSess);
     $('btnPrintRep').onclick = () => printStudentReport(stu, stuProg, rates);
   }
 
@@ -2995,60 +3166,50 @@ window.DELTA_TEACHER = (function () {
   }
 
   function exportClassCSV(students, progByStu) {
-    const rows = [['班级', '姓名', '学号', '军衔', '已掌握词数', '认识%', '听懂%', '会读%', '会拼%', '总正确率%', '今日待复习', '累计局数', '最近活跃']];
+    const rows = [['学生昵称', '军衔', '已掌握词数', '认识意思%', '听懂%', '会读%', '看中文拼写%', '听音拼写%', '总正确率%', '今日待复习', '累计局数', '最近活跃']];
     for (const s of students) {
       const r = calcDimRates(progByStu.get(s.id) || []);
-      rows.push([s.class_name, s.student_name, s.student_no || '', s.rank_title, s.learned_count || 0, r.knowPct, r.listenPct, r.readPct, r.spellPct, r.acc, r.dueToday, s.raids_completed || 0, s.last_active_at || '']);
+      rows.push([s.student_name, s.rank_title, s.learned_count || 0, r.knowPct, r.listenPct, r.readPct, r.spellCnPct, r.spellListenPct, r.acc, r.dueToday, s.raids_completed || 0, s.last_active_at || '']);
     }
     downloadCSV(`词洲行动_全班单词报告_${window.DELTA_CLOUD.todayStr(0)}.csv`, rows);
   }
 
   function exportStudentCSV(stu, progMap) {
-    const rows = [['单元', '英文单词', '中文释义', '认识(对/错)', '听懂(对/错)', '会读(对/错)', '会拼(对/错)', '总正确', '总错误', '复习间隔(天)', '最后练习日期', '下次复习日期']];
+    const rows = [['单元', '英文单词', '中文释义', '认识意思', '听懂', '会读', '看中文拼写', '听音拼写', '总正确', '总错误', '连续错误', '复习间隔(天)', '最后练习日期', '下次复习日期']];
+    const flag = (ok, err) => ok > 0 && err === 0 ? '✅' : (ok > 0 ? `⚠️(${ok}/${err})` : (err > 0 ? '❌' : '—'));
     for (const w of window.DELTA_DATA.words) {
       const p = progMap.get(w.id);
       rows.push([
         'Unit ' + w.unit, w.en, w.shortCn,
-        p ? `${p.know_ok}/${p.know_err}` : '0/0',
-        p ? `${p.listen_ok}/${p.listen_err}` : '0/0',
-        p ? `${p.read_ok}/${p.read_err}` : '0/0',
-        p ? `${p.spell_ok}/${p.spell_err}` : '0/0',
-        p ? p.correct_count : 0, p ? p.wrong_count : 0,
+        p ? flag(p.know_ok, p.know_err) : '—',
+        p ? flag(p.listen_ok, p.listen_err) : '—',
+        p ? flag(p.read_ok, p.read_err) : '—',
+        p ? flag(p.spell_cn_ok || p.spell_ok || 0, p.spell_cn_err || 0) : '—',
+        p ? flag(p.spell_listen_ok || 0, p.spell_listen_err || 0) : '—',
+        p ? p.correct_count : 0, p ? p.wrong_count : 0, p ? (p.consec_err || 0) : 0,
         p ? p.interval_days : 1, p ? p.last_practiced_date : '未练', p ? p.next_review_date : '—'
       ]);
     }
-    downloadCSV(`${stu.class_name}_${stu.student_name}_124词四维报告.csv`, rows);
+    downloadCSV(`${stu.student_name}_124词五维报告.csv`, rows);
   }
 
-  function copyWechatReport(stu, stuProg, rates) {
-    const hard = stuProg.filter(p => p.wrong_count > 0).sort((a, b) => b.wrong_count - a.wrong_count).slice(0, 6);
-    const hardTxt = hard.length ? hard.map(w => `${w.word_en}(${w.word_cn},错${w.wrong_count}次)`).join('、') : '暂无高频错词，继续保持！';
-    const text = [
-      `📊【沪教四上英语·词洲行动学习报告】`,
-      `学生：${stu.class_name} ${stu.student_name}${stu.student_no ? ' (#' + stu.student_no + ')' : ''}`,
-      `军衔：${stu.rank_title} · 累计完成 ${stu.raids_completed || 0} 次训练 · 综合正确率 ${rates.acc}%`,
-      `四维掌握（共124词）：`,
-      `  👁️ 认识：${rates.know}词 (${rates.knowPct}%)`,
-      `  🎧 听懂：${rates.listen}词 (${rates.listenPct}%)`,
-      `  🎤 会读：${rates.read}词 (${rates.readPct}%)`,
-      `  🔤 会拼：${rates.spell}词 (${rates.spellPct}%)`,
-      `⏰ 今日艾宾浩斯到期需复习：${rates.dueToday} 词`,
-      `🔥 重点待巩固错词：${hardTxt}`
-    ].join('\n');
+  function copyWechatReport(stu, stuProg, stuSess) {
+    const text = window.DELTA_CLOUD.generateWeeklyReportText(stu.student_name, stuProg, stuSess);
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => alert('✅ 已复制家长反馈报告，可直接粘贴发微信！')).catch(() => prompt('请全选复制报告：', text));
+      navigator.clipboard.writeText(text).then(() => alert('✅ 已复制本周学习报告，可直接粘贴发微信！\n\n' + text)).catch(() => prompt('请全选复制学习报告：', text));
     } else {
-      prompt('请全选复制报告：', text);
+      prompt('请全选复制学习报告：', text);
     }
   }
 
   function printStudentReport(stu, stuProg, rates) {
     const w = window.open('', '_blank');
     if (!w) { alert('请允许浏览器弹出打印窗口'); return; }
+    const flag = (ok, err) => ok > 0 && err === 0 ? '✅' : (ok > 0 ? `⚠️${ok}/${err}` : (err > 0 ? '❌' : '—'));
     const rows = stuProg.sort((a, b) => b.wrong_count - a.wrong_count || a.unit - b.unit).map(p =>
-      `<tr><td>U${p.unit}</td><td><b>${esc(p.word_en)}</b></td><td>${esc(p.word_cn)}</td><td>${p.know_ok}/${p.know_err}</td><td>${p.listen_ok}/${p.listen_err}</td><td>${p.read_ok}/${p.read_err}</td><td>${p.spell_ok}/${p.spell_err}</td><td>第${p.interval_days}天</td><td>${esc(p.last_practiced_date)}</td><td>${esc(p.next_review_date)}</td></tr>`
+      `<tr><td>U${p.unit}</td><td><b>${esc(p.word_en)}</b></td><td>${esc(p.word_cn)}</td><td>${flag(p.know_ok, p.know_err)}</td><td>${flag(p.listen_ok, p.listen_err)}</td><td>${flag(p.read_ok, p.read_err)}</td><td>${flag(p.spell_cn_ok || p.spell_ok || 0, p.spell_cn_err || 0)}</td><td>${flag(p.spell_listen_ok || 0, p.spell_listen_err || 0)}</td><td>第${p.interval_days}天</td><td>${esc(p.last_practiced_date)}</td></tr>`
     ).join('');
-    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(stu.student_name)} 练习报告</title><style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#f1f5f9}</style></head><body><h2>📊 沪教版四年级上册 · 英语单词四维练习报告</h2><p><b>班级：</b>${esc(stu.class_name)} &nbsp; <b>姓名：</b>${esc(stu.student_name)} &nbsp; <b>综合正确率：</b>${rates.acc}% &nbsp; <b>生成日期：</b>${window.DELTA_CLOUD.todayStr(0)}</p><p><b>四维掌握：</b>认识 ${rates.know}/124 (${rates.knowPct}%) ｜ 听懂 ${rates.listen}/124 (${rates.listenPct}%) ｜ 会读 ${rates.read}/124 (${rates.readPct}%) ｜ 会拼 ${rates.spell}/124 (${rates.spellPct}%)</p><table><thead><tr><th>单元</th><th>单词</th><th>释义</th><th>认识(对/错)</th><th>听懂(对/错)</th><th>会读(对/错)</th><th>会拼(对/错)</th><th>间隔</th><th>最后练习</th><th>下次复习</th></tr></thead><tbody>${rows || '<tr><td colspan="10">暂无练习明细</td></tr>'}</tbody></table><script>window.print();<\/script></body></html>`);
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(stu.student_name)} 练习报告</title><style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#f1f5f9}</style></head><body><h2>📊 词洲行动 · 英语单词五维学习报告</h2><p><b>学生昵称：</b>${esc(stu.student_name)} &nbsp; <b>综合正确率：</b>${rates.acc}% &nbsp; <b>生成日期：</b>${window.DELTA_CLOUD.todayStr(0)}</p><p><b>五维掌握：</b>认识意思 ${rates.know}/124 (${rates.knowPct}%) ｜ 听懂 ${rates.listen}/124 (${rates.listenPct}%) ｜ 会读 ${rates.read}/124 (${rates.readPct}%) ｜ 看中文拼写 ${rates.spellCn}/124 (${rates.spellCnPct}%) ｜ 听音拼写 ${rates.spellListen}/124 (${rates.spellListenPct}%)</p><table><thead><tr><th>单元</th><th>单词</th><th>释义</th><th>认识意思</th><th>听懂</th><th>会读</th><th>看中文拼写</th><th>听音拼写</th><th>间隔</th><th>最后练习</th></tr></thead><tbody>${rows || '<tr><td colspan="10">暂无练习明细</td></tr>'}</tbody></table><script>window.print();<\/script></body></html>`);
     w.document.close();
   }
 
@@ -3080,9 +3241,12 @@ window.DELTA_TEACHER = (function () {
       mastery: {},
       wordStats: {},
       wrongIds: [],
+      selectedBook: 'hj_4a',
       selectedUnit: 1,
       selectedMode: 'cn_to_en',
       deckSize: 15,
+      deckRatio: '60_25_15',
+      sessionHistory: [],
       raidsCompleted: 0,
       centerpieceRelic: null,
       teacherUnlockAll: false,
@@ -3121,6 +3285,7 @@ window.DELTA_TEACHER = (function () {
         relics: { ...(parsed.relics || {}) },
         mastery: { ...(parsed.mastery || {}) },
         wordStats: { ...(parsed.wordStats || {}) },
+        sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : [],
         unlockedOps: Array.isArray(parsed.unlockedOps) ? parsed.unlockedOps : ['wolf'],
         wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
       };
@@ -3312,9 +3477,9 @@ window.DELTA_TEACHER = (function () {
     $('hudZoneIcon').textContent = unitMeta.icon;
     $('hudZoneName').textContent = unitMeta.shortName + ' ' + unitMeta.zone;
     if ($('hudStudentName')) {
-      $('hudStudentName').textContent = save.profile
-        ? `${save.profile.className} · ${save.profile.studentName}`
-        : '点此报到';
+      $('hudStudentName').textContent = save.profile && save.profile.studentName
+        ? save.profile.studentName
+        : '点此填昵称';
     }
     $('hudBank').textContent = fmtNum(save.bank);
     $('armoryDot').style.display = canAffordAnyUpgrade() ? 'block' : 'none';
@@ -3509,55 +3674,37 @@ window.DELTA_TEACHER = (function () {
 
   function openProfileModal(onDone) {
     AUDIO.unlock();
-    const cur = save.profile || { className: '四(1)班', studentName: '', studentNo: '' };
-    const quickClasses = ['四(1)班', '四(2)班', '四(3)班', '四(4)班', '四(5)班', '四(6)班'];
+    const cur = save.profile || { studentName: '' };
     $('profileBody').innerHTML = `
-      <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">
-        录入你的班级和姓名后，每次练习的<strong>认识 / 听懂 / 会读 / 会拼</strong>进度会自动同步到老师后台！
+      <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
+        只需输入你的<strong>特工昵称</strong>即可开战！你的五维掌握进度会自动同步到老师后台，换平板输入相同昵称即可找回进度。
       </div>
-      <div class="section-label">选择或输入班级</div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-        ${quickClasses.map(c => `<button type="button" class="tab-pill ${cur.className === c ? 'active' : ''}" data-qcls="${c}">${c}</button>`).join('')}
-      </div>
-      <input id="inpClass" class="t-input" placeholder="例如：四(1)班" value="${cur.className || ''}" style="margin-bottom:10px;" />
-      <div class="section-label">学生姓名（必填）</div>
-      <input id="inpName" class="t-input" placeholder="请输入真实姓名（例如：张小明）" value="${cur.studentName || ''}" style="margin-bottom:10px;" />
-      <div class="section-label">学号（选填，区分重名同学）</div>
-      <input id="inpNo" class="t-input" inputmode="numeric" placeholder="例如：12" value="${cur.studentNo || ''}" style="margin-bottom:8px;" />
-      <div id="profileErr" style="color:#fb7185;font-size:12px;min-height:18px;margin-bottom:6px;"></div>
-      <button class="btn-primary" id="btnSaveProfile" style="width:100%;">✅ 确认报到并同步云端</button>
+      <div class="section-label">你的特工昵称（必填）</div>
+      <input id="inpName" class="t-input" placeholder="例如：小明 / 飞鹰小宇" value="${cur.studentName || ''}" style="margin-bottom:8px;font-size:17px;" />
+      <div id="profileErr" style="color:#fb7185;font-size:12px;min-height:18px;margin-bottom:8px;"></div>
+      <button class="btn-primary" id="btnSaveProfile" style="width:100%;">✅ 确认昵称并同步云端</button>
     `;
-    $('profileBody').querySelectorAll('[data-qcls]').forEach(b => {
-      b.onclick = () => {
-        $('inpClass').value = b.dataset.qcls;
-        $('profileBody').querySelectorAll('[data-qcls]').forEach(x => x.classList.toggle('active', x === b));
-      };
-    });
-    $('btnSaveProfile').onclick = async () => {
-      const cls = ($('inpClass').value || '').trim();
+    const submitProfile = async () => {
       const name = ($('inpName').value || '').trim();
-      const no = ($('inpNo').value || '').trim();
-      if (!cls || !name) {
-        $('profileErr').textContent = '请先填写班级和姓名哦！';
+      if (!name) {
+        $('profileErr').textContent = '请先输入你的昵称哦！';
         return;
       }
       $('btnSaveProfile').disabled = true;
-      $('btnSaveProfile').textContent = '☁️ 正在云端建档与同步进度...';
-      const oldKey = save.profile ? CLOUD.makeStudentKey(save.profile.className, save.profile.studentName, save.profile.studentNo) : '';
-      const newKey = CLOUD.makeStudentKey(cls, name, no);
-      if (oldKey && oldKey !== newKey) {
-        // 同平板切换不同学生：重置本机临时缓存并拉取新同学云端记录
+      $('btnSaveProfile').textContent = '☁️ 正在连接云端档案...';
+      const oldName = save.profile ? (save.profile.studentName || '').trim().toLowerCase() : '';
+      const newName = name.toLowerCase();
+      if (oldName && oldName !== newName) {
         const keepUnlock = save.teacherUnlockAll;
         save = defaultSave();
         save.teacherUnlockAll = keepUnlock;
       }
-      save.profile = { className: cls, studentName: name, studentNo: no, cloudId: null };
+      save.profile = { className: '词洲特训营', studentName: name, studentNo: '', cloudId: null };
       persist();
       try {
         const ok = await syncCloudNow([], null);
         if (ok && save.profile.cloudId) {
           await CLOUD.pullStudentWordProgress(save.profile.cloudId, save);
-          // 同步云端 mastery 星级
           for (const [wid, st] of Object.entries(save.wordStats || {})) {
             if (st.ok > 0) save.mastery[wid] = Math.max(save.mastery[wid] || 0, Math.min(3, st.ok));
           }
@@ -3567,9 +3714,11 @@ window.DELTA_TEACHER = (function () {
       $('overlayProfile').classList.remove('show');
       updateTopHUD();
       renderLobby();
-      showToast(`🧑‍🎓 欢迎 ${cls} ${name}！云端档案已就绪`, 'green');
+      showToast(`🧑‍🎓 欢迎特工「${name}」！云端档案已就绪`, 'green');
       if (typeof onDone === 'function') onDone();
     };
+    $('btnSaveProfile').onclick = submitProfile;
+    $('inpName').onkeydown = e => { if (e.key === 'Enter') submitProfile(); };
     $('overlayProfile').classList.add('show');
   }
 
@@ -3659,8 +3808,8 @@ window.DELTA_TEACHER = (function () {
       });
     }
 
-    // 使用 5/5/5 艾宾浩斯智能抽词引擎（15词 = 5当前单元 + 5高频错词 + 5以前单元旧词！）
-    const built = CLOUD.buildSmartDeck(save, game.unitKey, game.waveTotal, DATA.words);
+    // 使用 60/25/15（默认）或 5/5/5 艾宾浩斯智能抽词引擎！
+    const built = CLOUD.buildSmartDeck(save, game.unitKey, game.waveTotal, DATA.words, save.deckRatio || '60_25_15');
     game.raidWords = built.deck;
     game.deckComposition = built.composition;
     game.touchedWords = [];
@@ -4477,6 +4626,9 @@ window.DELTA_TEACHER = (function () {
 
     save.bank += payout;
     save.raidsCompleted = (save.raidsCompleted || 0) + 1;
+    if (!Array.isArray(save.sessionHistory)) save.sessionHistory = [];
+    save.sessionHistory.push({ date: CLOUD.todayStr(0), unit: String(game.unitKey), mode: game.mode, words: game.waveTotal });
+    if (save.sessionHistory.length > 100) save.sessionHistory = save.sessionHistory.slice(-100);
     persist();
     updateTopHUD();
     updateCombatHUD();
@@ -5465,25 +5617,76 @@ window.DELTA_TEACHER = (function () {
     document.querySelectorAll('.overlay').forEach(o => o.classList.remove('show'));
   }
 
+  function copyLocalWeeklyReport() {
+    AUDIO.unlock(); AUDIO.tap();
+    const list = DATA.words
+      .filter(w => save.wordStats && save.wordStats[w.id])
+      .map(w => ({ ...save.wordStats[w.id], unit: w.unit, word_en: w.en, en: w.en }));
+    const name = (save.profile && save.profile.studentName) || '当前学生';
+    const text = CLOUD.generateWeeklyReportText(name, list, save.sessionHistory || []);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => alert('✅ 已复制本周学习报告，可直接粘贴发给老师！\n\n' + text)).catch(() => prompt('请全选复制学习报告：', text));
+    } else {
+      prompt('请全选复制学习报告：', text);
+    }
+  }
+
   function renderLobby() {
     save.selectedMode = normalizeMode(save.selectedMode);
     if (save.deckSize !== 7 && save.deckSize !== 15) save.deckSize = 15;
+    if (!save.deckRatio) save.deckRatio = '60_25_15';
+    if (!save.selectedBook) save.selectedBook = 'hj_4a';
 
-    // 1. 题量与 5/5/5 艾宾浩斯结构选择器
+    // 1. 多教材选书栏（预留可扩展架构）
+    const bookRow = $('lobbyBookRow');
+    if (bookRow && DATA.books) {
+      bookRow.innerHTML = DATA.books.map(b => `
+        <button class="mode-card ${save.selectedBook === b.id ? 'selected' : ''}" data-book="${b.id}" style="${b.ready ? '' : 'opacity:0.6;border-style:dashed;'}">
+          <div class="mode-card-title">${b.icon} ${b.name}</div>
+          <div class="mode-card-desc">${b.desc}</div>
+        </button>
+      `).join('');
+      bookRow.querySelectorAll('[data-book]').forEach(el => {
+        el.onclick = () => {
+          const bk = DATA.books.find(x => x.id === el.dataset.book);
+          if (!bk) return;
+          AUDIO.unlock(); AUDIO.tap();
+          if (!bk.ready) { showToast(`📚《${bk.name}》词库待导入，发词表即可一键上架！`); return; }
+          save.selectedBook = bk.id;
+          persist();
+          renderLobby();
+        };
+      });
+    }
+
+    // 2. 题量与 60/25/15 黄金配比选择器
     const deckRow = $('lobbyDeckRow');
     if (deckRow) {
+      const is60 = save.deckSize === 15 && save.deckRatio === '60_25_15';
+      const is555 = save.deckSize === 15 && save.deckRatio === '5_5_5';
+      const is7 = save.deckSize === 7;
       deckRow.innerHTML = `
-        <button class="mode-card ${save.deckSize === 15 ? 'selected' : ''}" data-dsize="15">
-          <div class="mode-card-title">📚 15词标准训练（推荐）</div>
-          <div class="mode-card-desc">5当前单元 + 5高频错词 + 5以前单元旧词 · 严格执行 1/3/7/14/30 天遗忘曲线</div>
+        <button class="mode-card ${is60 ? 'selected' : ''}" data-dsize="15" data-dratio="60_25_15">
+          <div class="mode-card-title">📚 新单元标准 (15词 · 推荐)</div>
+          <div class="mode-card-desc">60%当前单元(9) + 25%旧词复习(4) + 15%历史错词(2)</div>
         </button>
-        <button class="mode-card ${save.deckSize === 7 ? 'selected' : ''}" data-dsize="7">
+        <button class="mode-card ${is555 ? 'selected' : ''}" data-dsize="15" data-dratio="5_5_5">
+          <div class="mode-card-title">🔥 5/5/5 强化复习 (15词)</div>
+          <div class="mode-card-desc">5当前单元 + 5高频错词 + 5以前单元旧词</div>
+        </button>
+        <button class="mode-card ${is7 ? 'selected' : ''}" data-dsize="7" data-dratio="60_25_15">
           <div class="mode-card-title">⚡ 7词快速突袭</div>
-          <div class="mode-card-desc">3当前单元 + 2高频错词 + 2旧单元 · 适合课间 2 分钟快练</div>
+          <div class="mode-card-desc">4当前 + 2旧词复习 + 1历史错词 · 2分钟快练</div>
         </button>
       `;
       deckRow.querySelectorAll('[data-dsize]').forEach(b => {
-        b.onclick = () => { AUDIO.unlock(); AUDIO.tap(); save.deckSize = Number(b.dataset.dsize); persist(); renderLobby(); };
+        b.onclick = () => {
+          AUDIO.unlock(); AUDIO.tap();
+          save.deckSize = Number(b.dataset.dsize);
+          save.deckRatio = b.dataset.dratio;
+          persist();
+          renderLobby();
+        };
       });
     }
 
@@ -5880,7 +6083,7 @@ window.DELTA_TEACHER = (function () {
                 <div style="min-width:0;">
                   <div class="word-en">${w.emoji} ${w.en} <span class="word-ipa">${w.ipa}</span></div>
                   <div class="word-cn">${w.pos} ${w.cn}</div>
-                  <div style="margin-top:4px;">${tag('know','认')}${tag('listen','听')}${tag('read','读')}${tag('spell','拼')} <span style="font-size:10px;color:#64748b;">${metaLine}</span></div>
+                  <div style="margin-top:4px;">${tag('know','认')}${tag('listen','听')}${tag('read','读')}${tag('spell_cn','看拼')}${tag('spell_listen','听拼')} <span style="font-size:10px;color:#64748b;">${metaLine}</span></div>
                 </div>
                 <div style="text-align:right;flex-shrink:0;">
                   <div class="word-stars">${'★'.repeat(st) + '☆'.repeat(3 - st)}</div>
@@ -5924,6 +6127,8 @@ window.DELTA_TEACHER = (function () {
   if ($('btnStudentProfile')) $('btnStudentProfile').onclick = () => openProfileModal();
   if ($('btnTeacher')) $('btnTeacher').onclick = () => { AUDIO.unlock(); AUDIO.tap(); TEACHER.openTeacherConsole(); };
   if ($('btnLobbyTeacher')) $('btnLobbyTeacher').onclick = () => { AUDIO.unlock(); AUDIO.tap(); TEACHER.openTeacherConsole(); };
+  if ($('btnEndCopyReport')) $('btnEndCopyReport').onclick = copyLocalWeeklyReport;
+  if ($('btnWbCopyReport')) $('btnWbCopyReport').onclick = copyLocalWeeklyReport;
   $('btnWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
   $('btnLobbyWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
 
