@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>词洲行动 3.0 · 正式服硬核版（沪教版四年级上）</title>
+  <title>词洲行动 4.0 · 艾宾浩斯云端教学版（沪教版四年级上）</title>
   <style>
 :root {
   --bg-deep: #060b14;
@@ -1091,6 +1091,86 @@ html, body {
 }
 .review-chip:active { transform: scale(0.95); }
 
+/* Deck size selector, Profile inputs, Mic button & Teacher table */
+.deck-size-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.t-input {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: rgba(15, 23, 42, 0.9);
+  color: #fff;
+  font-size: 15px;
+  outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.t-input:focus { border-color: var(--cyan); }
+.t-table-wrap {
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(9, 16, 29, 0.78);
+}
+.t-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 680px;
+}
+.t-table th, .t-table td {
+  padding: 8px 9px;
+  border-bottom: 1px solid rgba(148,163,184,0.12);
+  text-align: left;
+  white-space: nowrap;
+}
+.t-table th {
+  position: sticky;
+  top: 0;
+  background: #101c31;
+  color: #7dd3fc;
+  font-size: 12px;
+  font-weight: 800;
+}
+.dim-pill {
+  display: inline-block;
+  padding: 2px 6px;
+  margin: 1px;
+  border-radius: 6px;
+  background: rgba(56,189,248,0.14);
+  font-size: 11px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+.dim-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+}
+.mic-big-btn {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 3px solid #34d399;
+  background: linear-gradient(135deg, #059669, #0ea5e9);
+  color: #fff;
+  font-size: 36px;
+  cursor: pointer;
+  box-shadow: 0 0 26px rgba(16,185,129,0.45);
+  transition: transform 0.12s;
+}
+.mic-big-btn.listening {
+  border-color: #fb7185;
+  background: linear-gradient(135deg, #e11d48, #f97316);
+  animation: pulseDot 0.9s infinite;
+}
+
 /* Responsive tweaks for smaller portrait tablets / phones */
 @media (max-width: 760px) {
   .topbar { padding: 6px 8px; gap: 6px; }
@@ -1132,6 +1212,10 @@ html, body {
           <span class="badge-dot" id="armoryDot" style="display:none;"></span>
         </button>
         <button class="icon-btn" id="btnMuseum">🏛️ <span class="btn-label-hide">收藏室</span></button>
+        <button class="zone-chip" id="btnStudentProfile" title="切换或录入学生信息" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.42);color:#7dd3fc;">
+          🧑‍🎓 <span id="hudStudentName">点此报到</span>
+        </button>
+        <button class="icon-btn" id="btnTeacher" title="教师后台与练习报告">👩‍🏫 <span class="btn-label-hide">教师后台</span></button>
         <button class="icon-btn" id="btnWordbook">📖 <span class="btn-label-hide">词库</span></button>
         <button class="icon-btn" id="btnSlowSpeech" title="慢速清晰发音">🐢</button>
         <button class="icon-btn active" id="btnMute" title="音效开关">🔊</button>
@@ -1175,14 +1259,20 @@ html, body {
       <div class="overlay show" id="overlayLobby">
         <div class="modal-card wide">
           <div class="modal-head">
-            <div class="modal-title">🚁 词洲行动 3.0 · 正式服战区空降</div>
-            <button class="btn-ghost" id="btnLobbyWordbook">📖 战前看词卡</button>
+            <div class="modal-title">🚁 词洲行动 4.0 · 艾宾浩斯智能训练</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-ghost" id="btnLobbyTeacher" style="min-height:36px;padding:4px 12px;font-size:13px;">👩‍🏫 教师后台</button>
+              <button class="btn-ghost" id="btnLobbyWordbook" style="min-height:36px;padding:4px 12px;font-size:13px;">📖 战前看词卡</button>
+            </div>
           </div>
           <div class="modal-body">
-            <div class="section-label">1. 选择作战模式（触屏直点 · 指哪打哪）</div>
+            <div class="section-label">1. 每次练习题量（艾宾浩斯 1/3/7/14/30 天动态复习）</div>
+            <div class="deck-size-row" id="lobbyDeckRow"></div>
+
+            <div class="section-label">2. 选择「音 · 形 · 义 · 读」作战模式</div>
             <div class="mode-row" id="lobbyModeRow"></div>
 
-            <div class="section-label" style="margin-top:4px;">2. 选择沪教版四年级上册战区（共 124 词）</div>
+            <div class="section-label" style="margin-top:4px;">3. 选择沪教版四年级上册战区（共 124 词）</div>
             <div class="unit-grid" id="lobbyUnitGrid"></div>
           </div>
           <div class="modal-foot">
@@ -1267,6 +1357,27 @@ html, body {
             <div class="tab-bar" id="wbFilterBar"></div>
             <div id="wbContent"></div>
           </div>
+        </div>
+      </div>
+      <!-- MODAL 7: STUDENT PROFILE ENTRY -->
+      <div class="overlay" id="overlayProfile">
+        <div class="modal-card" style="width:min(480px,100%);">
+          <div class="modal-head">
+            <div class="modal-title">🧑‍🎓 特工报到 · 录入学生信息</div>
+            <button class="close-btn" data-close="overlayProfile" id="btnCloseProfile">✕</button>
+          </div>
+          <div class="modal-body" id="profileBody"></div>
+        </div>
+      </div>
+
+      <!-- MODAL 8: CLOUD TEACHER CONSOLE -->
+      <div class="overlay" id="overlayTeacher">
+        <div class="modal-card wide" style="width:min(980px,100%);">
+          <div class="modal-head">
+            <div class="modal-title">👩‍🏫 云端教师后台 · 全班学情与练习报告</div>
+            <button class="close-btn" data-close="overlayTeacher">✕</button>
+          </div>
+          <div class="modal-body" id="teacherBody"></div>
         </div>
       </div>
     </main>
@@ -2276,11 +2387,686 @@ window.DELTA_AUDIO = (function () {
 
 </script>
 <script>
+// Supabase 云端同步 + 学生档案 + 单字四维(认/听/读/拼) + 1/3/7/14/30天艾宾浩斯 5/5/5 智能抽词引擎
+window.DELTA_CLOUD = (function () {
+  const SUPA_URL = 'https://myksugxzwthtfkbxkpri.supabase.co';
+  const SUPA_KEY = 'sb_publishable_vusWoY5OGigMYWSz1evNtQ_lxsDGvX9';
+  const SRS_INTERVALS = [1, 3, 7, 14, 30];
+
+  function todayStr(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() + offsetDays);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function daysBetween(dateA, dateB) {
+    if (!dateA || !dateB) return 999;
+    const t1 = new Date(dateA + 'T00:00:00').getTime();
+    const t2 = new Date(dateB + 'T00:00:00').getTime();
+    return Math.round((t2 - t1) / 86400000);
+  }
+
+  function makeStudentKey(cls, name, no) {
+    return [cls, name, no || ''].map(s => String(s || '').trim()).join('|');
+  }
+
+  function emptyWordStat() {
+    return {
+      ok: 0,
+      err: 0,
+      streak: 0,
+      intervalDays: 1,
+      lastDate: '',
+      nextReviewDate: todayStr(0),
+      dims: {
+        know: { ok: 0, err: 0 },
+        listen: { ok: 0, err: 0 },
+        read: { ok: 0, err: 0 },
+        spell: { ok: 0, err: 0 }
+      }
+    };
+  }
+
+  function ensureWordStat(save, wordId) {
+    if (!save.wordStats) save.wordStats = {};
+    if (!save.wordStats[wordId]) save.wordStats[wordId] = emptyWordStat();
+    const st = save.wordStats[wordId];
+    if (!st.dims) st.dims = emptyWordStat().dims;
+    ['know', 'listen', 'read', 'spell'].forEach(k => {
+      if (!st.dims[k]) st.dims[k] = { ok: 0, err: 0 };
+    });
+    return st;
+  }
+
+  // 根据题型自动映射到 4 大能力维度：认识(know) / 听懂(listen) / 会读(read) / 会拼(spell)
+  function subTypeToDim(subType) {
+    if (subType === 'listen_to_cn' || subType === 'listen_to_en') return 'listen';
+    if (subType === 'speak_read') return 'read';
+    if (subType === 'cn_to_spell' || subType === 'listen_to_spell' || subType === 'safe_spell') return 'spell';
+    return 'know'; // cn_to_en, en_to_cn
+  }
+
+  // 记录单字答题结果，并按 1/3/7/14/30 天动态调整复习间隔！
+  function recordAttempt(save, word, subType, isCorrect) {
+    const st = ensureWordStat(save, word.id);
+    const dim = subTypeToDim(subType);
+    const today = todayStr(0);
+    st.lastDate = today;
+
+    if (isCorrect) {
+      st.ok += 1;
+      st.streak += 1;
+      st.dims[dim].ok += 1;
+      const curIdx = Math.max(0, SRS_INTERVALS.indexOf(st.intervalDays));
+      const acc = st.ok / Math.max(1, st.ok + st.err);
+      // 正确率较高且连对时晋级下一间隔（1→3→7→14→30天），曾频繁出错的词需连对2次再拉长间隔
+      const canAdvance = st.err === 0 || (acc >= 0.65 && st.streak >= 2);
+      const nextIdx = canAdvance ? Math.min(SRS_INTERVALS.length - 1, curIdx + 1) : curIdx;
+      st.intervalDays = SRS_INTERVALS[nextIdx];
+      st.nextReviewDate = todayStr(st.intervalDays);
+    } else {
+      st.err += 1;
+      st.streak = 0;
+      st.dims[dim].err += 1;
+      // 答错立即重置回第 1 天复习间隔，并设为今日立即到期以提升出现频率！
+      st.intervalDays = 1;
+      st.nextReviewDate = today;
+    }
+    return { stat: st, dim };
+  }
+
+  // 根据错误次数、正确率与到期时间计算出现频率权重（错得越多、越久未练，权重越高！）
+  function calcErrorPriority(save, word) {
+    const st = (save.wordStats && save.wordStats[word.id]) || null;
+    if (!st) return 0;
+    const today = todayStr(0);
+    const total = st.ok + st.err;
+    const errRate = total > 0 ? st.err / total : 0;
+    const overdue = st.nextReviewDate ? Math.max(0, daysBetween(st.nextReviewDate, today)) : 0;
+    const recentErrBoost = st.err > 0 && st.streak === 0 ? 6 : 0;
+    return st.err * 3.5 + errRate * 10 + recentErrBoost + Math.min(overdue, 14) * 0.4 + Math.random() * 1.2;
+  }
+
+  function calcReviewPriority(save, word, curUnit) {
+    const st = (save.wordStats && save.wordStats[word.id]) || null;
+    const today = todayStr(0);
+    if (!st || !st.lastDate) return 2 + (word.unit === curUnit - 1 ? 2.5 : 0) + Math.random();
+    const overdue = daysBetween(st.nextReviewDate || today, today); // >=0 表示已到 1/3/7/14/30 天复习点！
+    const dueBonus = overdue >= 0 ? 12 + Math.min(overdue, 30) * 0.6 : -4;
+    const dimWeak = ['know', 'listen', 'read', 'spell'].filter(k => (st.dims && st.dims[k] && st.dims[k].ok > 0)).length;
+    return dueBonus + (4 - dimWeak) * 1.4 + st.err * 1.5 + (word.unit === curUnit - 1 ? 1.8 : 0) + Math.random() * 1.5;
+  }
+
+  // 构建 15 词（5当前 + 5高频错词 + 5旧单元）或 7 词（3+2+2）智能练习队列
+  function buildSmartDeck(save, unitKey, totalCount, allWords) {
+    const numUnit = Number(unitKey);
+    const isUnit = !isNaN(numUnit) && numUnit >= 1 && numUnit <= 8;
+    const today = todayStr(0);
+
+    let wantCur = totalCount >= 15 ? 5 : 3;
+    let wantErr = totalCount >= 15 ? 5 : 2;
+    let wantRev = totalCount >= 15 ? 5 : (totalCount - wantCur - wantErr);
+    if (unitKey === 'wrong') { wantErr = totalCount; wantCur = 0; wantRev = 0; }
+    if (unitKey === 'all') { wantCur = Math.ceil(totalCount / 2); wantErr = Math.floor(totalCount / 2); wantRev = 0; }
+
+    const usedIds = new Set();
+    const pickUnique = (list, count, sourceTag) => {
+      const out = [];
+      for (const w of list) {
+        if (out.length >= count) break;
+        if (usedIds.has(w.id)) continue;
+        usedIds.add(w.id);
+        out.push({ ...w, _source: sourceTag, _review: sourceTag === 'review' });
+      }
+      return out;
+    };
+
+    // 1. 高频错词池（跨已学/当前单元，按错误权重排序）
+    const errCandidates = allWords
+      .filter(w => {
+        const st = save.wordStats && save.wordStats[w.id];
+        const hasErr = (st && st.err > 0) || (save.wrongIds && save.wrongIds.includes(w.id));
+        if (!hasErr) return false;
+        return !isUnit || w.unit <= numUnit;
+      })
+      .sort((a, b) => calcErrorPriority(save, b) - calcErrorPriority(save, a));
+    const errBucket = pickUnique(errCandidates, wantErr, 'error');
+
+    // 2. 以前单元旧词池（Unit 2~8，严格按 1/3/7/14/30 天到期复习优先）
+    const revCandidates = isUnit && numUnit >= 2
+      ? allWords.filter(w => w.unit < numUnit).sort((a, b) => calcReviewPriority(save, b, numUnit) - calcReviewPriority(save, a, numUnit))
+      : [];
+    const revBucket = pickUnique(revCandidates, wantRev, 'review');
+
+    // 3. 当前单元池（未练过 & 到期复习 & 错词优先）
+    const curPool = isUnit ? allWords.filter(w => w.unit === numUnit) : allWords.slice();
+    const curSorted = curPool.slice().sort((a, b) => {
+      const sa = save.wordStats && save.wordStats[a.id];
+      const sb = save.wordStats && save.wordStats[b.id];
+      const pa = (!sa ? 12 : (daysBetween(sa.nextReviewDate || today, today) >= 0 ? 8 : 0) + sa.err * 2 - sa.ok * 0.5) + Math.random() * 2;
+      const pb = (!sb ? 12 : (daysBetween(sb.nextReviewDate || today, today) >= 0 ? 8 : 0) + sb.err * 2 - sb.ok * 0.5) + Math.random() * 2;
+      return pb - pa;
+    });
+    const remainingNeed = Math.max(wantCur, totalCount - errBucket.length - revBucket.length);
+    const curBucket = pickUnique(curSorted, remainingNeed, 'current');
+
+    // 若仍不足总词数（例如 Unit 1 仅14词却开15词局），从当前池重复补1个薄弱词
+    const allPicked = [];
+    const maxLen = Math.max(curBucket.length, errBucket.length, revBucket.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (revBucket[i]) allPicked.push(revBucket[i]);
+      if (curBucket[i]) allPicked.push(curBucket[i]);
+      if (errBucket[i]) allPicked.push(errBucket[i]);
+    }
+    while (allPicked.length < totalCount && curSorted.length > 0) {
+      allPicked.push({ ...curSorted[allPicked.length % curSorted.length], _source: 'current', _review: false });
+    }
+
+    const deck = allPicked.slice(0, totalCount);
+    const composition = {
+      current: deck.filter(w => w._source === 'current').length,
+      error: deck.filter(w => w._source === 'error').length,
+      review: deck.filter(w => w._source === 'review').length
+    };
+    return { deck, composition };
+  }
+
+  async function supaFetch(path, opts = {}) {
+    const headers = {
+      apikey: SUPA_KEY,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    };
+    const res = await fetch(`${SUPA_URL}/rest/v1/${path}`, { ...opts, headers });
+    if (!res.ok) {
+      const txt = await res.text().catch(() => '');
+      throw new Error(`HTTP ${res.status}: ${txt}`);
+    }
+    const text = await res.text();
+    return text ? JSON.parse(text) : null;
+  }
+
+  async function upsertStudent(profile, stats) {
+    if (!profile || !profile.className || !profile.studentName) return null;
+    const key = makeStudentKey(profile.className, profile.studentName, profile.studentNo);
+    const body = {
+      student_key: key,
+      class_name: profile.className.trim(),
+      student_name: profile.studentName.trim(),
+      student_no: (profile.studentNo || '').trim(),
+      rank_title: (stats && stats.rankTitle) || '新兵列兵',
+      learned_count: (stats && stats.learnedCount) || 0,
+      total_stars: (stats && stats.totalStars) || 0,
+      bank: Math.max(0, Math.round((stats && stats.bank) || 0)),
+      raids_completed: (stats && stats.raidsCompleted) || 0,
+      relic_count: (stats && stats.relicCount) || 0,
+      last_active_at: new Date().toISOString()
+    };
+    const rows = await supaFetch('students?on_conflict=student_key', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=representation' },
+      body: JSON.stringify(body)
+    });
+    return rows && rows[0] ? rows[0] : null;
+  }
+
+  async function pullStudentWordProgress(studentId, save) {
+    if (!studentId) return;
+    const rows = await supaFetch(`word_progress?student_id=eq.${encodeURIComponent(studentId)}&select=*`);
+    if (!Array.isArray(rows)) return;
+    if (!save.wordStats) save.wordStats = {};
+    for (const r of rows) {
+      const loc = ensureWordStat(save, r.word_id);
+      loc.ok = Math.max(loc.ok, r.correct_count || 0);
+      loc.err = Math.max(loc.err, r.wrong_count || 0);
+      loc.streak = Math.max(loc.streak, r.streak || 0);
+      loc.intervalDays = r.interval_days || loc.intervalDays;
+      if (r.last_practiced_date && r.last_practiced_date > (loc.lastDate || '')) {
+        loc.lastDate = r.last_practiced_date;
+        loc.nextReviewDate = r.next_review_date || loc.nextReviewDate;
+      }
+      loc.dims.know.ok = Math.max(loc.dims.know.ok, r.know_ok || 0);
+      loc.dims.know.err = Math.max(loc.dims.know.err, r.know_err || 0);
+      loc.dims.listen.ok = Math.max(loc.dims.listen.ok, r.listen_ok || 0);
+      loc.dims.listen.err = Math.max(loc.dims.listen.err, r.listen_err || 0);
+      loc.dims.read.ok = Math.max(loc.dims.read.ok, r.read_ok || 0);
+      loc.dims.read.err = Math.max(loc.dims.read.err, r.read_err || 0);
+      loc.dims.spell.ok = Math.max(loc.dims.spell.ok, r.spell_ok || 0);
+      loc.dims.spell.err = Math.max(loc.dims.spell.err, r.spell_err || 0);
+    }
+  }
+
+  async function syncWordBatch(studentId, words, save) {
+    if (!studentId || !words || !words.length) return;
+    const seen = new Set();
+    const payload = [];
+    const today = todayStr(0);
+    for (const w of words) {
+      if (!w || seen.has(w.id)) continue;
+      seen.add(w.id);
+      const st = ensureWordStat(save, w.id);
+      payload.push({
+        student_id: studentId,
+        word_id: w.id,
+        unit: w.unit,
+        word_en: w.en,
+        word_cn: w.shortCn || w.cn,
+        correct_count: st.ok,
+        wrong_count: st.err,
+        streak: st.streak,
+        interval_days: SRS_INTERVALS.includes(st.intervalDays) ? st.intervalDays : 1,
+        next_review_date: st.nextReviewDate || today,
+        last_practiced_date: st.lastDate || today,
+        last_practiced_at: new Date().toISOString(),
+        know_ok: st.dims.know.ok, know_err: st.dims.know.err,
+        listen_ok: st.dims.listen.ok, listen_err: st.dims.listen.err,
+        read_ok: st.dims.read.ok, read_err: st.dims.read.err,
+        spell_ok: st.dims.spell.ok, spell_err: st.dims.spell.err
+      });
+    }
+    if (!payload.length) return;
+    await supaFetch('word_progress?on_conflict=student_id,word_id', {
+      method: 'POST',
+      headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify(payload)
+    });
+  }
+
+  async function saveSessionReport(studentId, session) {
+    if (!studentId) return;
+    await supaFetch('practice_sessions', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify({ student_id: studentId, ...session })
+    });
+  }
+
+  async function fetchClassroomOverview() {
+    const [students, progress, sessions] = await Promise.all([
+      supaFetch('students?select=*&order=last_active_at.desc&limit=300'),
+      supaFetch('word_progress?select=*&limit=20000'),
+      supaFetch('practice_sessions?select=*&order=practiced_at.desc&limit=400')
+    ]);
+    return { students: students || [], progress: progress || [], sessions: sessions || [] };
+  }
+
+  return {
+    todayStr,
+    daysBetween,
+    makeStudentKey,
+    ensureWordStat,
+    subTypeToDim,
+    recordAttempt,
+    buildSmartDeck,
+    upsertStudent,
+    pullStudentWordProgress,
+    syncWordBatch,
+    saveSessionReport,
+    fetchClassroomOverview,
+    SRS_INTERVALS
+  };
+})();
+
+</script>
+<script>
+// 学生信息录入 + 云端教师后台 + 个人/全班练习报告导出（CSV / 微信文案 / 打印PDF）
+window.DELTA_TEACHER = (function () {
+  const TEACHER_PIN = '8888';
+  let authed = sessionStorage.getItem('delta_teacher_ok') === '1';
+  let cachedData = null;
+  let selectedClass = 'ALL';
+  let searchText = '';
+  let viewingStudentId = null;
+  let wordFilter = 'all';
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function dimMark(ok, err) {
+    if (ok > 0 && err === 0) return `<span style="color:#4ade80;font-weight:800;">✅${ok}</span>`;
+    if (ok > 0 && err > 0) return `<span style="color:#fbbf24;font-weight:800;">⚠️${ok}/${err}</span>`;
+    if (err > 0) return `<span style="color:#fb7185;font-weight:800;">❌${err}</span>`;
+    return `<span style="color:#475569;">—</span>`;
+  }
+
+  function calcDimRates(progressRows) {
+    const totalWords = window.DELTA_DATA.words.length;
+    const dims = { know: 0, listen: 0, read: 0, spell: 0 };
+    let totalOk = 0, totalErr = 0, dueToday = 0;
+    const today = window.DELTA_CLOUD.todayStr(0);
+    for (const r of progressRows) {
+      if ((r.know_ok || 0) > 0) dims.know++;
+      if ((r.listen_ok || 0) > 0) dims.listen++;
+      if ((r.read_ok || 0) > 0) dims.read++;
+      if ((r.spell_ok || 0) > 0) dims.spell++;
+      totalOk += r.correct_count || 0;
+      totalErr += r.wrong_count || 0;
+      if (r.next_review_date && r.next_review_date <= today) dueToday++;
+    }
+    const pct = n => Math.round((n / totalWords) * 100);
+    const acc = totalOk + totalErr > 0 ? Math.round((totalOk / (totalOk + totalErr)) * 100) : 0;
+    return {
+      know: dims.know, knowPct: pct(dims.know),
+      listen: dims.listen, listenPct: pct(dims.listen),
+      read: dims.read, readPct: pct(dims.read),
+      spell: dims.spell, spellPct: pct(dims.spell),
+      totalOk, totalErr, acc, dueToday
+    };
+  }
+
+  function openTeacherConsole() {
+    const ov = $('overlayTeacher');
+    if (!ov) return;
+    ov.classList.add('show');
+    if (!authed) {
+      renderPinGate();
+    } else {
+      loadAndRenderClassroom();
+    }
+  }
+
+  function renderPinGate() {
+    $('teacherBody').innerHTML = `
+      <div style="max-width:360px;margin:24px auto;text-align:center;">
+        <div style="font-size:44px;margin-bottom:8px;">👩‍🏫</div>
+        <div style="font-size:19px;font-weight:900;color:#fff;margin-bottom:6px;">进入云端教师管理后台</div>
+        <div style="font-size:12px;color:#94a3b8;margin-bottom:16px;">查看全班学生的四维单词掌握情况、高频错词与导出练习报告</div>
+        <input id="teacherPinInput" type="password" inputmode="numeric" placeholder="请输入教师密码（默认 8888）" class="t-input" style="text-align:center;font-size:18px;letter-spacing:4px;" />
+        <div id="teacherPinErr" style="color:#fb7185;font-size:12px;min-height:18px;margin:6px 0;"></div>
+        <button class="btn-primary" id="btnTeacherLogin" style="width:100%;">🔓 验证并进入后台</button>
+      </div>
+    `;
+    const check = () => {
+      const v = ($('teacherPinInput').value || '').trim();
+      if (v === TEACHER_PIN) {
+        authed = true;
+        sessionStorage.setItem('delta_teacher_ok', '1');
+        loadAndRenderClassroom();
+      } else {
+        $('teacherPinErr').textContent = '密码不对哦，请再试一次（默认 8888）';
+      }
+    };
+    $('btnTeacherLogin').onclick = check;
+    $('teacherPinInput').onkeydown = e => { if (e.key === 'Enter') check(); };
+  }
+
+  async function loadAndRenderClassroom() {
+    $('teacherBody').innerHTML = `<div style="text-align:center;padding:42px;color:#7dd3fc;font-weight:800;">☁️ 正在从云端加载全班学生数据...</div>`;
+    try {
+      cachedData = await window.DELTA_CLOUD.fetchClassroomOverview();
+      viewingStudentId = null;
+      renderRosterView();
+    } catch (err) {
+      $('teacherBody').innerHTML = `<div style="text-align:center;padding:30px;color:#fb7185;">⚠️ 云端数据加载失败：${esc(err.message)}<br><button class="btn-ghost" id="btnRetryT" style="margin-top:12px;">🔄 重试</button></div>`;
+      if ($('btnRetryT')) $('btnRetryT').onclick = loadAndRenderClassroom;
+    }
+  }
+
+  function renderRosterView() {
+    if (!cachedData) return;
+    const { students, progress, sessions } = cachedData;
+    const classes = ['ALL', ...Array.from(new Set(students.map(s => s.class_name))).sort()];
+    const progByStu = new Map();
+    for (const p of progress) {
+      if (!progByStu.has(p.student_id)) progByStu.set(p.student_id, []);
+      progByStu.get(p.student_id).push(p);
+    }
+
+    const filtered = students.filter(s => {
+      if (selectedClass !== 'ALL' && s.class_name !== selectedClass) return false;
+      if (searchText && !(s.student_name + s.student_no + s.class_name).toLowerCase().includes(searchText.toLowerCase())) return false;
+      return true;
+    });
+
+    // 班级高频错词红榜 Top 8
+    const stuIdSet = new Set(filtered.map(s => s.id));
+    const errMap = new Map();
+    for (const p of progress) {
+      if (!stuIdSet.has(p.student_id) || !(p.wrong_count > 0)) continue;
+      const cur = errMap.get(p.word_id) || { en: p.word_en, cn: p.word_cn, err: 0, students: 0 };
+      cur.err += p.wrong_count;
+      cur.students += 1;
+      errMap.set(p.word_id, cur);
+    }
+    const topHard = Array.from(errMap.values()).sort((a, b) => b.err - a.err).slice(0, 8);
+
+    const rowsHtml = filtered.map(s => {
+      const sp = progByStu.get(s.id) || [];
+      const r = calcDimRates(sp);
+      const lastStr = s.last_active_at ? new Date(s.last_active_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+      return `
+        <tr>
+          <td><strong>${esc(s.class_name)}</strong></td>
+          <td><strong>${esc(s.student_name)}</strong>${s.student_no ? ` <span style="color:#94a3b8;">#${esc(s.student_no)}</span>` : ''}</td>
+          <td>${esc(s.rank_title)} · ${s.learned_count || 0}词</td>
+          <td>
+            <span class="dim-pill">认${r.knowPct}%</span>
+            <span class="dim-pill">听${r.listenPct}%</span>
+            <span class="dim-pill">读${r.readPct}%</span>
+            <span class="dim-pill">拼${r.spellPct}%</span>
+          </td>
+          <td style="color:${r.acc >= 80 ? '#4ade80' : (r.acc >= 60 ? '#fbbf24' : '#fb7185')};font-weight:800;">${r.acc}%</td>
+          <td style="color:#fda4af;">${r.dueToday}词</td>
+          <td style="color:#94a3b8;font-size:12px;">${lastStr}</td>
+          <td><button class="btn-gold" data-view-stu="${s.id}" style="min-height:32px;padding:4px 10px;font-size:12px;">📊 详细报告</button></td>
+        </tr>
+      `;
+    }).join('');
+
+    $('teacherBody').innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+        <select id="tClassSelect" class="t-input" style="width:auto;min-width:120px;">
+          ${classes.map(c => `<option value="${esc(c)}" ${c === selectedClass ? 'selected' : ''}>${c === 'ALL' ? '全部班级 (' + students.length + '人)' : esc(c)}</option>`).join('')}
+        </select>
+        <input id="tSearchInput" class="t-input" style="width:170px;" placeholder="搜姓名 / 学号..." value="${esc(searchText)}" />
+        <button class="btn-ghost" id="btnTRefresh" style="min-height:38px;">🔄 刷新云端</button>
+        <button class="btn-primary" id="btnTExportClass" style="min-height:38px;font-size:13px;padding:6px 14px;margin-left:auto;">📥 导出全班 Excel(CSV)</button>
+      </div>
+
+      ${topHard.length ? `
+        <div style="padding:10px 12px;border-radius:12px;background:rgba(244,63,94,0.12);border:1px solid rgba(244,63,94,0.35);margin-bottom:12px;font-size:12px;">
+          <strong style="color:#fda4af;">🔥 当前范围高频错词 Top ${topHard.length}：</strong>
+          ${topHard.map(w => `<span class="loot-chip tier-red" style="margin:2px 4px;">${esc(w.en)} (${esc(w.cn)}) · 错${w.err}次/${w.students}人</span>`).join('')}
+        </div>` : ''}
+
+      <div class="t-table-wrap">
+        <table class="t-table">
+          <thead>
+            <tr><th>班级</th><th>学生</th><th>军衔/已学</th><th>四维掌握(认/听/读/拼)</th><th>正确率</th><th>今日待复习</th><th>最近活跃</th><th>操作</th></tr>
+          </thead>
+          <tbody>
+            ${rowsHtml || '<tr><td colspan="8" style="text-align:center;padding:28px;color:#94a3b8;">暂无学生记录。学生在平板输入姓名并完成练习后将自动同步到这里！</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+      <div style="margin-top:8px;font-size:11px;color:#64748b;">共 ${filtered.length} 名学生 · 累计云端练习局数：${sessions.filter(x => stuIdSet.has(x.student_id)).length} 局</div>
+    `;
+
+    $('tClassSelect').onchange = e => { selectedClass = e.target.value; renderRosterView(); };
+    $('tSearchInput').oninput = e => { searchText = e.target.value; renderRosterView(); };
+    $('btnTRefresh').onclick = loadAndRenderClassroom;
+    $('btnTExportClass').onclick = () => exportClassCSV(filtered, progByStu);
+    $('teacherBody').querySelectorAll('[data-view-stu]').forEach(btn => {
+      btn.onclick = () => { viewingStudentId = btn.dataset.viewStu; wordFilter = 'all'; renderStudentReport(); };
+    });
+  }
+
+  function renderStudentReport() {
+    if (!cachedData || !viewingStudentId) return;
+    const stu = cachedData.students.find(s => s.id === viewingStudentId);
+    if (!stu) return renderRosterView();
+    const stuProg = cachedData.progress.filter(p => p.student_id === stu.id);
+    const progMap = new Map(stuProg.map(p => [p.word_id, p]));
+    const stuSess = cachedData.sessions.filter(s => s.student_id === stu.id).slice(0, 15);
+    const rates = calcDimRates(stuProg);
+    const today = window.DELTA_CLOUD.todayStr(0);
+
+    const allWords = window.DELTA_DATA.words;
+    const filteredWords = allWords.filter(w => {
+      const p = progMap.get(w.id);
+      if (wordFilter === 'err') return p && p.wrong_count > 0;
+      if (wordFilter === 'due') return p && p.next_review_date && p.next_review_date <= today;
+      if (wordFilter === 'practiced') return !!p;
+      if (wordFilter !== 'all') return w.unit === Number(wordFilter);
+      return true;
+    });
+
+    const wordRows = filteredWords.map(w => {
+      const p = progMap.get(w.id);
+      const isDue = p && p.next_review_date && p.next_review_date <= today;
+      return `
+        <tr>
+          <td><strong>${esc(w.en)}</strong> <span style="color:#94a3b8;font-size:11px;">U${w.unit}</span><div style="font-size:11px;color:#94a3b8;">${esc(w.shortCn)}</div></td>
+          <td>${p ? dimMark(p.know_ok, p.know_err) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? dimMark(p.listen_ok, p.listen_err) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? dimMark(p.read_ok, p.read_err) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? dimMark(p.spell_ok, p.spell_err) : '<span style="color:#475569;">—</span>'}</td>
+          <td>${p ? `<span style="color:#4ade80;">${p.correct_count}</span> / <span style="color:#fb7185;">${p.wrong_count}</span>` : '0 / 0'}</td>
+          <td>${p ? `第${p.interval_days}天` : '未练'}</td>
+          <td style="font-size:12px;">${p && p.last_practiced_date ? esc(p.last_practiced_date) : '—'}</td>
+          <td style="font-size:12px;color:${isDue ? '#fb7185' : '#94a3b8'};font-weight:${isDue ? 800 : 400};">${p && p.next_review_date ? esc(p.next_review_date) + (isDue ? ' ⏰到期' : '') : '—'}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const sessRows = stuSess.map(s => {
+      const comp = s.composition || {};
+      const dt = s.practiced_at ? new Date(s.practiced_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      return `<div class="loot-chip" style="padding:6px 10px;">📅 ${dt} · Unit ${esc(s.unit_key)} · ${esc(s.mode)} · 正确率 ${s.accuracy}% (当${comp.current || 0}/错${comp.error || 0}/旧${comp.review || 0})</div>`;
+    }).join('');
+
+    $('teacherBody').innerHTML = `
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+        <button class="btn-ghost" id="btnBackRoster" style="min-height:36px;">⬅️ 返回全班列表</button>
+        <div style="font-size:16px;font-weight:900;color:#fff;">${esc(stu.class_name)} · ${esc(stu.student_name)} ${stu.student_no ? '(#' + esc(stu.student_no) + ')' : ''}</div>
+        <div style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn-gold" id="btnCopyWechat" style="min-height:36px;padding:4px 12px;font-size:12px;">📋 复制家长报告</button>
+          <button class="btn-ghost" id="btnPrintRep" style="min-height:36px;padding:4px 12px;font-size:12px;">🖨️ 打印/PDF</button>
+          <button class="btn-primary" id="btnCsvStu" style="min-height:36px;padding:4px 12px;font-size:12px;">📥 导出个人 CSV</button>
+        </div>
+      </div>
+
+      <div class="dim-kpi-grid">
+        <div class="stat-box"><div class="stat-box-num" style="color:#38bdf8;">${rates.know}/124 (${rates.knowPct}%)</div><div class="stat-box-lbl">👁️ 认识（看英辨义/看汉打英）</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#c084fc;">${rates.listen}/124 (${rates.listenPct}%)</div><div class="stat-box-lbl">🎧 听懂（听英选汉/听英打英）</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#34d399;">${rates.read}/124 (${rates.readPct}%)</div><div class="stat-box-lbl">🎤 会读（开口跟读测评）</div></div>
+        <div class="stat-box"><div class="stat-box-num" style="color:#fbbf24;">${rates.spell}/124 (${rates.spellPct}%)</div><div class="stat-box-lbl">🔤 会拼（看汉/听音拼写）</div></div>
+      </div>
+
+      <div class="tab-bar" style="margin:10px 0 8px;">
+        ${[['all', '全部124词'], ['practiced', `已练(${stuProg.length})`], ['err', '高频错词'], ['due', `今日到期(${rates.dueToday})`], ...[1,2,3,4,5,6,7,8].map(u => [String(u), `U${u}`])].map(([k, lbl]) =>
+          `<button class="tab-pill ${wordFilter === k ? 'active' : ''}" data-twf="${k}">${lbl}</button>`
+        ).join('')}
+      </div>
+
+      <div class="t-table-wrap" style="max-height:320px;">
+        <table class="t-table">
+          <thead><tr><th>单词</th><th>认识</th><th>听懂</th><th>会读</th><th>会拼</th><th>对/错</th><th>复习间隔</th><th>最后练习</th><th>下次复习</th></tr></thead>
+          <tbody>${wordRows || '<tr><td colspan="9" style="text-align:center;padding:20px;color:#94a3b8;">当前筛选无记录</td></tr>'}</tbody>
+        </table>
+      </div>
+
+      <div style="margin-top:12px;">
+        <div style="font-size:12px;font-weight:800;color:#7dd3fc;margin-bottom:6px;">📝 最近练习记录（每次 5当前 / 5错词 / 5旧词 分布）：</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">${sessRows || '<span style="font-size:12px;color:#64748b;">暂无已完成局次</span>'}</div>
+      </div>
+    `;
+
+    $('btnBackRoster').onclick = () => { viewingStudentId = null; renderRosterView(); };
+    $('teacherBody').querySelectorAll('[data-twf]').forEach(b => {
+      b.onclick = () => { wordFilter = b.dataset.twf; renderStudentReport(); };
+    });
+    $('btnCsvStu').onclick = () => exportStudentCSV(stu, progMap);
+    $('btnCopyWechat').onclick = () => copyWechatReport(stu, stuProg, rates);
+    $('btnPrintRep').onclick = () => printStudentReport(stu, stuProg, rates);
+  }
+
+  function downloadCSV(filename, rows) {
+    const csv = '\uFEFF' + rows.map(r => r.map(c => `"${String(c == null ? '' : c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  function exportClassCSV(students, progByStu) {
+    const rows = [['班级', '姓名', '学号', '军衔', '已掌握词数', '认识%', '听懂%', '会读%', '会拼%', '总正确率%', '今日待复习', '累计局数', '最近活跃']];
+    for (const s of students) {
+      const r = calcDimRates(progByStu.get(s.id) || []);
+      rows.push([s.class_name, s.student_name, s.student_no || '', s.rank_title, s.learned_count || 0, r.knowPct, r.listenPct, r.readPct, r.spellPct, r.acc, r.dueToday, s.raids_completed || 0, s.last_active_at || '']);
+    }
+    downloadCSV(`词洲行动_全班单词报告_${window.DELTA_CLOUD.todayStr(0)}.csv`, rows);
+  }
+
+  function exportStudentCSV(stu, progMap) {
+    const rows = [['单元', '英文单词', '中文释义', '认识(对/错)', '听懂(对/错)', '会读(对/错)', '会拼(对/错)', '总正确', '总错误', '复习间隔(天)', '最后练习日期', '下次复习日期']];
+    for (const w of window.DELTA_DATA.words) {
+      const p = progMap.get(w.id);
+      rows.push([
+        'Unit ' + w.unit, w.en, w.shortCn,
+        p ? `${p.know_ok}/${p.know_err}` : '0/0',
+        p ? `${p.listen_ok}/${p.listen_err}` : '0/0',
+        p ? `${p.read_ok}/${p.read_err}` : '0/0',
+        p ? `${p.spell_ok}/${p.spell_err}` : '0/0',
+        p ? p.correct_count : 0, p ? p.wrong_count : 0,
+        p ? p.interval_days : 1, p ? p.last_practiced_date : '未练', p ? p.next_review_date : '—'
+      ]);
+    }
+    downloadCSV(`${stu.class_name}_${stu.student_name}_124词四维报告.csv`, rows);
+  }
+
+  function copyWechatReport(stu, stuProg, rates) {
+    const hard = stuProg.filter(p => p.wrong_count > 0).sort((a, b) => b.wrong_count - a.wrong_count).slice(0, 6);
+    const hardTxt = hard.length ? hard.map(w => `${w.word_en}(${w.word_cn},错${w.wrong_count}次)`).join('、') : '暂无高频错词，继续保持！';
+    const text = [
+      `📊【沪教四上英语·词洲行动学习报告】`,
+      `学生：${stu.class_name} ${stu.student_name}${stu.student_no ? ' (#' + stu.student_no + ')' : ''}`,
+      `军衔：${stu.rank_title} · 累计完成 ${stu.raids_completed || 0} 次训练 · 综合正确率 ${rates.acc}%`,
+      `四维掌握（共124词）：`,
+      `  👁️ 认识：${rates.know}词 (${rates.knowPct}%)`,
+      `  🎧 听懂：${rates.listen}词 (${rates.listenPct}%)`,
+      `  🎤 会读：${rates.read}词 (${rates.readPct}%)`,
+      `  🔤 会拼：${rates.spell}词 (${rates.spellPct}%)`,
+      `⏰ 今日艾宾浩斯到期需复习：${rates.dueToday} 词`,
+      `🔥 重点待巩固错词：${hardTxt}`
+    ].join('\n');
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => alert('✅ 已复制家长反馈报告，可直接粘贴发微信！')).catch(() => prompt('请全选复制报告：', text));
+    } else {
+      prompt('请全选复制报告：', text);
+    }
+  }
+
+  function printStudentReport(stu, stuProg, rates) {
+    const w = window.open('', '_blank');
+    if (!w) { alert('请允许浏览器弹出打印窗口'); return; }
+    const rows = stuProg.sort((a, b) => b.wrong_count - a.wrong_count || a.unit - b.unit).map(p =>
+      `<tr><td>U${p.unit}</td><td><b>${esc(p.word_en)}</b></td><td>${esc(p.word_cn)}</td><td>${p.know_ok}/${p.know_err}</td><td>${p.listen_ok}/${p.listen_err}</td><td>${p.read_ok}/${p.read_err}</td><td>${p.spell_ok}/${p.spell_err}</td><td>第${p.interval_days}天</td><td>${esc(p.last_practiced_date)}</td><td>${esc(p.next_review_date)}</td></tr>`
+    ).join('');
+    w.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>${esc(stu.student_name)} 练习报告</title><style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:12px}th,td{border:1px solid #ccc;padding:6px;text-align:center}th{background:#f1f5f9}</style></head><body><h2>📊 沪教版四年级上册 · 英语单词四维练习报告</h2><p><b>班级：</b>${esc(stu.class_name)} &nbsp; <b>姓名：</b>${esc(stu.student_name)} &nbsp; <b>综合正确率：</b>${rates.acc}% &nbsp; <b>生成日期：</b>${window.DELTA_CLOUD.todayStr(0)}</p><p><b>四维掌握：</b>认识 ${rates.know}/124 (${rates.knowPct}%) ｜ 听懂 ${rates.listen}/124 (${rates.listenPct}%) ｜ 会读 ${rates.read}/124 (${rates.readPct}%) ｜ 会拼 ${rates.spell}/124 (${rates.spellPct}%)</p><table><thead><tr><th>单元</th><th>单词</th><th>释义</th><th>认识(对/错)</th><th>听懂(对/错)</th><th>会读(对/错)</th><th>会拼(对/错)</th><th>间隔</th><th>最后练习</th><th>下次复习</th></tr></thead><tbody>${rows || '<tr><td colspan="10">暂无练习明细</td></tr>'}</tbody></table><script>window.print();<\/script></body></html>`);
+    w.document.close();
+  }
+
+  return {
+    openTeacherConsole,
+    calcDimRates
+  };
+})();
+
+</script>
+<script>
 (function () {
   'use strict';
 
   const DATA = window.DELTA_DATA;
   const AUDIO = window.DELTA_AUDIO;
+  const CLOUD = window.DELTA_CLOUD;
+  const TEACHER = window.DELTA_TEACHER;
   const STORAGE_KEY = 'delta_word_ops_v2';
 
   // ========== PERSISTENT SAVE ==========
@@ -2292,12 +3078,15 @@ window.DELTA_AUDIO = (function () {
       currentOp: 'wolf',
       relics: {},
       mastery: {},
+      wordStats: {},
       wrongIds: [],
       selectedUnit: 1,
       selectedMode: 'cn_to_en',
+      deckSize: 15,
       raidsCompleted: 0,
       centerpieceRelic: null,
-      teacherUnlockAll: false
+      teacherUnlockAll: false,
+      profile: null
     };
   }
 
@@ -2307,6 +3096,7 @@ window.DELTA_AUDIO = (function () {
     listen_to_en: { coinMult: 1.15, redBonus: 0.02, africaMult: 1.1, label: '👂 听英打英' },
     listen_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '🎧 听英选汉' },
     en_to_cn: { coinMult: 1.25, redBonus: 0.03, africaMult: 1.2, label: '📖 看英辨义' },
+    speak_read: { coinMult: 1.4, redBonus: 0.04, africaMult: 1.3, label: '🎤 开口跟读' },
     cn_to_spell: { coinMult: 1.55, redBonus: 0.05, africaMult: 1.5, label: '🔤 看汉拼写' },
     listen_to_spell: { coinMult: 1.8, redBonus: 0.08, africaMult: 1.9, label: '🎙️ 听音拼写' },
     mixed: { coinMult: 2.0, redBonus: 0.1, africaMult: 2.5, label: '🔥 绝密混合考' }
@@ -2330,6 +3120,7 @@ window.DELTA_AUDIO = (function () {
         upgrades: { ...base.upgrades, ...(parsed.upgrades || {}) },
         relics: { ...(parsed.relics || {}) },
         mastery: { ...(parsed.mastery || {}) },
+        wordStats: { ...(parsed.wordStats || {}) },
         unlockedOps: Array.isArray(parsed.unlockedOps) ? parsed.unlockedOps : ['wolf'],
         wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
       };
@@ -2520,6 +3311,11 @@ window.DELTA_AUDIO = (function () {
     $('hudGunName').textContent = `${gunMeta.names[gunLv]} · 已背${rank.learned}词`;
     $('hudZoneIcon').textContent = unitMeta.icon;
     $('hudZoneName').textContent = unitMeta.shortName + ' ' + unitMeta.zone;
+    if ($('hudStudentName')) {
+      $('hudStudentName').textContent = save.profile
+        ? `${save.profile.className} · ${save.profile.studentName}`
+        : '点此报到';
+    }
     $('hudBank').textContent = fmtNum(save.bank);
     $('armoryDot').style.display = canAffordAnyUpgrade() ? 'block' : 'none';
   }
@@ -2549,7 +3345,9 @@ window.DELTA_AUDIO = (function () {
       const w = game.currentWord;
       const op = getOperator();
       const st = game.waveSubType;
-      const revPrefix = w._review ? `🔁 复习(U${w.unit}) · ` : '';
+      const srcPrefix = w._source === 'error' ? '🔥 高频错词 · '
+        : (w._source === 'review' ? `🔁 旧单元复习(U${w.unit}) · ` : `📘 当前单元 · `);
+      const revPrefix = srcPrefix;
 
       if (st === 'listen_to_cn') {
         tagEl.className = 'mission-tag blind';
@@ -2685,10 +3483,104 @@ window.DELTA_AUDIO = (function () {
 
   new ResizeObserver(resizeCanvas).observe($('arenaWrap'));
 
+  // ========== STUDENT PROFILE & CLOUD SYNC ==========
+  async function syncCloudNow(touchedWords = [], sessionObj = null) {
+    if (!save.profile || !CLOUD) return false;
+    try {
+      const rank = getPlayerRank();
+      const stu = await CLOUD.upsertStudent(save.profile, {
+        rankTitle: rank.title,
+        learnedCount: rank.learned,
+        totalStars: getTotalStars(),
+        bank: save.bank,
+        raidsCompleted: save.raidsCompleted || 0,
+        relicCount: Object.keys(save.relics || {}).length
+      });
+      if (stu && stu.id) {
+        save.profile.cloudId = stu.id;
+        persist();
+        if (touchedWords.length) await CLOUD.syncWordBatch(stu.id, touchedWords, save);
+        if (sessionObj) await CLOUD.saveSessionReport(stu.id, sessionObj);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function openProfileModal(onDone) {
+    AUDIO.unlock();
+    const cur = save.profile || { className: '四(1)班', studentName: '', studentNo: '' };
+    const quickClasses = ['四(1)班', '四(2)班', '四(3)班', '四(4)班', '四(5)班', '四(6)班'];
+    $('profileBody').innerHTML = `
+      <div style="font-size:13px;color:#cbd5e1;margin-bottom:10px;">
+        录入你的班级和姓名后，每次练习的<strong>认识 / 听懂 / 会读 / 会拼</strong>进度会自动同步到老师后台！
+      </div>
+      <div class="section-label">选择或输入班级</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+        ${quickClasses.map(c => `<button type="button" class="tab-pill ${cur.className === c ? 'active' : ''}" data-qcls="${c}">${c}</button>`).join('')}
+      </div>
+      <input id="inpClass" class="t-input" placeholder="例如：四(1)班" value="${cur.className || ''}" style="margin-bottom:10px;" />
+      <div class="section-label">学生姓名（必填）</div>
+      <input id="inpName" class="t-input" placeholder="请输入真实姓名（例如：张小明）" value="${cur.studentName || ''}" style="margin-bottom:10px;" />
+      <div class="section-label">学号（选填，区分重名同学）</div>
+      <input id="inpNo" class="t-input" inputmode="numeric" placeholder="例如：12" value="${cur.studentNo || ''}" style="margin-bottom:8px;" />
+      <div id="profileErr" style="color:#fb7185;font-size:12px;min-height:18px;margin-bottom:6px;"></div>
+      <button class="btn-primary" id="btnSaveProfile" style="width:100%;">✅ 确认报到并同步云端</button>
+    `;
+    $('profileBody').querySelectorAll('[data-qcls]').forEach(b => {
+      b.onclick = () => {
+        $('inpClass').value = b.dataset.qcls;
+        $('profileBody').querySelectorAll('[data-qcls]').forEach(x => x.classList.toggle('active', x === b));
+      };
+    });
+    $('btnSaveProfile').onclick = async () => {
+      const cls = ($('inpClass').value || '').trim();
+      const name = ($('inpName').value || '').trim();
+      const no = ($('inpNo').value || '').trim();
+      if (!cls || !name) {
+        $('profileErr').textContent = '请先填写班级和姓名哦！';
+        return;
+      }
+      $('btnSaveProfile').disabled = true;
+      $('btnSaveProfile').textContent = '☁️ 正在云端建档与同步进度...';
+      const oldKey = save.profile ? CLOUD.makeStudentKey(save.profile.className, save.profile.studentName, save.profile.studentNo) : '';
+      const newKey = CLOUD.makeStudentKey(cls, name, no);
+      if (oldKey && oldKey !== newKey) {
+        // 同平板切换不同学生：重置本机临时缓存并拉取新同学云端记录
+        const keepUnlock = save.teacherUnlockAll;
+        save = defaultSave();
+        save.teacherUnlockAll = keepUnlock;
+      }
+      save.profile = { className: cls, studentName: name, studentNo: no, cloudId: null };
+      persist();
+      try {
+        const ok = await syncCloudNow([], null);
+        if (ok && save.profile.cloudId) {
+          await CLOUD.pullStudentWordProgress(save.profile.cloudId, save);
+          // 同步云端 mastery 星级
+          for (const [wid, st] of Object.entries(save.wordStats || {})) {
+            if (st.ok > 0) save.mastery[wid] = Math.max(save.mastery[wid] || 0, Math.min(3, st.ok));
+          }
+          persist();
+        }
+      } catch (_) {}
+      $('overlayProfile').classList.remove('show');
+      updateTopHUD();
+      renderLobby();
+      showToast(`🧑‍🎓 欢迎 ${cls} ${name}！云端档案已就绪`, 'green');
+      if (typeof onDone === 'function') onDone();
+    };
+    $('overlayProfile').classList.add('show');
+  }
+
   // ========== START RAID ==========
   function startRaid() {
     AUDIO.unlock();
     AUDIO.tap();
+    if (!save.profile || !save.profile.studentName) {
+      openProfileModal(() => startRaid());
+      return;
+    }
     hideAllOverlays();
     resizeCanvas();
 
@@ -2701,10 +3593,11 @@ window.DELTA_AUDIO = (function () {
     game.mode = save.selectedMode;
     const numUnit = Number(game.unitKey);
     const hasReview = !isNaN(numUnit) && numUnit >= 2;
-    const isPureSpell = (game.mode === 'cn_to_spell' || game.mode === 'listen_to_spell');
-    game.waveTotal = isPureSpell ? 5 : (hasReview ? 7 : 6);
+    const isPureSpell = (game.mode === 'cn_to_spell' || game.mode === 'listen_to_spell' || game.mode === 'speak_read');
+    const chosenSize = save.deckSize === 7 ? 7 : 15;
+    game.waveTotal = chosenSize;
     game.mixedPlan = game.mode === 'mixed'
-      ? shuffle(MIXED_SUBTYPES).concat(shuffle(MIXED_SUBTYPES))
+      ? shuffle(MIXED_SUBTYPES).concat(shuffle(MIXED_SUBTYPES)).concat(shuffle(MIXED_SUBTYPES))
       : [];
     game.waveIndex = 0;
     game.raidValue = 0;
@@ -2766,40 +3659,15 @@ window.DELTA_AUDIO = (function () {
       });
     }
 
-    // Pick raid words + 跨单元穿插复习（Unit 2~8 自动穿插 2 道前置单元复习词！）
-    const pool = getUnitWords(game.unitKey);
-    const weighted = pool.slice().sort((a, b) => {
-      const aw = (save.wrongIds.includes(a.id) ? -3 : 0) + (save.mastery[a.id] || 0) + Math.random() * 2.2;
-      const bw = (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2.2;
-      return aw - bw;
-    });
-    const reviewCount = (!isNaN(numUnit) && numUnit >= 2) ? (isPureSpell ? 1 : 2) : 0;
-    const mainCount = game.waveTotal - reviewCount;
-    const mainList = weighted.slice(0, Math.min(mainCount, weighted.length)).map(w => ({ ...w, _review: false }));
-    while (mainList.length < mainCount) mainList.push({ ...pool[randInt(0, pool.length - 1)], _review: false });
-
-    const reviewList = [];
-    if (reviewCount > 0) {
-      const prevPool = DATA.words.filter(w => w.unit < numUnit).sort((a, b) => {
-        const aw = (a.unit === numUnit - 1 ? -1.5 : 0) + (save.wrongIds.includes(a.id) ? -3 : 0) + (save.mastery[a.id] || 0) + Math.random() * 2;
-        const bw = (b.unit === numUnit - 1 ? -1.5 : 0) + (save.wrongIds.includes(b.id) ? -3 : 0) + (save.mastery[b.id] || 0) + Math.random() * 2;
-        return aw - bw;
-      });
-      for (let i = 0; i < Math.min(reviewCount, prevPool.length); i++) {
-        reviewList.push({ ...prevPool[i], _review: true });
-      }
-    }
-    // 把复习词穿插在开头第1波和中间波次，形成「先考前单元再学新单元」节奏！
-    game.raidWords = [];
-    if (reviewList.length > 0) game.raidWords.push(reviewList[0]);
-    for (let i = 0; i < mainList.length; i++) {
-      game.raidWords.push(mainList[i]);
-      if (i === 2 && reviewList[1]) game.raidWords.push(reviewList[1]);
-    }
-    while (game.raidWords.length < game.waveTotal) game.raidWords.push({ ...pool[0], _review: false });
+    // 使用 5/5/5 艾宾浩斯智能抽词引擎（15词 = 5当前单元 + 5高频错词 + 5以前单元旧词！）
+    const built = CLOUD.buildSmartDeck(save, game.unitKey, game.waveTotal, DATA.words);
+    game.raidWords = built.deck;
+    game.deckComposition = built.composition;
+    game.touchedWords = [];
 
     game.phase = 'combat';
     updateTopHUD();
+    showToast(`📋 本局配比：当前${built.composition.current}词 · 错词${built.composition.error}词 · 旧单元${built.composition.review}词`, 'green');
     spawnWave();
   }
 
@@ -2829,6 +3697,14 @@ window.DELTA_AUDIO = (function () {
           if (game.phase === 'combat' && game.currentWord === target) AUDIO.speak(target.en);
         }, 240);
       }
+    }
+
+    // 开口跟读模式（考查「会读」维度！）
+    if (st === 'speak_read') {
+      game.enemies = [];
+      updateCombatHUD();
+      openReadChallenge(target);
+      return;
     }
 
     // 拼写类波次直接打开触屏拼写拆弹（看汉拼写 / 听音拼写）
@@ -2943,10 +3819,13 @@ window.DELTA_AUDIO = (function () {
     game.combo++;
     if (game.combo > game.maxCombo) game.maxCombo = game.combo;
 
-    // 单词熟练度升星（每次正确稳步+1★，升星弹出明显提示！）
+    // 单词熟练度升星 + 四维(认/听/读/拼) & 1/3/7/14/30天艾宾浩斯记录！
     const prevStar = save.mastery[w.id] || 0;
     const newStar = Math.min(3, prevStar + 1);
     save.mastery[w.id] = newStar;
+    CLOUD.recordAttempt(save, w, game.waveSubType, true);
+    if (!game.touchedWords) game.touchedWords = [];
+    game.touchedWords.push(w);
     const wIdx = save.wrongIds.indexOf(w.id);
     if (wIdx !== -1) save.wrongIds.splice(wIdx, 1);
     game.wordResults.push({ word: w, missed: false });
@@ -3052,8 +3931,11 @@ window.DELTA_AUDIO = (function () {
     const wrongMsg = enemy.showCn ? `❌ ${enemy.word.shortCn} = ${enemy.word.en}` : `❌ ${enemy.word.en} = ${enemy.word.shortCn}`;
     addFloatText(enemy.x, enemy.y - 76, wrongMsg, '#fda4af', 16);
 
-    // Record target word as missed for错题本
+    // Record target word as missed for错题本 + 艾宾浩斯重置回第1天高频强化！
     if (game.currentWord) {
+      CLOUD.recordAttempt(save, game.currentWord, game.waveSubType, false);
+      if (!game.touchedWords) game.touchedWords = [];
+      game.touchedWords.push(game.currentWord);
       if (!save.wrongIds.includes(game.currentWord.id)) {
         save.wrongIds.push(game.currentWord.id);
       }
@@ -3108,6 +3990,148 @@ window.DELTA_AUDIO = (function () {
     // Pick a rewarding word from this raid to crack the vault!
     const safeWord = game.raidWords[randInt(0, game.raidWords.length - 1)] || DATA.words[0];
     openSpellChallenge(safeWord, true);
+  }
+
+  // 🎤 开口跟读测评（专门考查「会读」维度：支持语音识别 + 微信/平板无麦降级自检！）
+  function openReadChallenge(word) {
+    const overlay = $('overlaySafe');
+    const titleEl = $('safeModalTitle');
+    const bodyEl = $('safeModalBody');
+    const footEl = $('safeModalFoot');
+    const hintBtn = $('btnSafeHint');
+
+    overlay.classList.add('show');
+    footEl.style.display = 'none';
+    hintBtn.style.display = 'none';
+    titleEl.textContent = `🎤 开口跟读测评 (${game.waveIndex + 1}/${game.waveTotal})`;
+
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let statusMsg = SR ? '先点 🔊 听标准示范，再点 🎤 大声读出这个单词！' : '当前浏览器不支持自动语音识别，请点 🔊 跟读 2 遍后点击确认！';
+    let isListening = false;
+    let recog = null;
+
+    function norm(s) { return String(s || '').toLowerCase().replace(/[^a-z\s]/g, '').trim(); }
+    function isSpokenMatch(heard, target) {
+      const h = norm(heard), t = norm(target);
+      if (!h) return false;
+      if (h === t || h.includes(t) || t.includes(h)) return true;
+      const tWords = t.split(/\s+/);
+      const hit = tWords.filter(tw => h.includes(tw)).length;
+      return hit >= Math.ceil(tWords.length * 0.65);
+    }
+
+    function passRead(note) {
+      if (recog) { try { recog.stop(); } catch (_) {} }
+      save.mastery[word.id] = Math.min(3, (save.mastery[word.id] || 0) + 1);
+      CLOUD.recordAttempt(save, word, 'speak_read', true);
+      if (!game.touchedWords) game.touchedWords = [];
+      game.touchedWords.push(word);
+      const wi = save.wrongIds.indexOf(word.id);
+      if (wi !== -1) save.wrongIds.splice(wi, 1);
+
+      AUDIO.hitCorrect(game.combo + 1);
+      game.combo++;
+      if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+      game.correctHits++;
+      game.totalShots++;
+      game.wordResults.push({ word, missed: false });
+
+      const rank = getPlayerRank();
+      const op = getOperator();
+      const val = Math.round(rand(15000, 24000) * MODE_META.speak_read.coinMult * op.stats.coinMult * rank.coinMult / 500) * 500;
+      game.raidValue += val;
+      game.lootBag.push({ name: `🎤 ${word.en}`, tier: 'blue', value: val, secured: false });
+
+      overlay.classList.remove('show');
+      addFloatText(W * 0.5, H * 0.42, `🎤 朗读过关！${word.en} +${fmtNum(val)}`, '#4ade80', 21);
+      if (note) showToast(note, 'green');
+      game.waveIndex++;
+      persist();
+      updateTopHUD();
+      updateCombatHUD();
+      setTimeout(() => { if (game.phase === 'combat') spawnWave(); }, 620);
+    }
+
+    function renderReadUI() {
+      bodyEl.innerHTML = `
+        <div class="safe-panel">
+          <div style="font-size:13px;color:#86efac;font-weight:800;margin-bottom:8px;">考查维度：【🎤 会读】 · 听示范后大声朗读英文</div>
+          <div style="font-size:48px;line-height:1.1;">${word.emoji}</div>
+          <div style="font-size:34px;font-weight:900;color:#fff;margin:4px 0;">${word.en}</div>
+          <div style="font-size:15px;color:#38bdf8;margin-bottom:4px;">${word.ipa} (${word.pos})</div>
+          <div style="font-size:18px;font-weight:800;color:#fde68a;margin-bottom:14px;">${word.shortCn}</div>
+          <div style="display:flex;justify-content:center;align-items:center;gap:18px;margin:10px 0;">
+            <button class="btn-gold" id="btnReadDemo" style="min-height:54px;padding:0 18px;">🔊 听标准示范</button>
+            ${SR ? `<button class="mic-big-btn ${isListening ? 'listening' : ''}" id="btnReadMic">🎤</button>` : ''}
+          </div>
+          <div id="readStatus" style="font-size:13px;color:#cbd5e1;min-height:22px;margin:10px 0;">${statusMsg}</div>
+          <div style="display:flex;justify-content:center;gap:10px;margin-top:8px;flex-wrap:wrap;">
+            <button class="btn-primary" id="btnReadSelfOk" style="font-size:15px;">✅ 我已大声读准（过关）</button>
+            <button class="btn-ghost" id="btnReadNeedWork" style="font-size:13px;color:#fda4af;">😅 还不太会读（记入错词）</button>
+          </div>
+        </div>
+      `;
+      $('btnReadDemo').onclick = () => { AUDIO.unlock(); AUDIO.speak(word.en); };
+      $('btnReadSelfOk').onclick = () => passRead(`🎤 已记录「会读」：${word.en}`);
+      $('btnReadNeedWork').onclick = () => {
+        CLOUD.recordAttempt(save, word, 'speak_read', false);
+        if (!game.touchedWords) game.touchedWords = [];
+        game.touchedWords.push(word);
+        if (!save.wrongIds.includes(word.id)) save.wrongIds.push(word.id);
+        game.wordResults.push({ word, missed: true });
+        game.totalShots++;
+        AUDIO.speak(word.en, true);
+        showToast(`📌 已标记「${word.en}」需加强朗读，已调高出现频率！`, 'red');
+        overlay.classList.remove('show');
+        game.waveIndex++;
+        persist();
+        updateCombatHUD();
+        setTimeout(() => { if (game.phase === 'combat') spawnWave(); }, 700);
+      };
+      if (SR && $('btnReadMic')) {
+        $('btnReadMic').onclick = () => {
+          AUDIO.unlock();
+          if (isListening) return;
+          try {
+            recog = new SR();
+            recog.lang = 'en-US';
+            recog.interimResults = false;
+            recog.maxAlternatives = 3;
+            isListening = true;
+            statusMsg = '🎙️ 正在聆听，请大声读出英文...';
+            renderReadUI();
+            recog.onresult = ev => {
+              isListening = false;
+              const alts = Array.from(ev.results[0]).map(x => x.transcript);
+              const matched = alts.find(a => isSpokenMatch(a, word.en));
+              if (matched) {
+                passRead(`🎉 语音识别通过：“${matched}”`);
+              } else {
+                CLOUD.recordAttempt(save, word, 'speak_read', false);
+                statusMsg = `听到 “${alts[0] || ''}”，再听一遍示范试试看，或大声读准后点绿色过关！`;
+                AUDIO.hitWrong();
+                AUDIO.speak(word.en, true);
+                renderReadUI();
+              }
+            };
+            recog.onerror = () => {
+              isListening = false;
+              statusMsg = '未检测到麦克风权限，请直接点 🔊 跟读 2 遍后点绿色过关按钮！';
+              renderReadUI();
+            };
+            recog.onend = () => { isListening = false; };
+            recog.start();
+          } catch (_) {
+            isListening = false;
+            statusMsg = '请直接点 🔊 跟读 2 遍后点绿色过关按钮！';
+            renderReadUI();
+          }
+        };
+      }
+    }
+
+    AUDIO.speak(word.en);
+    renderReadUI();
   }
 
   // Build tactile touch-tile puzzle (handles single words AND multi-word phrases cleanly!)
@@ -3227,6 +4251,9 @@ window.DELTA_AUDIO = (function () {
             } else {
               AUDIO.hitWrong();
               AUDIO.speak(word.en);
+              CLOUD.recordAttempt(save, word, isRedSafe ? 'safe_spell' : spellMode, false);
+              if (!game.touchedWords) game.touchedWords = [];
+              game.touchedWords.push(word);
               renderPuzzle(true);
               setTimeout(() => {
                 picked.length = 0;
@@ -3265,6 +4292,9 @@ window.DELTA_AUDIO = (function () {
     function onSolved() {
       hintBtn.style.display = 'none';
       save.mastery[word.id] = Math.min(3, (save.mastery[word.id] || 0) + 1);
+      CLOUD.recordAttempt(save, word, isRedSafe ? 'safe_spell' : spellMode, true);
+      if (!game.touchedWords) game.touchedWords = [];
+      game.touchedWords.push(word);
       const wi = save.wrongIds.indexOf(word.id);
       if (wi !== -1) save.wrongIds.splice(wi, 1);
       AUDIO.speak(word.en);
@@ -3451,6 +4481,27 @@ window.DELTA_AUDIO = (function () {
     updateTopHUD();
     updateCombatHUD();
 
+    // 自动异步同步至 Supabase 云端教师后台！
+    const accVal = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+    const wrongCnt = Math.max(0, game.totalShots - game.correctHits);
+    const touched = (game.touchedWords && game.touchedWords.length) ? game.touchedWords : game.wordResults.map(r => r.word);
+    const sessPayload = {
+      unit_key: String(game.unitKey),
+      mode: (MODE_META[game.mode] && MODE_META[game.mode].label) || game.mode,
+      total_words: game.waveTotal,
+      correct_count: game.correctHits,
+      wrong_count: wrongCnt,
+      accuracy: accVal,
+      max_combo: game.maxCombo,
+      payout: payout,
+      composition: game.deckComposition || {},
+      details: game.wordResults.map(r => ({ id: r.word.id, en: r.word.en, missed: r.missed }))
+    };
+    syncCloudNow(touched, sessPayload).then(ok => {
+      const badge = $('endCloudStatus');
+      if (badge) badge.textContent = ok ? '☁️ 本局四维学情已自动同步至老师后台！' : '📴 离线保存成功（联网后自动同步）';
+    });
+
     if (success) AUDIO.extractSuccess();
     else AUDIO.hurt();
 
@@ -3492,6 +4543,7 @@ window.DELTA_AUDIO = (function () {
       : '';
 
     $('endBody').innerHTML = `
+      <div id="endCloudStatus" style="margin-bottom:8px;font-size:12px;color:#7dd3fc;font-weight:800;">☁️ 正在同步至云端教师后台...</div>
       ${canBuyBanner}
       ${relicHtml}
       <div class="settlement-stats">
@@ -4415,14 +5467,35 @@ window.DELTA_AUDIO = (function () {
 
   function renderLobby() {
     save.selectedMode = normalizeMode(save.selectedMode);
+    if (save.deckSize !== 7 && save.deckSize !== 15) save.deckSize = 15;
+
+    // 1. 题量与 5/5/5 艾宾浩斯结构选择器
+    const deckRow = $('lobbyDeckRow');
+    if (deckRow) {
+      deckRow.innerHTML = `
+        <button class="mode-card ${save.deckSize === 15 ? 'selected' : ''}" data-dsize="15">
+          <div class="mode-card-title">📚 15词标准训练（推荐）</div>
+          <div class="mode-card-desc">5当前单元 + 5高频错词 + 5以前单元旧词 · 严格执行 1/3/7/14/30 天遗忘曲线</div>
+        </button>
+        <button class="mode-card ${save.deckSize === 7 ? 'selected' : ''}" data-dsize="7">
+          <div class="mode-card-title">⚡ 7词快速突袭</div>
+          <div class="mode-card-desc">3当前单元 + 2高频错词 + 2旧单元 · 适合课间 2 分钟快练</div>
+        </button>
+      `;
+      deckRow.querySelectorAll('[data-dsize]').forEach(b => {
+        b.onclick = () => { AUDIO.unlock(); AUDIO.tap(); save.deckSize = Number(b.dataset.dsize); persist(); renderLobby(); };
+      });
+    }
+
     const modes = [
-      { id: 'cn_to_en', title: '🎯 看汉打英', desc: '义→形：看中文不剧透读音，击爆英文怪', bonus: '标准收益 ×1.0' },
-      { id: 'listen_to_en', title: '👂 听英打英', desc: '音→形：听英语选英文，选对后亮出中文释义', bonus: '币×1.15 · 大红+2%' },
-      { id: 'listen_to_cn', title: '🎧 听英选汉', desc: '音→义：听英语读音，马上击爆正确中文意思', bonus: '币×1.25 · 大红+3%' },
-      { id: 'en_to_cn', title: '📖 看英辨义', desc: '形→义：看英文单词，秒选对应中文含义', bonus: '币×1.25 · 大红+3%' },
-      { id: 'cn_to_spell', title: '🔤 看汉拼写', desc: '义→拼：看中文（如“种子”）直接拼出 seed', bonus: '币×1.55 · 大红+5%' },
-      { id: 'listen_to_spell', title: '🎙️ 听音拼写', desc: '音→拼（高难！）：盲听读音拼出单词，拼对亮中文', bonus: '币×1.8 · 大红+8% · 非洲之心×1.9' },
-      { id: 'mixed', title: '🔥 绝密混合考（终极高爆率）', desc: '音·形·义全部 6 种题型每波高能随机切换！听英选汉 / 看英辨义 / 听英打英 / 看汉打英 / 看汉拼写 / 听音拼写', bonus: '最高收益 ×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
+      { id: 'cn_to_en', title: '🎯 看汉打英', desc: '义→形（测认识）：看中文打英文怪', bonus: '标准收益 ×1.0' },
+      { id: 'listen_to_en', title: '👂 听英打英', desc: '音→形（测听懂）：听音打英文，选对亮中文', bonus: '币×1.15 · 大红+2%' },
+      { id: 'listen_to_cn', title: '🎧 听英选汉', desc: '音→义（测听懂）：听英语击爆中文怪', bonus: '币×1.25 · 大红+3%' },
+      { id: 'en_to_cn', title: '📖 看英辨义', desc: '形→义（测认识）：看英文选中文含义', bonus: '币×1.25 · 大红+3%' },
+      { id: 'speak_read', title: '🎤 开口跟读', desc: '音→读（测会读）：听示范并开口朗读测评！', bonus: '币×1.4 · 大红+4%' },
+      { id: 'cn_to_spell', title: '🔤 看汉拼写', desc: '义→拼（测会拼）：看中文直接拼出英文', bonus: '币×1.55 · 大红+5%' },
+      { id: 'listen_to_spell', title: '🎙️ 听音拼写', desc: '音→拼（高难！）：盲听发音拼出单词', bonus: '币×1.8 · 大红+8% · 非洲之心×1.9' },
+      { id: 'mixed', title: '🔥 绝密混合考（终极高爆率）', desc: '音·形·义全维随机轮换！看汉打英 / 听英打英 / 听英选汉 / 看英辨义 / 看汉拼写 / 听音拼写', bonus: '最高收益 ×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
     ];
 
     $('lobbyModeRow').innerHTML = modes.map(m => `
@@ -4793,15 +5866,24 @@ window.DELTA_AUDIO = (function () {
         <div class="word-list">
           ${list.map(w => {
             const st = save.mastery[w.id] || 0;
-            const stars = '★'.repeat(st) + '☆'.repeat(3 - st);
+            const ws = save.wordStats && save.wordStats[w.id];
+            const d = ws && ws.dims;
+            const tag = (k, lbl) => {
+              const ok = d && d[k] && d[k].ok > 0;
+              return `<span style="padding:1px 4px;border-radius:4px;font-size:10px;margin-right:2px;background:${ok ? 'rgba(52,211,153,0.22)' : 'rgba(148,163,184,0.14)'};color:${ok ? '#4ade80' : '#64748b'};">${lbl}${ok ? '✓' : ''}</span>`;
+            };
+            const metaLine = ws && ws.lastDate
+              ? `对${ws.ok}/错${ws.err} · 间隔${ws.intervalDays}天 · ${ws.lastDate}`
+              : '尚未练习';
             return `
               <div class="word-row" data-wb-speak="${w.en}">
-                <div>
+                <div style="min-width:0;">
                   <div class="word-en">${w.emoji} ${w.en} <span class="word-ipa">${w.ipa}</span></div>
                   <div class="word-cn">${w.pos} ${w.cn}</div>
+                  <div style="margin-top:4px;">${tag('know','认')}${tag('listen','听')}${tag('read','读')}${tag('spell','拼')} <span style="font-size:10px;color:#64748b;">${metaLine}</span></div>
                 </div>
-                <div style="text-align:right;">
-                  <div class="word-stars">${stars}</div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <div class="word-stars">${'★'.repeat(st) + '☆'.repeat(3 - st)}</div>
                   <div style="font-size:11px;color:#38bdf8;">🔊 点读</div>
                 </div>
               </div>
@@ -4839,6 +5921,9 @@ window.DELTA_AUDIO = (function () {
   $('btnArmory').onclick = () => openArmory('upgrades');
   $('btnOpenArmoryOp').onclick = () => openArmory('operators');
   $('btnMuseum').onclick = openMuseum;
+  if ($('btnStudentProfile')) $('btnStudentProfile').onclick = () => openProfileModal();
+  if ($('btnTeacher')) $('btnTeacher').onclick = () => { AUDIO.unlock(); AUDIO.tap(); TEACHER.openTeacherConsole(); };
+  if ($('btnLobbyTeacher')) $('btnLobbyTeacher').onclick = () => { AUDIO.unlock(); AUDIO.tap(); TEACHER.openTeacherConsole(); };
   $('btnWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
   $('btnLobbyWordbook').onclick = () => openWordbook(save.selectedUnit === 'all' || save.selectedUnit === 'wrong' ? 'all' : save.selectedUnit);
 
@@ -4895,6 +5980,11 @@ window.DELTA_AUDIO = (function () {
   updateCombatHUD();
   renderLobby();
   requestAnimationFrame(loop);
+  if (location.hash === '#teacher') {
+    TEACHER.openTeacherConsole();
+  } else if (!save.profile || !save.profile.studentName) {
+    setTimeout(() => openProfileModal(), 350);
+  }
 })();
 
 </script>
