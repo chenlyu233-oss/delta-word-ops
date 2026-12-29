@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>词洲行动 4.5 · 艾宾浩斯云端教学版（多教材五维追踪）</title>
+  <title>词洲行动 5.0 · 护眼提质·五维进阶版（沪教版四年级上）</title>
   <style>
 :root {
   --bg-deep: #060b14;
@@ -1171,6 +1171,102 @@ html, body {
   animation: pulseDot 0.9s infinite;
 }
 
+/* Health timer, Active Skill Dock, Patrol Bar & Gun Proof Certificate */
+.timer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #6ee7b7;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.timer-pill.warn {
+  background: rgba(244, 63, 94, 0.22);
+  border-color: #fb7185;
+  color: #fecdd3;
+  animation: pulseDot 1.4s infinite;
+}
+.skill-dock {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  z-index: 18;
+  pointer-events: none;
+}
+.passive-hud-pill {
+  pointer-events: none;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(9, 17, 30, 0.88);
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+.skill-btn {
+  pointer-events: auto;
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid #38bdf8;
+  background: radial-gradient(circle at 35% 30%, #1e3a5f, #0a1628);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.55), 0 8px 20px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transition: transform 0.1s;
+}
+.skill-btn:active { transform: scale(0.91); }
+.skill-btn.ready { animation: skillReadyPulse 1.6s infinite; }
+.skill-btn.on-cd { opacity: 0.72; border-color: #475569; box-shadow: none; }
+@keyframes skillReadyPulse {
+  0%, 100% { box-shadow: 0 0 18px rgba(56, 189, 248, 0.55); }
+  50% { box-shadow: 0 0 32px rgba(251, 191, 36, 0.85); }
+}
+.skill-btn-icon { font-size: 26px; line-height: 1; }
+.skill-btn-name { font-size: 10px; font-weight: 900; margin-top: 2px; color: #e2e8f0; }
+.skill-cd-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 9, 18, 0.78);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 900;
+  color: #fbbf24;
+}
+.patrol-card {
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(56, 189, 248, 0.12));
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+.cert-card {
+  grid-column: 1 / -1;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(15, 23, 42, 0.94));
+  border: 1.5px solid rgba(251, 191, 36, 0.65);
+  box-shadow: 0 0 28px rgba(251, 191, 36, 0.18);
+}
+
 /* Responsive tweaks for smaller portrait tablets / phones */
 @media (max-width: 760px) {
   .topbar { padding: 6px 8px; gap: 6px; }
@@ -1204,6 +1300,7 @@ html, body {
       </div>
 
       <div class="top-actions">
+        <div class="timer-pill" id="hudTimerPill" title="每日健康使用上限30分钟 · 22:30后休战">⏱️ 剩30分</div>
         <div class="bank-pill" id="hudBankWrap" title="仓库哈夫币余额">
           💰 <span id="hudBank">0</span>
         </div>
@@ -1254,14 +1351,25 @@ html, body {
       <div class="arena-toast" id="arenaToast">🔥 连击超载！</div>
       <button class="arena-action-btn" id="arenaActionBtn">🔐 立即破译保险箱摸大红！</button>
 
+      <!-- ACTIVE SKILL & PASSIVE HUD (学生呼声最高：真·主动技能大键+冷却+被动可见!) -->
+      <div class="skill-dock" id="skillDock" style="display:none;">
+        <div class="passive-hud-pill" id="passiveBadge">🏃 被动生效：移速+12%</div>
+        <button class="skill-btn" id="btnActiveSkill" title="点击释放干员主动大招">
+          <span class="skill-btn-icon" id="skillIcon">⚡</span>
+          <span class="skill-btn-name" id="skillNameLbl">动力超载</span>
+          <div class="skill-cd-overlay" id="skillCdOverlay" style="display:none;">12s</div>
+        </button>
+      </div>
+
       <!-- MODAL 1: LOBBY / MISSION SELECT -->
       <div class="overlay show" id="overlayLobby">
         <div class="modal-card wide">
           <div class="modal-head">
-            <div class="modal-title">🚁 词洲行动 4.5 · 艾宾浩斯智能训练</div>
+            <div class="modal-title">🚁 词洲行动 5.0 · 护眼高效特训大厅</div>
             <button class="btn-ghost" id="btnLobbyWordbook" style="min-height:36px;padding:4px 12px;font-size:13px;">📖 战前看词卡</button>
           </div>
           <div class="modal-body">
+            <div id="lobbyProgressCard"></div>
             <div class="section-label">1. 选择教材词书（支持持续扩充多本教材）</div>
             <div class="deck-size-row" id="lobbyBookRow" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));"></div>
 
@@ -1315,13 +1423,14 @@ html, body {
       <div class="overlay" id="overlayArmory">
         <div class="modal-card wide">
           <div class="modal-head">
-            <div class="modal-title">🛒 特勤军械库 · 余额 <span id="armoryBank" style="color:#fbbf24;">0</span> 哈夫币</div>
+            <div class="modal-title">🛒 军械库 · 💰<span id="armoryBank" style="color:#fbbf24;">0</span> · 🎖️<span id="armoryPts" style="color:#34d399;">0</span>词力分</div>
             <button class="close-btn" data-close="overlayArmory">✕</button>
           </div>
           <div class="modal-body">
             <div class="tab-bar">
               <button class="tab-pill active" id="tabUpgrades">⚡ 武器与战备升级</button>
-              <button class="tab-pill" id="tabOperators">🕵️ 特勤干员切换</button>
+              <button class="tab-pill" id="tabOperators">🕵️ 特勤干员与技能</button>
+              <button class="tab-pill" id="tabSkins">🎨 枪械涂装与凭证</button>
             </div>
             <div class="card-grid-2" id="armoryGrid"></div>
           </div>
@@ -1379,6 +1488,15 @@ html, body {
             <button class="close-btn" data-close="overlayTeacher">✕</button>
           </div>
           <div class="modal-body" id="teacherBody"></div>
+        </div>
+      </div>
+      <!-- MODAL 9: HEALTH GUARD (22:30 CURFEW & 30-MIN DAILY COMPLETE) -->
+      <div class="overlay" id="overlayGuard" style="z-index:60;">
+        <div class="modal-card" style="width:min(520px,100%);">
+          <div class="modal-head">
+            <div class="modal-title" id="guardTitle">🌙 护眼休战时间到</div>
+          </div>
+          <div class="modal-body" id="guardBody"></div>
         </div>
       </div>
     </main>
@@ -2921,6 +3039,188 @@ window.DELTA_CLOUD = (function () {
 
 </script>
 <script>
+// 健康防沉迷(22:30宵禁 + 每日30分钟) + 质量评级(S/A/B/C) + 防偏科每日五维巡逻 + 枪械皮肤与词力凭证
+window.DELTA_GUARD = (function () {
+  const DAILY_LIMIT_SEC = 30 * 60; // 每日上限 30 分钟
+  const CURFEW_HOUR = 22;
+  const CURFEW_MIN = 30;
+  const WAKE_HOUR = 6;
+  const TIME_KEY = 'delta_daily_play_sec_v5';
+
+  // 4 位干员真·主动技能（含冷却、图标、实效描述）
+  const ACTIVE_SKILLS = {
+    wolf: { name: '动力超载', icon: '⚡', cd: 14, dur: 4.0, color: '#38bdf8', desc: '4秒子弹时间(敌弹减速60%)+自动反弹近身流弹！', passiveText: '🏃 被动：移速+12%' },
+    bee: { name: '激素护盾', icon: '💉', cd: 16, dur: 3.5, color: '#34d399', desc: '立刻回+1护盾并展开3.5秒翠绿无敌护盾罩！', passiveText: '🩺 被动：开局+1盾·3连击回盾' },
+    dragon: { name: '虎蹲爆破炮', icon: '💣', cd: 15, dur: 3.5, color: '#f97316', desc: '震晕全场人机3.5秒+瞬间蒸发全部敌方子弹！', passiveText: '💰 被动：收益+20%' },
+    claw: { name: '信号破译', icon: '📡', cd: 14, dur: 4.0, color: '#c084fc', desc: '电磁屏蔽2个错误干扰怪4秒+雷达提示首字母！', passiveText: '👁️ 被动：首字母侦察+大红UP' }
+  };
+
+  // 5 款用「词力积分」兑换的真实枪械涂装（彻底改变战场枪身与弹道颜色！）
+  const GUN_SKINS = [
+    { id: 'stock', name: '战术原厂黑', icon: '🔫', costPts: 0, bodyCol: '#cbd5e1', barrelCol: '#38bdf8', beamCol: '#34d399', desc: '特勤标准制式涂装' },
+    { id: 'camo', name: '长弓丛林迷彩', icon: '🌿', costPts: 15, bodyCol: '#4ade80', barrelCol: '#15803d', beamCol: '#4ade80', desc: '翠绿穿甲光束（背词攒 15 积分兑换）' },
+    { id: 'cyber', name: '航天赛博霓虹', icon: '⚡', costPts: 35, bodyCol: '#38bdf8', barrelCol: '#818cf8', beamCol: '#38bdf8', desc: '双轨电光蓝激光（背词攒 35 积分兑换）' },
+    { id: 'gold_flame', name: '巴克什暗金传说', icon: '🔥', costPts: 70, bodyCol: '#fbbf24', barrelCol: '#f97316', beamCol: '#fbbf24', desc: '烈焰暗金弹道（背词攒 70 积分兑换）' },
+    { id: 'africa_star', name: '非洲之星典藏', icon: '💎', costPts: 120, bodyCol: '#fb7185', barrelCol: '#fde047', beamCol: '#f43f5e', desc: '终极全息星辰弹道（背词攒 120 积分兑换）' }
+  ];
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function isCurfewNow() {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins >= (CURFEW_HOUR * 60 + CURFEW_MIN) || mins < (WAKE_HOUR * 60);
+  }
+
+  function getDailyStore() {
+    const today = todayStr();
+    try {
+      const raw = JSON.parse(localStorage.getItem(TIME_KEY) || '{}');
+      if (raw.date === today) return raw;
+    } catch (_) {}
+    return { date: today, usedSec: 0, modePlays: {}, dimDone: {}, patrolRewarded: false };
+  }
+
+  function saveDailyStore(obj) {
+    try { localStorage.setItem(TIME_KEY, JSON.stringify(obj)); } catch (_) {}
+  }
+
+  function addPlaySeconds(sec = 1) {
+    const st = getDailyStore();
+    st.usedSec = Math.min(DAILY_LIMIT_SEC + 60, (st.usedSec || 0) + sec);
+    saveDailyStore(st);
+    return st.usedSec;
+  }
+
+  function getRemainingSec() {
+    const st = getDailyStore();
+    return Math.max(0, DAILY_LIMIT_SEC - (st.usedSec || 0));
+  }
+
+  function isDailyLimitReached() {
+    return getRemainingSec() <= 0;
+  }
+
+  // 什么是「真正掌握」：累计答对 ≥2 次且正确率 ≥65%（或点亮 ≥2 个不同维度）且当前无连续错误！
+  function isWordTrulyMastered(save, wordId) {
+    const ws = save && save.wordStats && save.wordStats[wordId];
+    if (!ws) return (save && save.mastery && (save.mastery[wordId] || 0) >= 2);
+    if ((ws.consecErr || 0) >= 2) return false;
+    const ok = ws.ok || 0;
+    const err = ws.err || 0;
+    const acc = ok + err > 0 ? ok / (ok + err) : 0;
+    const d = ws.dims || {};
+    const litDims = ['know', 'listen', 'read', 'spell_cn', 'spell_listen'].filter(k => d[k] && d[k].ok > 0).length;
+    return (ok >= 2 && acc >= 0.65) || (litDims >= 2 && acc >= 0.55);
+  }
+
+  // 质量为王结算评级（杜绝 48% 瞎蒙狂刷高分！）
+  function gradeRaidQuality(accuracy) {
+    if (accuracy >= 90) return { grade: 'S', label: '🏆 S级·神枪学霸', mult: 1.3, pts: 3, noRedSafe: false, rescueRate: 0.55, color: '#fbbf24', tip: '精准又稳！全额大红爆率 + 3 词力积分！' };
+    if (accuracy >= 75) return { grade: 'A', label: '✅ A级·精锐特工', mult: 1.0, pts: 2, noRedSafe: false, rescueRate: 0.45, color: '#4ade80', tip: '表现优秀！获得 2 词力积分，继续冲击 S 级！' };
+    if (accuracy >= 60) return { grade: 'B', label: '⚠️ B级·略有毛躁', mult: 0.55, pts: 1, noRedSafe: false, rescueRate: 0.3, color: '#fb923c', tip: '有点着急啦！放慢节奏看清词意再开火，收益就能翻倍！' };
+    return { grade: 'C', label: '🚨 C级·盲打警告', mult: 0.2, pts: 0, noRedSafe: true, rescueRate: 0.15, color: '#fb7185', tip: '正确率低于60%不能靠瞎蒙刷分哦！先去词库看一遍词卡再挑战！' };
+  }
+
+  const MODE_TO_PATROL = {
+    cn_to_en: 'know',
+    en_to_cn: 'know',
+    listen_to_en: 'listen',
+    listen_to_cn: 'listen',
+    speak_read: 'read',
+    cn_to_spell: 'spell_cn',
+    listen_to_spell: 'spell_listen',
+    mixed: 'mixed'
+  };
+  const PATROL_DIMS = [
+    { key: 'know', label: '👁️认', suggestMode: 'en_to_cn', suggestName: '看英辨义' },
+    { key: 'listen', label: '🎧听', suggestMode: 'listen_to_cn', suggestName: '听英选汉' },
+    { key: 'read', label: '🎤读', suggestMode: 'speak_read', suggestName: '开口跟读' },
+    { key: 'spell_cn', label: '🔤看拼', suggestMode: 'cn_to_spell', suggestName: '看汉拼写' },
+    { key: 'spell_listen', label: '🎙️听拼', suggestMode: 'listen_to_spell', suggestName: '听音拼写' }
+  ];
+
+  // 防偏科模式引导：首通×1.5；连刷同一模式第3局收益减半；第4局且还有≥2个维度未练则强制先换模式练1局！
+  function getModeDiversityState(modeId) {
+    if (modeId === 'mixed') return { mult: 1.0, locked: false, badge: '🌟 全维不限次', reason: '' };
+    const st = getDailyStore();
+    const dim = MODE_TO_PATROL[modeId] || 'know';
+    const plays = (st.modePlays && st.modePlays[modeId]) || 0;
+    const dimDone = st.dimDone || {};
+    const untouched = PATROL_DIMS.filter(d => !dimDone[d.key] && d.key !== dim);
+
+    if (!dimDone[dim]) {
+      return { mult: 1.5, locked: false, badge: '🎁 今日首通 ×1.5', reason: '' };
+    }
+    if (plays >= 3 && untouched.length >= 2) {
+      const rec = untouched[0];
+      return {
+        mult: 0.4,
+        locked: true,
+        badge: `🔒 需先练「${rec.suggestName}」解锁`,
+        reason: `今天已连刷「${modeId}」${plays}局！先去体验 1 局「${rec.suggestName}」锻炼全面能力，立刻解锁并拿 1.5 倍首通奖励！`,
+        suggestMode: rec.suggestMode
+      };
+    }
+    if (plays >= 2 && untouched.length >= 1) {
+      return { mult: 0.5, locked: false, badge: '⚠️ 连刷衰减 ×0.5', reason: '' };
+    }
+    return { mult: 1.0, locked: false, badge: '', reason: '' };
+  }
+
+  function recordModeCompleted(modeId, accuracy) {
+    const st = getDailyStore();
+    if (!st.modePlays) st.modePlays = {};
+    if (!st.dimDone) st.dimDone = {};
+    st.modePlays[modeId] = (st.modePlays[modeId] || 0) + 1;
+    let newlyLit = false;
+    let patrolBonus = false;
+    // 只有正确率 ≥ 65% 才算有效完成今日该维度巡逻（防挂机打卡）
+    if (accuracy >= 65) {
+      if (modeId === 'mixed') {
+        ['know', 'listen', 'spell_cn'].forEach(k => { if (!st.dimDone[k]) { st.dimDone[k] = true; newlyLit = true; } });
+      } else {
+        const dim = MODE_TO_PATROL[modeId];
+        if (dim && !st.dimDone[dim]) { st.dimDone[dim] = true; newlyLit = true; }
+      }
+      // 换模式完成 1 局后，把其他被锁的旧模式计数回落到 1，重新开放！
+      Object.keys(st.modePlays).forEach(k => {
+        if (k !== modeId && st.modePlays[k] >= 3) st.modePlays[k] = 1;
+      });
+      const litCount = PATROL_DIMS.filter(d => st.dimDone[d.key]).length;
+      if (litCount >= 4 && !st.patrolRewarded) {
+        st.patrolRewarded = true;
+        patrolBonus = true;
+      }
+    }
+    saveDailyStore(st);
+    return { newlyLit, patrolBonus, dimDone: st.dimDone };
+  }
+
+  return {
+    DAILY_LIMIT_SEC,
+    ACTIVE_SKILLS,
+    GUN_SKINS,
+    todayStr,
+    isCurfewNow,
+    getDailyStore,
+    saveDailyStore,
+    addPlaySeconds,
+    getRemainingSec,
+    isDailyLimitReached,
+    isWordTrulyMastered,
+    gradeRaidQuality,
+    getModeDiversityState,
+    recordModeCompleted,
+    PATROL_DIMS
+  };
+})();
+
+</script>
+<script>
 // 学生信息录入 + 云端教师后台 + 个人/全班练习报告导出（CSV / 微信文案 / 打印PDF）
 window.DELTA_TEACHER = (function () {
   const TEACHER_PIN = '8888';
@@ -3049,9 +3349,12 @@ window.DELTA_TEACHER = (function () {
       const sp = progByStu.get(s.id) || [];
       const r = calcDimRates(sp);
       const lastStr = s.last_active_at ? new Date(s.last_active_at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+      const warnTags = [];
+      if (r.totalOk + r.totalErr >= 15 && r.acc < 60) warnTags.push('<span style="color:#fb7185;font-size:11px;font-weight:800;">🚨盲刷预警</span>');
+      if (r.know >= 10 && r.read === 0 && r.spellListen === 0) warnTags.push('<span style="color:#fbbf24;font-size:11px;font-weight:800;">⚠️偏科(缺读/听拼)</span>');
       return `
         <tr>
-          <td><strong>${esc(s.student_name)}</strong></td>
+          <td><strong>${esc(s.student_name)}</strong>${warnTags.length ? '<div>' + warnTags.join(' ') + '</div>' : ''}</td>
           <td>${esc(s.rank_title)} · ${s.learned_count || 0}词</td>
           <td>
             <span class="dim-pill">认${r.knowPct}%</span>
@@ -3272,6 +3575,7 @@ window.DELTA_TEACHER = (function () {
   const DATA = window.DELTA_DATA;
   const AUDIO = window.DELTA_AUDIO;
   const CLOUD = window.DELTA_CLOUD;
+  const GUARD = window.DELTA_GUARD;
   const TEACHER = window.DELTA_TEACHER;
   const STORAGE_KEY = 'delta_word_ops_v2';
 
@@ -3279,9 +3583,12 @@ window.DELTA_TEACHER = (function () {
   function defaultSave() {
     return {
       bank: 0,
+      vocabPoints: 0,
       upgrades: { gun: 0, shield: 0, magnet: 0, scanner: 0 },
       unlockedOps: ['wolf'],
       currentOp: 'wolf',
+      unlockedSkins: ['stock'],
+      currentSkin: 'stock',
       relics: {},
       mastery: {},
       wordStats: {},
@@ -3332,6 +3639,7 @@ window.DELTA_TEACHER = (function () {
         wordStats: { ...(parsed.wordStats || {}) },
         sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory : [],
         unlockedOps: Array.isArray(parsed.unlockedOps) ? parsed.unlockedOps : ['wolf'],
+        unlockedSkins: Array.isArray(parsed.unlockedSkins) ? parsed.unlockedSkins : ['stock'],
         wrongIds: Array.isArray(parsed.wrongIds) ? parsed.wrongIds : []
       };
     } catch (_) {
@@ -3389,7 +3697,7 @@ window.DELTA_TEACHER = (function () {
   }
 
   function getLearnedCount() {
-    return DATA.words.filter(w => (save.mastery[w.id] || 0) >= 1).length;
+    return DATA.words.filter(w => GUARD.isWordTrulyMastered(save, w.id)).length;
   }
 
   function getTotalStars() {
@@ -3411,9 +3719,62 @@ window.DELTA_TEACHER = (function () {
 
   function getUnitLearnedStats(unitId) {
     const list = DATA.words.filter(w => w.unit === Number(unitId));
-    const learned = list.filter(w => (save.mastery[w.id] || 0) >= 1).length;
+    const learned = list.filter(w => GUARD.isWordTrulyMastered(save, w.id)).length;
     const need = Math.ceil(list.length * 0.6);
     return { learned, total: list.length, need, pct: Math.round((learned / Math.max(1, list.length)) * 100) };
+  }
+
+  function getActiveSkin() {
+    return GUARD.GUN_SKINS.find(s => s.id === save.currentSkin) || GUARD.GUN_SKINS[0];
+  }
+
+  function isTeacherOpen() {
+    const ov = $('overlayTeacher');
+    return (ov && ov.classList.contains('show')) || location.hash === '#teacher' || location.search.includes('teacher=1');
+  }
+
+  function updateHealthTimerUI() {
+    const pill = $('hudTimerPill');
+    if (!pill) return;
+    if (GUARD.isCurfewNow()) {
+      pill.textContent = '🌙 22:30休战中';
+      pill.classList.add('warn');
+      return;
+    }
+    const rem = GUARD.getRemainingSec();
+    const mins = Math.ceil(rem / 60);
+    pill.textContent = rem > 0 ? `⏱️ 剩${mins}分` : '⏱️ 今日已满30分';
+    pill.classList.toggle('warn', mins <= 5);
+  }
+
+  function enforceHealthGuard() {
+    if (isTeacherOpen()) return false;
+    const curfew = GUARD.isCurfewNow();
+    const overLimit = GUARD.isDailyLimitReached();
+    if (!curfew && !overLimit) return false;
+    const ov = $('overlayGuard');
+    if (!ov) return true;
+    const rank = getPlayerRank();
+    const name = (save.profile && save.profile.studentName) || '小特工';
+    $('guardTitle').textContent = curfew ? '🌙 22:30 夜间护眼休战' : '🌟 今日 30 分钟特训圆满达成！';
+    $('guardBody').innerHTML = `
+      <div style="text-align:center;padding:8px 4px;">
+        <div style="font-size:56px;margin-bottom:8px;">${curfew ? '🌙' : '🏆'}</div>
+        <div style="font-size:19px;font-weight:900;color:#fff;margin-bottom:6px;">
+          ${curfew ? `${name}，现在已过晚上 22:30，保护眼睛早点休息哦！` : `${name}，今天已经高效学习满 30 分钟啦，明天继续！`}
+        </div>
+        <div style="font-size:13px;color:#cbd5e1;margin-bottom:14px;">
+          ${curfew ? '夜间休战时段：22:30 — 次日 06:00（明早 6 点自动重新开放）' : '每天坚持 30 分钟，比熬夜刷题记得更牢！快把今天的进步发给家长或老师看看吧！'}
+        </div>
+        <div class="stat-box" style="margin-bottom:14px;">
+          <div style="font-size:14px;font-weight:900;color:#fbbf24;">${rank.icon} ${rank.title} · 已真正掌握 ${rank.learned}/${DATA.words.length} 词 · 🎖️ ${save.vocabPoints || 0} 词力分</div>
+        </div>
+        <button class="btn-primary" id="btnGuardCopy" style="width:100%;">📋 复制今日学习报告发家长/老师</button>
+      </div>
+    `;
+    $('btnGuardCopy').onclick = copyLocalWeeklyReport;
+    ov.classList.add('show');
+    return true;
   }
 
   function isUnitUnlocked(unitKey) {
@@ -3469,6 +3830,11 @@ window.DELTA_TEACHER = (function () {
     graceTimer: 0,
     hitStopTimer: 0,
     shakePower: 0,
+    skillCd: 0,
+    skillActiveTimer: 0,
+    skillKind: '',
+    stunTimer: 0,
+    clawTimer: 0,
     radarAngle: 0,
     time: 0,
     ambient: [],
@@ -3668,6 +4034,7 @@ window.DELTA_TEACHER = (function () {
     } else {
       cta.className = 'arena-action-btn';
     }
+    updateSkillDockUI();
   }
 
   // ========== RESIZE CANVAS ==========
@@ -3782,12 +4149,89 @@ window.DELTA_TEACHER = (function () {
     $('overlayProfile').classList.add('show');
   }
 
+  function updateSkillDockUI() {
+    const dock = $('skillDock');
+    if (!dock) return;
+    const showDock = game.phase === 'combat' && game.enemies.length > 0;
+    dock.style.display = showDock ? 'flex' : 'none';
+    if (!showDock) return;
+
+    const op = getOperator();
+    const sk = GUARD.ACTIVE_SKILLS[op.id] || GUARD.ACTIVE_SKILLS.wolf;
+    $('skillIcon').textContent = sk.icon;
+    $('skillNameLbl').textContent = sk.name;
+    const passiveEl = $('passiveBadge');
+    if (op.id === 'bee') {
+      passiveEl.textContent = `🩺 被动：开局+1盾 · 连击回盾(${game.combo % 3}/3)`;
+    } else if (op.id === 'claw' && game.currentWord) {
+      passiveEl.textContent = `👁️ 被动生效：首字母 ${game.currentWord.en[0].toUpperCase()}___`;
+    } else {
+      passiveEl.textContent = sk.passiveText;
+    }
+
+    const btn = $('btnActiveSkill');
+    const cdEl = $('skillCdOverlay');
+    if (game.skillCd > 0.05) {
+      btn.className = 'skill-btn on-cd';
+      cdEl.style.display = 'flex';
+      cdEl.textContent = Math.ceil(game.skillCd) + 's';
+    } else {
+      btn.className = 'skill-btn ready';
+      btn.style.borderColor = sk.color;
+      cdEl.style.display = 'none';
+    }
+  }
+
+  function triggerActiveSkill() {
+    if (game.phase !== 'combat' || game.enemies.length === 0 || game.skillCd > 0) return;
+    AUDIO.unlock();
+    const op = getOperator();
+    const sk = GUARD.ACTIVE_SKILLS[op.id] || GUARD.ACTIVE_SKILLS.wolf;
+    game.skillCd = sk.cd;
+    game.skillActiveTimer = sk.dur;
+    game.skillKind = op.id;
+    AUDIO.fever();
+    game.shakePower = 12;
+
+    if (op.id === 'wolf') {
+      game.shockwaves.push({ x: game.player.x, y: game.player.y, r: 14, maxR: 220, color: '#38bdf8', life: 0.45, maxLife: 0.45 });
+      showToast('⚡ 红狼【动力超载】：4秒敌弹减速 + 近身流弹自动反弹！', 'green');
+    } else if (op.id === 'bee') {
+      game.shields = Math.min(game.maxShields + 1, game.shields + 1);
+      game.invulnTimer = Math.max(game.invulnTimer, sk.dur);
+      game.shockwaves.push({ x: game.player.x, y: game.player.y, r: 14, maxR: 170, color: '#34d399', life: 0.45, maxLife: 0.45 });
+      addFloatText(game.player.x, game.player.y - 40, '💉 激素护盾 +1🛡️ 无敌3.5s!', '#4ade80', 19);
+      showToast('💉 蜂医【激素护盾】：回 +1 护盾 + 3.5秒翠绿无敌罩！', 'green');
+      updateCombatHUD();
+    } else if (op.id === 'dragon') {
+      game.stunTimer = sk.dur;
+      game.enemyBullets = [];
+      game.shockwaves.push({ x: W * 0.5, y: H * 0.5, r: 20, maxR: Math.max(W, H) * 0.65, color: '#f97316', life: 0.5, maxLife: 0.5 });
+      for (const e of game.enemies) spawnParticles(e.x, e.y, '#f97316', 12, 180);
+      showToast('💣 威龙【虎蹲爆破炮】：震晕全场人机 3.5 秒 + 蒸发敌弹！', 'red');
+    } else if (op.id === 'claw') {
+      game.clawTimer = sk.dur;
+      const wrongs = shuffle(game.enemies.filter(e => !e.isTarget)).slice(0, 2);
+      wrongs.forEach(e => { e.clawMuted = sk.dur; spawnParticles(e.x, e.y, '#c084fc', 12, 150); });
+      game.shockwaves.push({ x: game.player.x, y: game.player.y, r: 14, maxR: 280, color: '#c084fc', life: 0.45, maxLife: 0.45 });
+      showToast('📡 骇爪【信号破译】：屏蔽 2 个错误干扰怪！锁定真目标！', 'green');
+    }
+    updateSkillDockUI();
+  }
+
   // ========== START RAID ==========
   function startRaid() {
     AUDIO.unlock();
     AUDIO.tap();
+    if (enforceHealthGuard()) return;
     if (!save.profile || !save.profile.studentName) {
       openProfileModal(() => startRaid(), true);
+      return;
+    }
+    const divSt = GUARD.getModeDiversityState(normalizeMode(save.selectedMode));
+    if (divSt.locked) {
+      AUDIO.hitWrong();
+      showToast(divSt.reason, 'red');
       return;
     }
     hideAllOverlays();
@@ -3824,6 +4268,11 @@ window.DELTA_TEACHER = (function () {
     game.invulnTimer = 0;
     game.hitStopTimer = 0;
     game.shakePower = 0;
+    game.skillCd = 0;
+    game.skillActiveTimer = 0;
+    game.skillKind = '';
+    game.stunTimer = 0;
+    game.clawTimer = 0;
 
     game.bullets = [];
     game.enemyBullets = [];
@@ -3986,9 +4435,10 @@ window.DELTA_TEACHER = (function () {
 
     AUDIO.shoot(gunLv);
 
-    // Visual laser beam(s) + high-speed tracer bullets
-    const isFever = game.combo >= 3;
-    const beamColor = isFever ? '#fbbf24' : (gunLv >= 3 ? '#38bdf8' : '#34d399');
+    // Visual laser beam(s) — 真实应用已装备的枪械涂装弹道颜色！
+    const skin = getActiveSkin();
+    const isFever = game.combo >= getPlayerRank().feverNeed;
+    const beamColor = isFever ? '#fbbf24' : skin.beamCol;
     const shots = 1 + Math.min(gunLv, 3) + (isFever ? 1 : 0);
 
     for (let i = 0; i < shots; i++) {
@@ -4073,11 +4523,14 @@ window.DELTA_TEACHER = (function () {
     else if (roll > 0.78) tierObj = DATA.lootTiers[2];
     else if (roll > 0.48) tierObj = DATA.lootTiers[1];
 
-    const modeMult = modeInfo.coinMult;
-    const comboMult = game.combo >= rank.feverNeed ? 1.85 : (game.combo >= 2 ? 1.35 : 1.0);
-    const scannerMult = 1 + scannerLv * 0.16;
-    const magnetBonus = magnetLv >= 4 ? (magnetLv === 5 ? 1.3 : 1.15) : 1.0;
-    const totalMult = modeMult * comboMult * scannerMult * magnetBonus * op.stats.coinMult * rank.coinMult;
+    // 修正叠加通胀（改为温和加法倍率，单局回归健康 5万~20万，彻底告别单局 600万私服通胀！）
+    const bonusAdd = (modeInfo.coinMult - 1)
+      + (game.combo >= rank.feverNeed ? 0.35 : (game.combo >= 2 ? 0.15 : 0))
+      + scannerLv * 0.08
+      + (magnetLv >= 4 ? (magnetLv === 5 ? 0.15 : 0.08) : 0)
+      + (op.stats.coinMult - 1)
+      + (rank.coinMult - 1) * 0.5;
+    const totalMult = Math.min(2.6, 1 + Math.max(0, bonusAdd));
 
     const lootVal = Math.round(rand(tierObj.minVal, tierObj.maxVal) * totalMult / 500) * 500;
     const lootName = tierObj.items[randInt(0, tierObj.items.length - 1)];
@@ -4585,6 +5038,32 @@ window.DELTA_TEACHER = (function () {
       const rank = getPlayerRank();
       const unitNum = Number(game.unitKey) || 2;
       const noMiss = game.wordResults.every(r => !r.missed);
+      const curAcc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+      const qGrade = GUARD.gradeRaidQuality(curAcc);
+
+      // 质量门槛：正确率低于 60%（C级盲打）时保险箱降级为普通训练箱，无法靠瞎蒙刷大红！
+      if (qGrade.noRedSafe) {
+        const val = 12000;
+        game.raidValue += val;
+        game.securedValue += val;
+        game.lootBag.push({ name: '📦 基础训练补给', tier: 'green', value: val, secured: true });
+        persist();
+        AUDIO.hitWrong();
+        titleEl.textContent = '⚠️ 正确率不足 60% · 保险箱已降级';
+        bodyEl.innerHTML = `
+          <div class="red-reveal-box">
+            <div style="font-size:56px;margin:8px 0;">📦</div>
+            <div style="font-size:20px;font-weight:900;color:#fda4af;">本局正确率仅 ${curAcc}%（C级盲打）</div>
+            <div style="font-size:14px;color:#cbd5e1;margin:8px 0;">绝密大红只奖励认真看词的特工！下次正确率达到 60% 以上即可解锁高价值大红保险箱！</div>
+            <div style="font-size:16px;font-weight:900;color:#4ade80;">保底训练补给 +${fmtNum(val)} 哈夫币</div>
+          </div>
+        `;
+        footEl.style.display = 'flex';
+        footEl.innerHTML = `<button class="btn-primary" id="btnLockAndExtract" style="width:100%;">🚁 呼叫撤离直升机</button>`;
+        $('btnLockAndExtract').onclick = () => { AUDIO.tap(); $('overlaySafe').classList.remove('show'); startExtractionPhase(); };
+        updateCombatHUD();
+        return;
+      }
 
       // 真实低大红爆率 + 难度模式爆率加成（绝密混合考大红率 +10%、非洲之心权重 2.5×！）
       const modeInfo = MODE_META[game.mode] || MODE_META.cn_to_en;
@@ -4684,12 +5163,21 @@ window.DELTA_TEACHER = (function () {
       game.coins = [];
     }
 
+    const acc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+    const qInfo = GUARD.gradeRaidQuality(acc);
+    const divInfo = GUARD.getModeDiversityState(game.mode);
+    const patrolRes = GUARD.recordModeCompleted(game.mode, acc);
+
     const backpackVal = Math.max(0, game.raidValue - game.securedValue);
-    const payout = success
-      ? game.raidValue
-      : game.securedValue + Math.round(backpackVal * 0.65);
+    const rawPayout = success
+      ? (game.securedValue + Math.round(backpackVal * qInfo.mult * divInfo.mult))
+      : Math.round((game.securedValue + backpackVal * qInfo.rescueRate) * qInfo.mult * divInfo.mult);
+    const patrolBonusCoins = patrolRes.patrolBonus ? 180000 : 0;
+    const earnedPts = qInfo.pts + (patrolRes.patrolBonus ? 8 : 0);
+    const payout = Math.max(0, Math.round((rawPayout + patrolBonusCoins) / 100) * 100);
 
     save.bank += payout;
+    save.vocabPoints = (save.vocabPoints || 0) + earnedPts;
     save.raidsCompleted = (save.raidsCompleted || 0) + 1;
     if (!Array.isArray(save.sessionHistory)) save.sessionHistory = [];
     save.sessionHistory.push({ date: CLOUD.todayStr(0), unit: String(game.unitKey), mode: game.mode, words: game.waveTotal });
@@ -4699,7 +5187,6 @@ window.DELTA_TEACHER = (function () {
     updateCombatHUD();
 
     // 自动异步同步至 Supabase 云端教师后台！
-    const accVal = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
     const wrongCnt = Math.max(0, game.totalShots - game.correctHits);
     const touched = (game.touchedWords && game.touchedWords.length) ? game.touchedWords : game.wordResults.map(r => r.word);
     const sessPayload = {
@@ -4708,7 +5195,7 @@ window.DELTA_TEACHER = (function () {
       total_words: game.waveTotal,
       correct_count: game.correctHits,
       wrong_count: wrongCnt,
-      accuracy: accVal,
+      accuracy: acc,
       max_combo: game.maxCombo,
       payout: payout,
       composition: game.deckComposition || {},
@@ -4726,7 +5213,16 @@ window.DELTA_TEACHER = (function () {
       ? '🚁 烽火撤离成功！满载而归！'
       : '🩺 蜂医急救保底撤离！';
 
-    const acc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+    const qualityBanner = `
+      <div style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1.5px solid ${qInfo.color};">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="color:${qInfo.color};font-size:15px;">${qInfo.label}（收益 ×${(qInfo.mult * divInfo.mult).toFixed(2)}）</strong>
+          <span style="color:#34d399;font-weight:900;font-size:13px;">🎖️ 词力积分 +${earnedPts}${patrolRes.patrolBonus ? '（🎉含全能打卡大奖 +18万币!）' : ''}</span>
+        </div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">${qInfo.tip}${divInfo.badge ? ` · ${divInfo.badge}` : ''}</div>
+      </div>
+    `;
+
     const relicHtml = game.pulledRelic
       ? `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(225,29,72,0.28),rgba(15,23,42,0.9));border:1.5px solid #fb7185;margin-bottom:12px;">
           <span style="font-size:38px;">${game.pulledRelic.icon}</span>
@@ -4761,6 +5257,7 @@ window.DELTA_TEACHER = (function () {
 
     $('endBody').innerHTML = `
       <div id="endCloudStatus" style="margin-bottom:8px;font-size:12px;color:#7dd3fc;font-weight:800;">☁️ 正在同步至云端教师后台...</div>
+      ${qualityBanner}
       ${canBuyBanner}
       ${relicHtml}
       <div class="settlement-stats">
@@ -4955,6 +5452,11 @@ window.DELTA_TEACHER = (function () {
     if (game.shakePower > 0) game.shakePower = Math.max(0, game.shakePower - dt * 36);
     if (game.invulnTimer > 0) game.invulnTimer = Math.max(0, game.invulnTimer - dt);
     if (game.graceTimer > 0) game.graceTimer = Math.max(0, game.graceTimer - dt);
+    if (game.skillCd > 0) game.skillCd = Math.max(0, game.skillCd - dt);
+    if (game.skillActiveTimer > 0) game.skillActiveTimer = Math.max(0, game.skillActiveTimer - dt);
+    if (game.stunTimer > 0) game.stunTimer = Math.max(0, game.stunTimer - dt);
+    if (game.clawTimer > 0) game.clawTimer = Math.max(0, game.clawTimer - dt);
+    if (game.phase === 'combat') updateSkillDockUI();
     if (game.player.recoil > 0) game.player.recoil = Math.max(0, game.player.recoil - dt * 50);
 
     // Ambient particles
@@ -5022,6 +5524,12 @@ window.DELTA_TEACHER = (function () {
         e.bobPhase += dt * 3.6;
         if (e.wrongFlash > 0) e.wrongFlash -= dt;
         if (e.revealCnTimer > 0) e.revealCnTimer -= dt;
+        if (e.clawMuted > 0) e.clawMuted = Math.max(0, e.clawMuted - dt);
+        // 威龙虎蹲爆破炮震晕期间人机原地转星星，停止移动与开火！
+        if (game.stunTimer > 0) {
+          e.telegraph = 0;
+          continue;
+        }
 
         // 1. 无规律随机转向（不机械来回直线弹墙！）
         e.wanderTimer -= dt;
@@ -5102,17 +5610,26 @@ window.DELTA_TEACHER = (function () {
       }
     }
 
-    // Update enemy bullets (区分普通弹 -1盾 与 重炮爆破弹 -2盾!)
+    // Update enemy bullets (红狼大招期间敌弹减速60% + 自动反弹近身流弹!)
+    const wolfOverdrive = game.skillKind === 'wolf' && game.skillActiveTimer > 0;
+    const bulletScale = wolfOverdrive ? 0.38 : 1.0;
     for (let i = game.enemyBullets.length - 1; i >= 0; i--) {
       const b = game.enemyBullets[i];
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
+      b.x += b.vx * dt * bulletScale;
+      b.y += b.vy * dt * bulletScale;
       b.life -= dt;
       if (b.life <= 0 || b.x < -20 || b.x > W + 20 || b.y < -20 || b.y > H + 20) {
         game.enemyBullets.splice(i, 1);
         continue;
       }
-      if (Math.hypot(b.x - game.player.x, b.y - game.player.y) < 26) {
+      const distP = Math.hypot(b.x - game.player.x, b.y - game.player.y);
+      if (wolfOverdrive && distP < 64) {
+        game.enemyBullets.splice(i, 1);
+        spawnParticles(b.x, b.y, '#38bdf8', 10, 180);
+        addFloatText(b.x, b.y - 10, '⚡ 超载弹反!', '#7dd3fc', 13);
+        continue;
+      }
+      if (distP < 26) {
         game.enemyBullets.splice(i, 1);
         const d = b.dmg || 1;
         damagePlayer(d >= 2 ? '重炮命中 -2盾!' : '敌弹命中 -1盾', d);
@@ -5471,14 +5988,41 @@ window.DELTA_TEACHER = (function () {
     ctx.arc(0, 0, 27 + (isFever ? Math.sin(game.time * 10) * 3 : 0), 0, Math.PI * 2);
     ctx.stroke();
 
-    // Rifle barrel
+    // Rifle barrel — 真实根据武器等级(Lv.1~6)与词力积分兑换涂装改变外形与颜色！
+    const gunLv = save.upgrades.gun || 0;
+    const skin = getActiveSkin();
     ctx.save();
     ctx.rotate(p.angle);
-    ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(10 - p.recoil * 0.5, -4, 24, 8);
-    ctx.fillStyle = isFever ? '#fbbf24' : '#38bdf8';
-    ctx.fillRect(26 - p.recoil * 0.5, -2.5, 9, 5);
+    const rx = -p.recoil * 0.5;
+    ctx.fillStyle = skin.bodyCol;
+    if (gunLv >= 4) {
+      ctx.fillRect(10 + rx, -7, 26, 4.5);
+      ctx.fillRect(10 + rx, 2.5, 26, 4.5);
+      ctx.fillStyle = skin.barrelCol;
+      ctx.fillRect(30 + rx, -8, 10, 16);
+    } else if (gunLv >= 2) {
+      ctx.fillRect(10 + rx, -4.5, 30, 9);
+      ctx.fillStyle = skin.barrelCol;
+      ctx.fillRect(32 + rx, -3, 11, 6);
+    } else {
+      ctx.fillRect(10 + rx, -4, 22, 8);
+      ctx.fillStyle = skin.barrelCol;
+      ctx.fillRect(25 + rx, -2.5, 8, 5);
+    }
     ctx.restore();
+
+    // 蜂医主动技能翠绿无敌护盾罩 / 红狼超载蓝光环
+    if (game.skillActiveTimer > 0 && (game.skillKind === 'bee' || game.skillKind === 'wolf')) {
+      ctx.save();
+      ctx.strokeStyle = game.skillKind === 'bee' ? '#34d399' : '#38bdf8';
+      ctx.fillStyle = game.skillKind === 'bee' ? 'rgba(52,211,153,0.18)' : 'rgba(56,189,248,0.14)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(0, 0, game.skillKind === 'bee' ? 38 : 54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     // Operator body circle
     ctx.shadowBlur = 0;
@@ -5508,6 +6052,7 @@ window.DELTA_TEACHER = (function () {
     const y = e.y + bob;
 
     ctx.save();
+    if (e.clawMuted > 0) ctx.globalAlpha = 0.25; // 骇爪信号破译：灰化屏蔽干扰怪！
 
     // Telegraph laser warning before enemy shoots
     if (e.telegraph > 0) {
@@ -5539,12 +6084,12 @@ window.DELTA_TEACHER = (function () {
     ctx.fill();
     ctx.stroke();
 
-    // Bot visor & icon
+    // Bot visor & icon (威龙震晕期间显示头顶眩晕星星!)
     ctx.shadowBlur = 0;
     ctx.font = '20px sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('🤖', x, y + 1);
+    ctx.fillText(game.stunTimer > 0 ? '💫' : (e.clawMuted > 0 ? '🔇' : '🤖'), x, y + 1);
 
     // Big crisp high-contrast word plate above bot (supports both English & Chinese modes!)
     const text = e.labelText || e.word.en;
@@ -5702,6 +6247,30 @@ window.DELTA_TEACHER = (function () {
     if (!save.deckRatio) save.deckRatio = '60_25_15';
     if (!save.selectedBook) save.selectedBook = 'hj_4a';
 
+    // 0. 家长看得见的进步仪表盘 + 「什么是掌握」白话说明 + 今日五维全能打卡条
+    const progCard = $('lobbyProgressCard');
+    if (progCard) {
+      const rank = getPlayerRank();
+      const dStore = GUARD.getDailyStore();
+      const dimDone = dStore.dimDone || {};
+      const litCnt = GUARD.PATROL_DIMS.filter(d => dimDone[d.key]).length;
+      const patrolHtml = GUARD.PATROL_DIMS.map(d =>
+        `<span class="dim-pill" style="background:${dimDone[d.key] ? 'rgba(52,211,153,0.28)' : 'rgba(15,23,42,0.75)'};border:1px solid ${dimDone[d.key] ? '#4ade80' : 'rgba(148,163,184,0.25)'};color:${dimDone[d.key] ? '#86efac' : '#94a3b8'};">${d.label}${dimDone[d.key] ? '✅' : '⬜'}</span>`
+      ).join('');
+      progCard.innerHTML = `
+        <div class="patrol-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+            <div style="font-size:13px;font-weight:900;color:#fff;">📈 今日五维全能特训（点亮 4 项领 🎁 +18万币 & 8词力分 · ${litCnt}/5）</div>
+            <div style="font-size:12px;color:#34d399;font-weight:800;">🎖️ 词力积分：${save.vocabPoints || 0}（可换枪械涂装）</div>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px;">${patrolHtml}</div>
+          <div style="font-size:11px;color:#cbd5e1;line-height:1.45;">
+            💡 <strong>什么是「真正掌握」？</strong>一个词累计答对 ≥ 2 次且正确率 ≥ 65%（无连错），才算点亮掌握！目前你已真正掌握 <strong style="color:#fbbf24;">${rank.learned}/${DATA.words.length} 词</strong>。
+          </div>
+        </div>
+      `;
+    }
+
     // 1. 多教材选书栏（预留可扩展架构）
     const bookRow = $('lobbyBookRow');
     if (bookRow && DATA.books) {
@@ -5766,18 +6335,36 @@ window.DELTA_TEACHER = (function () {
       { id: 'mixed', title: '🔥 绝密混合考（终极高爆率）', desc: '音·形·义全维随机轮换！看汉打英 / 听英打英 / 听英选汉 / 看英辨义 / 看汉拼写 / 听音拼写', bonus: '最高收益 ×2.0 · 大红+10% · 非洲之心×2.5!', special: true }
     ];
 
-    $('lobbyModeRow').innerHTML = modes.map(m => `
-      <button class="mode-card ${m.special ? 'mixed-special' : ''} ${save.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}">
-        <div class="mode-card-title">${m.title}</div>
-        <div class="mode-card-desc">${m.desc}</div>
-        <span class="mode-bonus">${m.bonus}</span>
-      </button>
-    `).join('');
+    $('lobbyModeRow').innerHTML = modes.map(m => {
+      const divSt = GUARD.getModeDiversityState(m.id);
+      const badgeHtml = divSt.badge
+        ? `<span class="mode-bonus" style="margin-left:4px;background:${divSt.locked ? 'rgba(244,63,94,0.28)' : 'rgba(52,211,153,0.22)'};color:${divSt.locked ? '#fda4af' : '#6ee7b7'};">${divSt.badge}</span>`
+        : '';
+      return `
+        <button class="mode-card ${m.special ? 'mixed-special' : ''} ${save.selectedMode === m.id ? 'selected' : ''}" data-mode="${m.id}" style="${divSt.locked ? 'opacity:0.58;border-style:dashed;' : ''}">
+          <div class="mode-card-title">${m.title}</div>
+          <div class="mode-card-desc">${m.desc}</div>
+          <span class="mode-bonus">${m.bonus}</span>${badgeHtml}
+        </button>
+      `;
+    }).join('');
 
     $('lobbyModeRow').querySelectorAll('.mode-card').forEach(btn => {
       btn.onclick = () => {
         AUDIO.unlock(); AUDIO.tap();
-        save.selectedMode = btn.dataset.mode;
+        const mId = btn.dataset.mode;
+        const divSt = GUARD.getModeDiversityState(mId);
+        if (divSt.locked) {
+          AUDIO.hitWrong();
+          showToast(divSt.reason, 'red');
+          if (divSt.suggestMode) {
+            save.selectedMode = divSt.suggestMode;
+            persist();
+            renderLobby();
+          }
+          return;
+        }
+        save.selectedMode = mId;
         persist();
         renderLobby();
       };
@@ -5872,8 +6459,10 @@ window.DELTA_TEACHER = (function () {
 
   function renderArmory() {
     $('armoryBank').textContent = fmtNum(save.bank);
+    if ($('armoryPts')) $('armoryPts').textContent = save.vocabPoints || 0;
     $('tabUpgrades').classList.toggle('active', armoryTab === 'upgrades');
     $('tabOperators').classList.toggle('active', armoryTab === 'operators');
+    if ($('tabSkins')) $('tabSkins').classList.toggle('active', armoryTab === 'skins');
     const grid = $('armoryGrid');
 
     if (armoryTab === 'upgrades') {
@@ -5925,9 +6514,68 @@ window.DELTA_TEACHER = (function () {
           renderArmory();
         };
       });
+    } else if (armoryTab === 'skins') {
+      const gunMeta = DATA.upgrades[0];
+      const gunLv = save.upgrades.gun || 0;
+      const skin = getActiveSkin();
+      const rank = getPlayerRank();
+      const pts = save.vocabPoints || 0;
+      const name = (save.profile && save.profile.studentName) || '词洲特工';
+      const certCard = `
+        <div class="cert-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:11px;font-weight:900;color:#fbbf24;letter-spacing:1px;">🏅 词洲特勤 · 枪械战力认证书（背词实力凭证）</div>
+              <div style="font-size:20px;font-weight:900;color:#fff;margin:3px 0;">${name} · ${rank.icon}${rank.title}</div>
+              <div style="font-size:13px;color:#e2e8f0;">当前主武器：<strong style="color:${skin.beamCol};">${gunMeta.names[gunLv]}【${skin.icon} ${skin.name}】</strong></div>
+              <div style="font-size:12px;color:#94a3b8;margin-top:4px;">真正掌握：${rank.learned}/${DATA.words.length} 词 · 累计星星 ⭐${getTotalStars()} · 词力积分 🎖️${pts}</div>
+            </div>
+            <div style="font-size:52px;filter:drop-shadow(0 0 14px ${skin.beamCol});">${skin.icon}</div>
+          </div>
+        </div>
+      `;
+      grid.innerHTML = certCard + GUARD.GUN_SKINS.map(s => {
+        const owned = (save.unlockedSkins || ['stock']).includes(s.id);
+        const eq = save.currentSkin === s.id;
+        const canBuy = !owned && pts >= s.costPts;
+        return `
+          <div class="armory-item ${eq ? 'equipped' : ''}">
+            <div class="armory-top">
+              <span class="armory-icon">${s.icon}</span>
+              <div>
+                <div class="armory-title">${s.name}</div>
+                <div class="armory-sub" style="color:${s.beamCol};">${s.desc}</div>
+              </div>
+            </div>
+            <button class="${eq ? 'btn-ghost' : (owned || canBuy ? 'btn-primary' : 'btn-ghost')}" data-skin="${s.id}" ${!owned && !canBuy ? 'disabled style="opacity:0.55;"' : ''}>
+              ${eq ? '✅ 已装备涂装' : (owned ? '🎨 切换涂装' : `🎖️ ${s.costPts} 词力积分兑换`)}
+            </button>
+          </div>
+        `;
+      }).join('');
+      grid.querySelectorAll('[data-skin]').forEach(btn => {
+        btn.onclick = () => {
+          const sid = btn.dataset.skin;
+          const s = GUARD.GUN_SKINS.find(x => x.id === sid);
+          if (!s) return;
+          if (!save.unlockedSkins) save.unlockedSkins = ['stock'];
+          if (!save.unlockedSkins.includes(sid)) {
+            if ((save.vocabPoints || 0) < s.costPts) return;
+            save.vocabPoints -= s.costPts;
+            save.unlockedSkins.push(sid);
+            AUDIO.upgradeBuy();
+          } else {
+            AUDIO.tap();
+          }
+          save.currentSkin = sid;
+          persist();
+          renderArmory();
+        };
+      });
     } else {
       const learned = getLearnedCount();
       grid.innerHTML = DATA.operators.map(op => {
+        const sk = GUARD.ACTIVE_SKILLS[op.id] || GUARD.ACTIVE_SKILLS.wolf;
         const owned = save.unlockedOps.includes(op.id);
         const equipped = save.currentOp === op.id;
         const reqW = op.reqWords || 0;
@@ -5935,7 +6583,7 @@ window.DELTA_TEACHER = (function () {
         const canBuy = !owned && wordOk && save.bank >= op.cost;
         const lbl = equipped
           ? '✅ 当前出战干员'
-          : (owned ? '🔄 切换出战' : (!wordOk ? `🔒 需背满 ${reqW} 词 (${learned}/${reqW})` : `💰 ${fmtNum(op.cost)} 招募干员`));
+          : (owned ? '🔄 切换出战' : (!wordOk ? `🔒 需真正掌握 ${reqW} 词 (${learned}/${reqW})` : `💰 ${fmtNum(op.cost)} 招募干员`));
         return `
           <div class="armory-item ${equipped ? 'equipped' : ''}">
             <div>
@@ -5943,7 +6591,8 @@ window.DELTA_TEACHER = (function () {
                 <span class="armory-icon">${op.icon}</span>
                 <div>
                   <div class="armory-title">${op.name} · ${op.title}</div>
-                  <div class="armory-sub" style="color:${op.color};">${op.perk}</div>
+                  <div class="armory-sub" style="color:${op.color};">🎯 主动技【${sk.icon}${sk.name} · CD ${sk.cd}s】：${sk.desc}</div>
+                  <div class="armory-desc">${sk.passiveText}</div>
                 </div>
               </div>
             </div>
@@ -6206,6 +6855,8 @@ window.DELTA_TEACHER = (function () {
 
   $('tabUpgrades').onclick = () => { AUDIO.tap(); armoryTab = 'upgrades'; renderArmory(); };
   $('tabOperators').onclick = () => { AUDIO.tap(); armoryTab = 'operators'; renderArmory(); };
+  if ($('tabSkins')) $('tabSkins').onclick = () => { AUDIO.tap(); armoryTab = 'skins'; renderArmory(); };
+  if ($('btnActiveSkill')) $('btnActiveSkill').onclick = triggerActiveSkill;
   $('btnToggleFlashcard').onclick = () => { AUDIO.tap(); wbFlashcardMode = !wbFlashcardMode; fcIndex = 0; renderWordbook(); };
 
   $('btnSpeakTarget').onclick = () => {
@@ -6267,8 +6918,35 @@ window.DELTA_TEACHER = (function () {
     return false;
   }
   window.addEventListener('hashchange', checkTeacherRoute);
-  if (!checkTeacherRoute() && (!save.profile || !save.profile.studentName)) {
-    openProfileModal(null, true);
+  updateHealthTimerUI();
+  // 每秒统计今日活跃时长（满30分钟或到22:30自动触发护眼休战，教师后台不受限！）
+  let warnedFiveMin = false;
+  setInterval(() => {
+    if (document.hidden || isTeacherOpen()) return;
+    if (GUARD.isCurfewNow()) {
+      updateHealthTimerUI();
+      if (game.phase !== 'combat') enforceHealthGuard();
+      return;
+    }
+    if (!GUARD.isDailyLimitReached()) {
+      GUARD.addPlaySeconds(1);
+      const rem = GUARD.getRemainingSec();
+      updateHealthTimerUI();
+      if (rem <= 300 && rem > 0 && !warnedFiveMin) {
+        warnedFiveMin = true;
+        showToast('⏰ 护眼提醒：今日还剩 5 分钟就要撤离休息啦！');
+      }
+      if (rem <= 0 && game.phase !== 'combat') enforceHealthGuard();
+    } else {
+      updateHealthTimerUI();
+      if (game.phase !== 'combat') enforceHealthGuard();
+    }
+  }, 1000);
+
+  if (!checkTeacherRoute()) {
+    if (!enforceHealthGuard() && (!save.profile || !save.profile.studentName)) {
+      openProfileModal(null, true);
+    }
   }
 })();
 
