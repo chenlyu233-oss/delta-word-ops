@@ -1481,7 +1481,7 @@ html, body {
       </div>
 
       <!-- MODAL 8: CLOUD TEACHER CONSOLE -->
-      <div class="overlay" id="overlayTeacher">
+      <div class="overlay" id="overlayTeacher" style="z-index:70;">
         <div class="modal-card wide" style="width:min(980px,100%);">
           <div class="modal-head">
             <div class="modal-title">👩‍🏫 云端教师后台 · 全班学情与练习报告</div>
@@ -3051,7 +3051,7 @@ window.DELTA_GUARD = (function () {
   const ACTIVE_SKILLS = {
     wolf: { name: '动力超载', icon: '⚡', cd: 14, dur: 4.0, color: '#38bdf8', desc: '4秒子弹时间(敌弹减速60%)+自动反弹近身流弹！', passiveText: '🏃 被动：移速+12%' },
     bee: { name: '激素护盾', icon: '💉', cd: 16, dur: 3.5, color: '#34d399', desc: '立刻回+1护盾并展开3.5秒翠绿无敌护盾罩！', passiveText: '🩺 被动：开局+1盾·3连击回盾' },
-    dragon: { name: '虎蹲爆破炮', icon: '💣', cd: 15, dur: 3.5, color: '#f97316', desc: '震晕全场人机3.5秒+瞬间蒸发全部敌方子弹！', passiveText: '💰 被动：收益+20%' },
+    dragon: { name: '虎蹲爆破炮', icon: '💣', cd: 15, dur: 3.5, color: '#f97316', desc: '震晕全场人机3.5秒+瞬间蒸发全部敌方子弹！', passiveText: '💰 被动：收益+25%' },
     claw: { name: '信号破译', icon: '📡', cd: 14, dur: 4.0, color: '#c084fc', desc: '电磁屏蔽2个错误干扰怪4秒+雷达提示首字母！', passiveText: '👁️ 被动：首字母侦察+大红UP' }
   };
 
@@ -3143,7 +3143,12 @@ window.DELTA_GUARD = (function () {
     { key: 'spell_listen', label: '🎙️听拼', suggestMode: 'listen_to_spell', suggestName: '听音拼写' }
   ];
 
-  // 防偏科模式引导：首通×1.5；连刷同一模式第3局收益减半；第4局且还有≥2个维度未练则强制先换模式练1局！
+  const MODE_CN_NAMES = {
+    cn_to_en: '看汉打英', en_to_cn: '看英辨义', listen_to_en: '听英打英',
+    listen_to_cn: '听英选汉', speak_read: '开口跟读', cn_to_spell: '看汉拼写', listen_to_spell: '听音拼写'
+  };
+
+  // 防偏科模式引导：先判连刷次数（彻底封死 <65% 盲刷绕过锁定漏洞！），再判今日首通 ×1.5！
   function getModeDiversityState(modeId) {
     if (modeId === 'mixed') return { mult: 1.0, locked: false, badge: '🌟 全维不限次', reason: '' };
     const st = getDailyStore();
@@ -3151,35 +3156,36 @@ window.DELTA_GUARD = (function () {
     const plays = (st.modePlays && st.modePlays[modeId]) || 0;
     const dimDone = st.dimDone || {};
     const untouched = PATROL_DIMS.filter(d => !dimDone[d.key] && d.key !== dim);
+    const cnName = MODE_CN_NAMES[modeId] || modeId;
 
-    if (!dimDone[dim]) {
-      return { mult: 1.5, locked: false, badge: '🎁 今日首通 ×1.5', reason: '' };
-    }
     if (plays >= 3 && untouched.length >= 2) {
       const rec = untouched[0];
       return {
         mult: 0.4,
         locked: true,
         badge: `🔒 需先练「${rec.suggestName}」解锁`,
-        reason: `今天已连刷「${modeId}」${plays}局！先去体验 1 局「${rec.suggestName}」锻炼全面能力，立刻解锁并拿 1.5 倍首通奖励！`,
+        reason: `今天已连刷「${cnName}」${plays}局！先去认真练 1 局「${rec.suggestName}」锻炼全面能力，立刻解锁并拿 1.5 倍首通奖励！`,
         suggestMode: rec.suggestMode
       };
     }
     if (plays >= 2 && untouched.length >= 1) {
       return { mult: 0.5, locked: false, badge: '⚠️ 连刷衰减 ×0.5', reason: '' };
     }
+    if (!dimDone[dim]) {
+      return { mult: 1.5, locked: false, badge: '🎁 今日首通 ×1.5', reason: '' };
+    }
     return { mult: 1.0, locked: false, badge: '', reason: '' };
   }
 
-  function recordModeCompleted(modeId, accuracy) {
+  function recordModeCompleted(modeId, accuracy, correctHits = 0) {
     const st = getDailyStore();
     if (!st.modePlays) st.modePlays = {};
     if (!st.dimDone) st.dimDone = {};
     st.modePlays[modeId] = (st.modePlays[modeId] || 0) + 1;
     let newlyLit = false;
     let patrolBonus = false;
-    // 只有正确率 ≥ 65% 才算有效完成今日该维度巡逻（防挂机打卡）
-    if (accuracy >= 65) {
+    // 只有至少答对 3 词且正确率 ≥ 65% 才算有效完成今日该维度巡逻（彻底封死挂机0枪白嫖！）
+    if (correctHits >= 3 && accuracy >= 65) {
       if (modeId === 'mixed') {
         ['know', 'listen', 'spell_cn'].forEach(k => { if (!st.dimDone[k]) { st.dimDone[k] = true; newlyLit = true; } });
       } else {
@@ -5163,17 +5169,19 @@ window.DELTA_TEACHER = (function () {
       game.coins = [];
     }
 
-    const acc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 100;
+    // 挂机 0 枪直接判 0% 正确率，彻底封死挂机白嫖 S 级与词力积分！
+    const acc = game.totalShots > 0 ? Math.round((game.correctHits / game.totalShots) * 100) : 0;
     const qInfo = GUARD.gradeRaidQuality(acc);
     const divInfo = GUARD.getModeDiversityState(game.mode);
-    const patrolRes = GUARD.recordModeCompleted(game.mode, acc);
+    const effectiveDivMult = (divInfo.mult > 1 && (acc < 65 || game.correctHits < 3)) ? 1.0 : divInfo.mult;
+    const patrolRes = GUARD.recordModeCompleted(game.mode, acc, game.correctHits);
 
     const backpackVal = Math.max(0, game.raidValue - game.securedValue);
     const rawPayout = success
-      ? (game.securedValue + Math.round(backpackVal * qInfo.mult * divInfo.mult))
-      : Math.round((game.securedValue + backpackVal * qInfo.rescueRate) * qInfo.mult * divInfo.mult);
+      ? (game.securedValue + Math.round(backpackVal * qInfo.mult * effectiveDivMult))
+      : Math.round((game.securedValue + backpackVal * qInfo.rescueRate) * qInfo.mult * effectiveDivMult);
     const patrolBonusCoins = patrolRes.patrolBonus ? 180000 : 0;
-    const earnedPts = qInfo.pts + (patrolRes.patrolBonus ? 8 : 0);
+    const earnedPts = (game.correctHits >= 3 ? qInfo.pts : 0) + (patrolRes.patrolBonus ? 8 : 0);
     const payout = Math.max(0, Math.round((rawPayout + patrolBonusCoins) / 100) * 100);
 
     save.bank += payout;
@@ -5216,7 +5224,7 @@ window.DELTA_TEACHER = (function () {
     const qualityBanner = `
       <div style="margin-bottom:10px;padding:10px 12px;border-radius:12px;background:rgba(15,23,42,0.85);border:1.5px solid ${qInfo.color};">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-          <strong style="color:${qInfo.color};font-size:15px;">${qInfo.label}（收益 ×${(qInfo.mult * divInfo.mult).toFixed(2)}）</strong>
+          <strong style="color:${qInfo.color};font-size:15px;">${qInfo.label}（收益 ×${(qInfo.mult * effectiveDivMult).toFixed(2)}）</strong>
           <span style="color:#34d399;font-weight:900;font-size:13px;">🎖️ 词力积分 +${earnedPts}${patrolRes.patrolBonus ? '（🎉含全能打卡大奖 +18万币!）' : ''}</span>
         </div>
         <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">${qInfo.tip}${divInfo.badge ? ` · ${divInfo.badge}` : ''}</div>
@@ -5263,7 +5271,7 @@ window.DELTA_TEACHER = (function () {
       <div class="settlement-stats">
         <div class="stat-box">
           <div class="stat-box-num" id="endPayoutCounter">+0</div>
-          <div class="stat-box-lbl">带出哈夫币${success ? '' : ' (安全箱100%+背包65%)'}</div>
+          <div class="stat-box-lbl">带出哈夫币${success ? '' : ' (按质量评级保底)'}</div>
         </div>
         <div class="stat-box">
           <div class="stat-box-num" style="color:#34d399;">${acc}%</div>
@@ -5962,7 +5970,7 @@ window.DELTA_TEACHER = (function () {
   function drawPlayer() {
     const p = game.player;
     const op = getOperator();
-    const isFever = game.combo >= 3;
+    const isFever = game.combo >= getPlayerRank().feverNeed;
 
     // Trail
     for (const tr of p.dashTrail) {
@@ -6912,6 +6920,7 @@ window.DELTA_TEACHER = (function () {
   function checkTeacherRoute() {
     if (location.hash === '#teacher' || location.search.includes('teacher=1')) {
       $('overlayProfile').classList.remove('show');
+      if ($('overlayGuard')) $('overlayGuard').classList.remove('show');
       TEACHER.openTeacherConsole();
       return true;
     }
@@ -6919,13 +6928,13 @@ window.DELTA_TEACHER = (function () {
   }
   window.addEventListener('hashchange', checkTeacherRoute);
   updateHealthTimerUI();
-  // 每秒统计今日活跃时长（满30分钟或到22:30自动触发护眼休战，教师后台不受限！）
+  // 每秒统计今日活跃时长（满30分钟或到22:30在大厅触发护眼休战，绝不打断正在撤离/破译中的收尾！）
   let warnedFiveMin = false;
   setInterval(() => {
     if (document.hidden || isTeacherOpen()) return;
     if (GUARD.isCurfewNow()) {
       updateHealthTimerUI();
-      if (game.phase !== 'combat') enforceHealthGuard();
+      if (game.phase === 'lobby') enforceHealthGuard();
       return;
     }
     if (!GUARD.isDailyLimitReached()) {
@@ -6934,12 +6943,12 @@ window.DELTA_TEACHER = (function () {
       updateHealthTimerUI();
       if (rem <= 300 && rem > 0 && !warnedFiveMin) {
         warnedFiveMin = true;
-        showToast('⏰ 护眼提醒：今日还剩 5 分钟就要撤离休息啦！');
+        showToast(`⏰ 护眼提醒：今日还剩 ${Math.ceil(rem / 60)} 分钟就要撤离休息啦！`);
       }
-      if (rem <= 0 && game.phase !== 'combat') enforceHealthGuard();
+      if (rem <= 0 && game.phase === 'lobby') enforceHealthGuard();
     } else {
       updateHealthTimerUI();
-      if (game.phase !== 'combat') enforceHealthGuard();
+      if (game.phase === 'lobby') enforceHealthGuard();
     }
   }, 1000);
 
