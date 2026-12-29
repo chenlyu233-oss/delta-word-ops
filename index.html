@@ -1212,10 +1212,9 @@ html, body {
           <span class="badge-dot" id="armoryDot" style="display:none;"></span>
         </button>
         <button class="icon-btn" id="btnMuseum">🏛️ <span class="btn-label-hide">收藏室</span></button>
-        <button class="zone-chip" id="btnStudentProfile" title="切换或录入学生信息" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.42);color:#7dd3fc;">
-          🧑‍🎓 <span id="hudStudentName">点此报到</span>
+        <button class="zone-chip" id="btnStudentProfile" title="切换或录入学生昵称" style="background:rgba(56,189,248,0.14);border-color:rgba(56,189,248,0.42);color:#7dd3fc;">
+          🧑‍🎓 <span id="hudStudentName">点此填昵称</span>
         </button>
-        <button class="icon-btn" id="btnTeacher" title="教师后台与练习报告">👩‍🏫 <span class="btn-label-hide">教师后台</span></button>
         <button class="icon-btn" id="btnWordbook">📖 <span class="btn-label-hide">词库</span></button>
         <button class="icon-btn" id="btnSlowSpeech" title="慢速清晰发音">🐢</button>
         <button class="icon-btn active" id="btnMute" title="音效开关">🔊</button>
@@ -1260,10 +1259,7 @@ html, body {
         <div class="modal-card wide">
           <div class="modal-head">
             <div class="modal-title">🚁 词洲行动 4.5 · 艾宾浩斯智能训练</div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <button class="btn-ghost" id="btnLobbyTeacher" style="min-height:36px;padding:4px 12px;font-size:13px;">👩‍🏫 教师后台</button>
-              <button class="btn-ghost" id="btnLobbyWordbook" style="min-height:36px;padding:4px 12px;font-size:13px;">📖 战前看词卡</button>
-            </div>
+            <button class="btn-ghost" id="btnLobbyWordbook" style="min-height:36px;padding:4px 12px;font-size:13px;">📖 战前看词卡</button>
           </div>
           <div class="modal-body">
             <div class="section-label">1. 选择教材词书（支持持续扩充多本教材）</div>
@@ -6077,18 +6073,21 @@ window.DELTA_TEACHER = (function () {
       { key: 'wrong', label: `错题本 (${save.wrongIds.length})` }
     ];
 
+    const isTeacherAuthed = sessionStorage.getItem('delta_teacher_ok') === '1';
     $('wbFilterBar').innerHTML = filters.map(f => `
       <button class="tab-pill ${wbFilter === f.key ? 'active' : ''}" data-wbf="${f.key}">${f.label}</button>
-    `).join('') + `<button class="tab-pill" id="btnTeacherUnlock" style="margin-left:auto;border-color:rgba(251,191,36,0.45);color:#fde68a;">${save.teacherUnlockAll ? '🔓 教师全开中' : '🔑 教师解锁全图'}</button>`;
+    `).join('') + (isTeacherAuthed ? `<button class="tab-pill" id="btnTeacherUnlock" style="margin-left:auto;border-color:rgba(251,191,36,0.45);color:#fde68a;">${save.teacherUnlockAll ? '🔓 教师全开中' : '🔑 教师解锁全图'}</button>` : '');
 
-    $('btnTeacherUnlock').onclick = () => {
-      AUDIO.tap();
-      save.teacherUnlockAll = !save.teacherUnlockAll;
-      persist();
-      renderWordbook();
-      renderLobby();
-      showToast(save.teacherUnlockAll ? '🔓 已开启教师模式：全部8单元已解锁' : '🔒 已恢复正常学生闯关门槛模式');
-    };
+    if ($('btnTeacherUnlock')) {
+      $('btnTeacherUnlock').onclick = () => {
+        AUDIO.tap();
+        save.teacherUnlockAll = !save.teacherUnlockAll;
+        persist();
+        renderWordbook();
+        renderLobby();
+        showToast(save.teacherUnlockAll ? '🔓 已开启教师模式：全部8单元已解锁' : '🔒 已恢复正常学生闯关门槛模式');
+      };
+    }
 
     $('wbFilterBar').querySelectorAll('[data-wbf]').forEach(btn => {
       btn.onclick = () => {
@@ -6256,9 +6255,17 @@ window.DELTA_TEACHER = (function () {
   updateCombatHUD();
   renderLobby();
   requestAnimationFrame(loop);
-  if (location.hash === '#teacher') {
-    TEACHER.openTeacherConsole();
-  } else if (!save.profile || !save.profile.studentName) {
+
+  function checkTeacherRoute() {
+    if (location.hash === '#teacher' || location.search.includes('teacher=1')) {
+      $('overlayProfile').classList.remove('show');
+      TEACHER.openTeacherConsole();
+      return true;
+    }
+    return false;
+  }
+  window.addEventListener('hashchange', checkTeacherRoute);
+  if (!checkTeacherRoute() && (!save.profile || !save.profile.studentName)) {
     setTimeout(() => openProfileModal(), 350);
   }
 })();
