@@ -3721,8 +3721,10 @@ window.DELTA_TEACHER = (function () {
     return false;
   }
 
-  function openProfileModal(onDone) {
+  function openProfileModal(onDone, mandatory = false) {
     AUDIO.unlock();
+    const closeBtn = $('btnCloseProfile');
+    if (closeBtn) closeBtn.style.display = mandatory ? 'none' : '';
     const cur = save.profile || { studentName: '' };
     $('profileBody').innerHTML = `
       <div style="font-size:13px;color:#cbd5e1;margin-bottom:12px;">
@@ -3785,7 +3787,7 @@ window.DELTA_TEACHER = (function () {
     AUDIO.unlock();
     AUDIO.tap();
     if (!save.profile || !save.profile.studentName) {
-      openProfileModal(() => startRaid());
+      openProfileModal(() => startRaid(), true);
       return;
     }
     hideAllOverlays();
@@ -6266,7 +6268,7 @@ window.DELTA_TEACHER = (function () {
   }
   window.addEventListener('hashchange', checkTeacherRoute);
   if (!checkTeacherRoute() && (!save.profile || !save.profile.studentName)) {
-    setTimeout(() => openProfileModal(), 350);
+    openProfileModal(null, true);
   }
 })();
 
