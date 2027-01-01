@@ -1,0 +1,191 @@
+<!doctype html><html lang="zh-CN"><head><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta charset="utf-8"><title>英语练习 · 备课看板</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box}
+:root{color:#183b4f;background:#f3f7f6;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft Yahei",sans-serif;--teal:#076b63;--border:#d9e6e3}
+body,h1,h2,h3,p{margin:0}
+main{max-width:1060px;margin:auto;padding:32px 28px 60px}
+header,.brand,.tools,.row,.info{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,.row,.info{justify-content:space-between}
+.brand img{width:66px;height:66px;border-radius:50%;background:white;object-fit:none;object-position:top right}
+.brand b,.lock{color:var(--teal);font-size:.875rem}
+.brand b{letter-spacing:.16em}
+h1{font-size:1.85rem;line-height:1.2}h2{font-size:1.3rem}h3{font-size:1.05rem;margin:1.2em 0 .35em}
+button,select{cursor:pointer;font:inherit;font-weight:600;color:var(--teal);border-radius:13px;padding:9px 17px;min-height:46px;border:1px solid #aacbc6;background:white}
+button:hover,button:focus-visible{background:#e5f6f2}
+.action,.action:hover{background:var(--teal);color:white;border-color:transparent;box-shadow:0 3px 0 #01473f}
+.info{border-top:1px solid var(--border);color:#466071;margin:22px 0;padding-top:17px}
+section,.cards article{padding:24px 26px;background:white;border:1px solid var(--border);border-radius:21px}
+.empty{text-align:center;margin:5vh 0;padding:clamp(32px,6vw,82px) 20px}
+.stamp{font:bold 38px/82px system-ui;color:var(--teal);margin:0 auto 22px;width:82px;height:82px;background:#d5f2e8;border-radius:30px;transform:rotate(-7deg)}
+p{color:#466071;margin:.6em 0 1.1em}.empty p{margin:18px 0 26px}.empty p:last-child{margin-bottom:0;font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 20px}
+.cards article{border:0;background:#d6f1e7;padding:20px}.cards article:nth-child(2){background:#dceefa}.cards article:nth-child(3){background:#ebe7fa}.cards article:last-child{background:#ffefce}
+strong{font-size:2rem;margin-right:3px}section{margin:18px 0}
+.scroll{overflow:auto}table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+td,th{padding:10px 14px;border-bottom:1px solid var(--border)}th{background:#f3f7f6;color:#475e6c}
+tr.sel{background:#ebf8f2}td button{padding:4px 12px;min-height:40px}tr.sel button{background:var(--teal);color:white}
+.danger{color:#95391a}.shade{inset:0;background:#15324480;display:grid;position:fixed;place-items:center;padding:18px}
+.shade section{max-width:530px;max-height:90vh;overflow:auto;padding:28px}
+.shade .tools{justify-content:flex-end}.shade p{margin:16px 0 24px}
+@media(max-width:800px){.cards{grid-template-columns:1fr 1fr;gap:10px}main{padding:18px 14px}.cards article{padding:15px}section{padding:18px 14px}.info{gap:3px;font-size:14px}.tools{gap:8px}td,th{padding:8px}button{padding:8px 12px}.cards b{font-size:14px}}
+.bird{width:66px;height:66px;background:white none;border-radius:50%;box-shadow:0 3px 0 #076b6322}
+[hidden],#status:empty{display:none!important}
+dialog{max-width:min(92vw,540px);border:0;border-radius:20px;color:inherit;padding:26px}
+dialog::backdrop{background:#15324480}
+dialog .tools{justify-content:flex-end}
+.intro,.dateBtns,.list{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.intro{justify-content:space-between}.sub{color:#476373;font-size:15px;margin:10px 0 0}
+section{overflow-x:auto}.cards>*{padding:18px;background:#d6f1e7;border-radius:16px}.cards>*:nth-child(2){background:#dceefa}.cards>*:nth-child(3){background:#ebe7fa}.cards>*:last-child,.focus{background:#ffefce}
+.cards strong{display:block;font-size:1.6rem}
+.selected{background:#076b63;color:white}.selected:hover,.selected:focus-visible{background:#055850}tr.active{background:#eaf8f4}
+.focus{border-radius:12px;padding:14px 18px;margin:18px 0 10px;font-size:16px}.dateBtns{margin:14px 0}.retry{color:#933b22}.list span{padding:4px 10px;background:#edf5f4;border-radius:12px;margin-bottom:6px}.list span:first-child{background:transparent;color:#456}
+@media(max-width:650px){.cards>*{padding:12px}.cards strong{font-size:1.3rem}th,td{padding:6px;font-size:14px}.timeCell{display:none}.dateBtns{gap:6px}.dateBtns button{padding:6px 10px}}
+.cards b{display:block;font-size:1.55rem}.intro> b{font-size:1.18rem}
+.bird{display:grid;place-items:center;background:#c6efe1;color:#03675e;font-size:26px;font-weight:800}.bird:after{content:"Aa"}</style></head><body>
+<style>
+#gate{margin:12vh auto;max-width:430px;background:white;border-radius:26px;padding:30px 25px;border:1px solid #d1e2de;box-shadow:0 6px 0 #dceee9}
+#gate h1{margin:.5em 0;font-size:28px}#gate p{font-size:16px;line-height:1.6}
+#gate input[type=password]{border:1px solid #659a96;border-radius:12px;font:inherit;padding:15px;width:100%;margin:12px 0}
+#gate button{width:100%;margin-top:18px;padding:13px}#gate label{font-size:15px}
+#gate input[type=checkbox]{width:19px;height:19px;vertical-align:middle}
+#problem{color:#a6412a}
+</style>
+<form id="gate"><span class="lock">教师专用</span><h1>查看练习记录</h1><p>输入教师查看码，学生和家长无需填写。</p>
+<input id="code" type="password" autocomplete="current-password" aria-label="教师查看码" required placeholder="教师查看码">
+<label><input id="remember" type="checkbox" checked> 在这台私人设备上记住我</label><button class="action" type="submit">打开看板</button>
+<p id="problem" role="status"></p></form>
+<main id="report" hidden>
+<header><div class="brand"><span class="bird"></span><div><b>MY ENGLISH BOOK</b><h1>备课看板</h1></div></div><div class="tools"><span class="lock">教师专用</span><button id="leave">退出</button><button id="refresh">刷新</button><button class="action" id="launch">复制学生链接</button></div></header>
+<div class="info"><span>KB1　·　Unit 6　面部词汇与复习</span><span id="last">等待同步</span></div>
+<p role="status" id="status">正在读取记录…</p>
+<section class="empty" id="empty" hidden><div class="stamp">Aa</div><h2>本次练习</h2><p>还没有收到练习记录。<br>点右上角「复制学生链接」，把链接发给家长即可。</p><p>家长同意同步后，孩子的点播、作答和拼词结果会自动显示在这里。</p></section>
+<div id="reportScroll" hidden>
+<div class="row"><h2>本次练习</h2><select id="run" aria-label="选择记录"></select></div>
+<section id="overview"></section><section id="detailArea"></section>
+<div class="row"><p>点「刷新」查看最新进度。不同设备的记录分开显示。</p><button class="danger" id="remove">清除此轮记录</button></div></div>
+<dialog id="confirm"><h2>清除此轮记录？</h2><p>将删除所选记录的云端结果，无法恢复。其他记录不受影响。</p><div class="tools"><button onclick="this.closest('dialog').close()">取消</button><button class="danger" id="erase">确认清除</button></div></dialog>
+</main><script>const $=s=>document.getElementById(s),letters=["QMRXI", "UONV", "CYGA", "HWFJKrn", "TDZL", "PESBuy", "mwjhx", "avdbpl", "oqck", "zigfest"],names=['读数字','认字母','说部位','拼单词'];let stats={};
+let chosen=0;
+const sum=(arr,fn)=>arr.reduce((s,e)=>s+fn(e),0);
+const vals=Object.values;
+function calc(d){
+ const r=stats[d]||{audio:{},spell:{},oral:{},dates:{}};
+ const scores=vals(r.spell).filter(q=>q.tries>0),oral=vals(r.oral);
+ const plays=Object.entries(r.audio).filter(([k])=>!/^p[0-9]+$/.test(k)).map(([,v])=>v);
+ let total=5+(letters[2*d]+letters[2*d+1]).length+4+(d<2?5:7);
+ return {r,d,total,n:oral.length+scores.length,attempted:scores.length,clean:scores.filter(q=>!q.firstErrors).length,
+ starts:sum(plays,q=>q.starts),ends:sum(plays,q=>q.ends),auto:sum(plays,q=>q.auto),autoEnds:sum(plays,q=>q.autoEnds),
+ retry:oral.filter(q=>q.lastAgain),mistakes:sum(vals(r.spell),q=>q.errors)}
+}
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+function report(){
+ const all=Array.from({length:5},(_,d)=>calc(d)),total=key=>sum(all,a=>a[key]);
+ const dates=[...new Set(all.flatMap(a=>Object.keys(a.r.dates)))].sort();
+ const issues={},retry=new Set();
+ for(const {r} of all){
+  for(const [k,q] of Object.entries(r.spell))if(q.errors)issues[k]=(issues[k]||0)+q.errors;
+  for(const q of vals(r.oral))if(q.lastAgain)retry.add(q.cur)
+ }
+ const focus=Object.keys(issues).sort((a,b)=>issues[b]-issues[a]).map(k=>escapeText(k)+' × '+issues[k]).join('、');
+ const last=dates[dates.length-1]||'还没有练习';
+ $('overview').innerHTML='<div class="intro"><b>五天练习</b><span class="sub">练习了 '+dates.length+' 天　最近一次　'+last+'</span></div>'+
+ '<div class="cards">'+[['已答题卡',total('n')+' / '+total('total')],['主动播完 / 播放',(total('ends')-total('autoEnds'))+' / '+(total('starts')-total('auto'))],['自动播完 / 播放',total('autoEnds')+' / '+total('auto')],['首遍全对 / 已拼',total('clean')+' / '+total('attempted')]].map(([k,v])=>'<div>'+k+'<b>'+v+'</b></div>').join('')+'</div>'+
+ '<table><thead><tr><th>任务</th><th class="timeCell">最近练习</th><th>已答 / 全部</th><th>主动播放</th><th>播完</th><th>首对 / 已拼</th><th>想再练</th></tr></thead><tbody>'+all.map(a=>'<tr class="'+(a.d===chosen?'active':'')+'"><td>第 '+(a.d+1)+' 天</td><td class="timeCell">'+(a.r.at?a.r.at.slice(5):'—')+'</td><td>'+a.n+' / '+a.total+'</td><td>'+(a.starts-a.auto)+'</td><td>'+(a.ends-a.autoEnds)+'</td><td>'+(a.attempted?a.clean+' / '+a.attempted:'—')+'</td><td>'+a.retry.length+'</td></tr>').join('')+'</tbody></table>'+
+ '<div class="focus"><b>拼错的次数　</b>'+(focus||'暂无')+'<br /><b>自评想再练　</b>'+(Array.from(retry).map(escapeText).join('、')||'暂无')+'</div>'+
+ '<p class="sub">每组题卡重复做，已答数只算一次。拼词首次拼完前没点错才算首对。口语由孩子自评，没有录音或判分。主动点读与拼词自动示范分开统计。播完只说明音频播放到末尾。</p>';
+ showDetail()
+}
+function showDetail(){
+ const a=calc(chosen),r=a.r;
+ const rows=Object.entries(r.audio).filter(([k])=>!/^p[0-9]+$/.test(k)).sort((a,b)=>a[0].localeCompare(b[0],'en',{numeric:true}));
+ const spelling=Object.entries(r.spell).map(([word,s])=>'<tr><td>'+escapeText(word)+'</td><td>'+(s.tries?(s.firstErrors?'改后拼对':'全对'):'未拼完')+'</td><td>'+s.clean+' / '+s.tries+'</td><td>'+s.errors+'</td><td>'+Object.entries(s.wrong).map(([t,n])=>'第 '+escapeText(t.split(':')[0])+' 块 '+escapeText(t.split(':')[1])+' × '+n).join('，')+'</td></tr>').join('');
+ const oral=[0,1,2].map(m=>{const list=vals(r.oral).filter(q=>q.mode===m);
+ return !list.length?'':'<div class="list"><span>'+names[m]+'</span>'+list.map(q=>'<span class="'+(q.lastAgain?'retry':'')+'">'+escapeText(q.cur)+' '+(q.lastAgain?'想再练':'说对了')+(q.tries>1?'（共 '+q.tries+' 次）':'')+'</span>').join('')+'</div>'}).join('');
+ $('detailArea').innerHTML='<h3>按任务看明细</h3><div id="dayTabs" class="dateBtns"></div>'+
+ '<div class="sub">练习日期　'+(Object.keys(r.dates).sort().join('、')||'尚未记录')+'</div>'+
+ '<h3>拼词</h3>'+(spelling?'<table><thead><tr><th>单词</th><th>首次</th><th>全对 / 拼完</th><th>点错</th><th>点了什么 → 应选什么</th></tr></thead><tbody>'+spelling+'</tbody></table>':'还没拼词')+
+ '<h3>口语自评</h3>'+(oral||'暂无自评')+
+ '<h3>音频</h3>'+(rows.length?'<table><thead><tr><th>内容</th><th>主动播放</th><th>主动播完</th><th>自动播放</th><th>自动播完</th></tr></thead><tbody>'+rows.map(([k,z])=>'<tr><td>'+escapeText(k)+'</td><td>'+(z.starts-z.auto)+'</td><td>'+(z.ends-z.autoEnds)+'</td><td>'+z.auto+'</td><td>'+z.autoEnds+'</td></tr>').join('')+'</tbody></table>':'还没有播放')+
+ '<p class="sub">从头重播另计。这里只显示所选设备的记录。</p>';
+ for(let d=0;d<5;d++){let b=document.createElement('button');b.textContent='第'+(d+1)+'天';b.className=d===chosen?'selected':'';b.onclick=()=>{let scroll=$('reportScroll').scrollTop;chosen=d;report();$('reportScroll').scrollTop=scroll};$('dayTabs').appendChild(b)}
+}
+</script><script>const fmt=t=>new Date(t).toLocaleString('zh-CN',{hour12:false})
+let current='',latest=0,seq=0
+function message(s){$('status').textContent=s}
+let access='',assignment=''
+const storage='mia.lesson.report.v2'
+if(/^#[a-f0-9]{48}$/.test(location.hash)){
+ access=location.hash.slice(1);history.replaceState(null,'',location.pathname)
+}else try{access=localStorage.getItem(storage)||''}catch{}
+function leave(){
+ access='';try{localStorage.removeItem(storage)}catch{}
+ location.replace(location.pathname)
+}
+$('leave').onclick=leave
+$('gate').onsubmit=e=>{e.preventDefault();access=$('code').value.trim();read()}
+async function rpc(cmd,accesscode,form){
+ const url=new URL('sync.json',location.href)
+ const config=rpc.connection||await fetch(url,{cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(12000)})
+ if(!config.ok)throw Error('not ready')
+ const {host,key}=rpc.connection||await config.json()
+ if(!/^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(host)||!key.startsWith('sb_publishable_'))throw Error('bad config')
+ rpc.connection={ok:true,host,key}
+ const r=await fetch(host+'/rest/v1/rpc/mia_u6_practice',{method:'POST',headers:{'Content-Type':'application/json',apikey:key},referrerPolicy:'no-referrer',body:JSON.stringify({cmd,accesscode,form}),keepalive:true,signal:AbortSignal.timeout?.(18000)})
+ if(!r.ok)throw Error('unavailable')
+ const data=await r.json()
+ return {status:data.status,ok:data.status===200,saved:data.ok===true,data}
+}
+
+async function call(action,value){
+ const r=await rpc(action,access,value)
+ if(r.status===403)throw Error('denied')
+ if(!r.ok)throw Error('network')
+ return r.data
+}
+async function read(){
+ if(!access)return
+ const n=++seq
+ $('problem').textContent='正在读取…'
+ try{
+  const {rows,result,assignment:code}=await call('read',{run:$('run').value||''})
+  if(n!==seq)return
+  if(!Array.isArray(rows)||!code)throw Error('network')
+  assignment=code
+  if($('remember').checked)try{localStorage.setItem(storage,access)}catch{}
+  $('gate').hidden=true;$('code').value='';$('report').hidden=false
+  const pick=$('run').value,selected=rows.find(r=>r.run===pick)
+  $('run').replaceChildren(new Option('跟随最新记录',''),...rows.map(r=>new Option((r.legacy?'原站 · ':'')+fmt(r.updated)+' · '+r.run.slice(0,5),r.run)))
+  $('run').value=selected?pick:''
+  $('empty').hidden=!!result;$('reportScroll').hidden=!result
+  $('last').textContent=result?'最近同步　'+fmt(result.updated):'等待同步'
+  message(rows.find(r=>r.run===result?.run)?.legacy?'这条记录来自原站，无法单凭记录确认练习人。':'')
+  if(!result){current='';latest=0;stats={};$('overview').textContent='';$('detailArea').textContent='';return}
+  stats=result.stats
+  if(current!==result.run)chosen=Object.keys(stats).sort((a,b)=>stats[b].at.localeCompare(stats[a].at))[0]*1||0
+  current=result.run;latest=result.updated;report()
+ }catch(e){
+  if(n!==seq)return
+  if(e.message==='denied'){
+   try{localStorage.removeItem(storage)}catch{}
+   access='';$('report').hidden=true;$('gate').hidden=false
+   $('problem').textContent='查看码不匹配，请再试一次。'
+  }else{
+   $('problem').textContent='暂时连不上，请检查网络再试。'
+   message('暂时无法更新，点刷新重试。')
+  }
+ }
+}
+$('launch').onclick=async()=>{
+ const link=new URL('./#'+assignment,location.href).href
+ try{await navigator.clipboard.writeText(link);$('launch').textContent='已复制';setTimeout(()=>$('launch').textContent='复制学生链接',1800)}
+ catch{window.prompt('学生专属链接',link)}
+}
+$('remove').onclick=()=>{$('confirm').dataset.id=current;$('confirm').showModal()}
+$('erase').onclick=async()=>{
+ const run=$('confirm').dataset.id
+ try{
+  const result=await call('remove',{run})
+  if(!result.removed)throw Error()
+  $('confirm').close();$('run').value='';$('run').blur();await read()
+ }catch{$('confirm').close();message('清除失败，请刷新后重试。')}
+}
+$('run').onchange=$('refresh').onclick=read
+if(access)read()
+</script></body></html>
